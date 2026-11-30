@@ -8851,6 +8851,466 @@
       "issue_file": "issues/M5/M5-028-release10-gate.md",
       "topological_order": 217,
       "low_model_autonomous_merge": false
+    },
+    {
+      "id": "M4-NETIF-001",
+      "title": "ADR: network interface selection, fallback and settings UI",
+      "milestone": "M4",
+      "epic": "E00",
+      "kind": "decision",
+      "component": "InterfaceSelectionADR",
+      "tier": "S",
+      "risk": "high",
+      "priority": "P1",
+      "depends_on": [],
+      "goal": "ADR: network interface selection, fallback and settings UI",
+      "focus": [
+        "凍結 InterfacePreference（automatic / named + strict）與名稱規則",
+        "Server fallback／restore、port in use 仍 fatal、與 --loopback-only 互斥",
+        "Client SO_BINDTOIFINDEX、計數／不計數失敗、門檻 3、strict",
+        "持久化、優先序、狀態字彙、GUI 選擇與安全考量"
+      ],
+      "contract_refs": [],
+      "source_refs": [
+        "docs/adr/M4-NETIF-001-interface-selection.md"
+      ],
+      "milestone_name": "Cross-platform Beta（macOS / Windows / Linux）",
+      "epic_name": "產品方向與架構治理",
+      "size": "M",
+      "exact_files": [
+        "docs/adr/M4-NETIF-001-interface-selection.md",
+        "Tests/Contracts/test_m4_netif_001_interface_selection.py",
+        "MacKVM_Implementation_Package_v2/issues_manifest.json",
+        "MacKVM_Implementation_Package_v2/issues_index.csv",
+        "MacKVM_Implementation_Package_v2/EXECUTION_ORDER.md",
+        "MacKVM_Implementation_Package_v2/issues/M4/M4-NETIF-001-interface-selection-adr.md",
+        "MacKVM_Implementation_Package_v2/issues/M4/M4-NETIF-002-interface-preference.md",
+        "MacKVM_Implementation_Package_v2/issues/M4/M4-NETIF-003-mac-interface-catalog.md",
+        "MacKVM_Implementation_Package_v2/issues/M4/M4-NETIF-004-mac-listener-interface-scope.md",
+        "MacKVM_Implementation_Package_v2/issues/M4/M4-NETIF-005-linux-interface-settings.md",
+        "MacKVM_Implementation_Package_v2/issues/M4/M4-NETIF-006-linux-bind-to-interface.md",
+        "MacKVM_Implementation_Package_v2/issues/M4/M4-NETIF-007-linux-runtime-fallback.md",
+        "MacKVM_Implementation_Package_v2/issues/M4/M4-NETIF-008-launcher-interface-picker.md",
+        "MacKVM_Implementation_Package_v2/issues/M4/M4-NETIF-009-linux-zenity-settings.md",
+        "MacKVM_Implementation_Package_v2/issues/M4/M4-NETIF-010-interface-selection-e2e.md",
+        "evidence/issues/M4-NETIF-001/commands.json",
+        "evidence/issues/M4-NETIF-001/environment.json",
+        "evidence/issues/M4-NETIF-001/tests/"
+      ],
+      "commands": [
+        "make docs-check",
+        "python3 Tools/Backlog/validate_package.py",
+        "python3 -m unittest Tests/Contracts/test_m4_netif_001_interface_selection.py -v",
+        "make architecture-check"
+      ],
+      "issue_file": "issues/M4/M4-NETIF-001-interface-selection-adr.md",
+      "topological_order": 218,
+      "low_model_autonomous_merge": false
+    },
+    {
+      "id": "M4-NETIF-002",
+      "title": "KVMCore InterfacePreference + InterfaceFallbackPolicy",
+      "milestone": "M4",
+      "epic": "E02",
+      "kind": "core",
+      "component": "InterfacePreference",
+      "tier": "B",
+      "risk": "high",
+      "priority": "P1",
+      "depends_on": [
+        "M4-NETIF-001"
+      ],
+      "goal": "KVMCore InterfacePreference + InterfaceFallbackPolicy",
+      "focus": [
+        "InterfacePreference（.automatic / .named + strict），名稱 1–15 bytes `[A-Za-z0-9._-]`",
+        "InterfaceFallbackPolicy：missing → automatic；3 次計數失敗 → 本 reconnect generation 改 automatic；成功歸零",
+        "security／cancellation／protocol／handshake 永不計數；新 generation 回到指定介面",
+        "Server restore 在 session live 時阻擋；strict 永不 fallback"
+      ],
+      "contract_refs": [],
+      "source_refs": [
+        "docs/adr/M4-NETIF-001-interface-selection.md"
+      ],
+      "milestone_name": "Cross-platform Beta（macOS / Windows / Linux）",
+      "epic_name": "KVM Contracts 與 Core",
+      "size": "S",
+      "exact_files": [
+        "Packages/KVMCore/Sources/KVMCore/InterfacePreference.swift",
+        "Packages/KVMCore/Sources/KVMCore/InterfaceFallbackPolicy.swift",
+        "Packages/KVMCore/Tests/KVMCoreTests/InterfacePreferenceTests.swift",
+        "Packages/KVMCore/Tests/KVMCoreTests/InterfaceFallbackPolicyTests.swift",
+        "docs/components/M4-NETIF-002-interface-preference.md"
+      ],
+      "commands": [
+        "swift test --package-path Packages/KVMCore",
+        "python3 Tools/Backlog/validate_package.py",
+        "make architecture-check"
+      ],
+      "issue_file": "issues/M4/M4-NETIF-002-interface-preference.md",
+      "topological_order": 219,
+      "low_model_autonomous_merge": false
+    },
+    {
+      "id": "M4-NETIF-003",
+      "title": "Mac interface catalog + MacKVM interfaces [--json]",
+      "milestone": "M4",
+      "epic": "E09",
+      "kind": "mac",
+      "component": "MacNetworkInterfaceCatalog",
+      "tier": "B",
+      "risk": "medium",
+      "priority": "P1",
+      "depends_on": [
+        "M4-NETIF-002"
+      ],
+      "goal": "Mac interface catalog + MacKVM interfaces [--json]",
+      "focus": [
+        "MacNetworkInterfaceCatalog：getifaddrs 列表 + NWPathMonitor name → NWInterface，藏在 protocol 後",
+        "`MacKVM interfaces [--json]`：穩定 schema、決定性排序、只含 name／kind／state，不含 address",
+        "不合名稱規則的介面不輸出；fake probe 的 RED tests"
+      ],
+      "contract_refs": [],
+      "source_refs": [
+        "docs/adr/M4-NETIF-001-interface-selection.md"
+      ],
+      "milestone_name": "Cross-platform Beta（macOS / Windows / Linux）",
+      "epic_name": "macOS Server Input Capture",
+      "size": "S",
+      "exact_files": [
+        "Packages/MacPlatform/Sources/MacPlatform/MacNetworkInterfaceCatalog.swift",
+        "Packages/MacPlatform/Tests/MacPlatformTests/MacNetworkInterfaceCatalogTests.swift",
+        "Apps/macOS/MacKVM/ServerConfiguration.swift",
+        "Apps/macOS/MacKVM/MacKVMApplication.swift",
+        "docs/components/M4-NETIF-003-mac-interface-catalog.md"
+      ],
+      "commands": [
+        "swift test --package-path Packages/MacPlatform",
+        "xcodebuild -workspace MacKVM.xcworkspace -scheme MacKVM -destination 'platform=macOS' build",
+        "python3 Tools/Backlog/validate_package.py",
+        "make architecture-check"
+      ],
+      "issue_file": "issues/M4/M4-NETIF-003-mac-interface-catalog.md",
+      "topological_order": 220,
+      "low_model_autonomous_merge": false
+    },
+    {
+      "id": "M4-NETIF-004",
+      "title": "Mac listener interface scope + supervisor fallback/restore + serve --interface",
+      "milestone": "M4",
+      "epic": "E09",
+      "kind": "security",
+      "component": "ServerListenerSupervisor",
+      "tier": "S",
+      "risk": "critical",
+      "priority": "P1",
+      "depends_on": [
+        "M4-NETIF-002",
+        "M4-NETIF-003"
+      ],
+      "goal": "Mac listener interface scope + supervisor fallback/restore + serve --interface",
+      "focus": [
+        "MacTLSServerListenerScope.interface(NWInterface) 以 requiredInterface 實作",
+        "ServerListenerSupervisor：同一 port fallback 到 anyInterface；session 不 live 時才 restore",
+        "port in use（EADDRINUSE）仍 fatal，須與 interface loss 區分",
+        "`serve --interface <name> [--strict-interface]`；與 --loopback-only 併用 exit 64；狀態行固定文字、無名稱／位址"
+      ],
+      "contract_refs": [],
+      "source_refs": [
+        "docs/adr/M4-NETIF-001-interface-selection.md"
+      ],
+      "milestone_name": "Cross-platform Beta（macOS / Windows / Linux）",
+      "epic_name": "macOS Server Input Capture",
+      "size": "M",
+      "exact_files": [
+        "Packages/MacPlatform/Sources/MacPlatform/MacTLSServerListener.swift",
+        "Packages/MacPlatform/Sources/MacPlatform/ServerListenerSupervisor.swift",
+        "Packages/MacPlatform/Tests/MacPlatformTests/MacTLSServerListenerTests.swift",
+        "Packages/MacPlatform/Tests/MacPlatformTests/ServerListenerSupervisorTests.swift",
+        "Apps/macOS/MacKVM/ServerConfiguration.swift",
+        "Apps/macOS/MacKVM/ServerRuntime.swift",
+        "docs/components/M4-NETIF-004-server-listener-supervisor.md",
+        "evidence/issues/M4-NETIF-004/security-review.md"
+      ],
+      "commands": [
+        "swift test --package-path Packages/MacPlatform",
+        "xcodebuild -workspace MacKVM.xcworkspace -scheme MacKVM -destination 'platform=macOS' build",
+        "python3 Tools/Backlog/validate_package.py",
+        "make architecture-check"
+      ],
+      "issue_file": "issues/M4/M4-NETIF-004-mac-listener-interface-scope.md",
+      "topological_order": 221,
+      "low_model_autonomous_merge": false
+    },
+    {
+      "id": "M4-NETIF-005",
+      "title": "Linux interface catalog, mackvm-client interfaces|settings|status, connect --interface, settings file",
+      "milestone": "M4",
+      "epic": "E14",
+      "kind": "linux",
+      "component": "LinuxClientSettingsStore",
+      "tier": "B",
+      "risk": "high",
+      "priority": "P1",
+      "depends_on": [
+        "M4-NETIF-002"
+      ],
+      "goal": "Linux interface catalog, mackvm-client interfaces|settings|status, connect --interface, settings file",
+      "focus": [
+        "LinuxNetworkInterfaceCatalog；不合名稱規則者不輸出",
+        "LinuxClientSettingsStore：`${XDG_CONFIG_HOME:-~/.config}/mackvm/client-settings.json`，0600、atomic，拒絕 symlink／他人擁有／group-world writable",
+        "優先序 flag > file > automatic；壞檔 → automatic（非 strict）+ 狀態行",
+        "`settings set-interface <name|auto> [--strict]`、`interfaces`、`status`、`connect --interface [--strict-interface]`；檔案處理需 security look"
+      ],
+      "contract_refs": [],
+      "source_refs": [
+        "docs/adr/M4-NETIF-001-interface-selection.md"
+      ],
+      "milestone_name": "Cross-platform Beta（macOS / Windows / Linux）",
+      "epic_name": "Linux Platform",
+      "size": "M",
+      "exact_files": [
+        "Packages/LinuxPlatform/Sources/LinuxPlatform/LinuxNetworkInterfaceCatalog.swift",
+        "Packages/LinuxPlatform/Sources/LinuxPlatform/LinuxClientSettingsStore.swift",
+        "Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxNetworkInterfaceCatalogTests.swift",
+        "Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxClientSettingsStoreTests.swift",
+        "Apps/Linux/MacKVMClient/ClientConfiguration.swift",
+        "Apps/Linux/MacKVMClient/main.swift",
+        "docs/platform/linux/M4-NETIF-005-linux-interface-settings.md"
+      ],
+      "commands": [
+        "make verify-linux ISSUE=M4-NETIF-005",
+        "python3 Tools/Backlog/validate_package.py",
+        "make architecture-check"
+      ],
+      "issue_file": "issues/M4/M4-NETIF-005-linux-interface-settings.md",
+      "topological_order": 222,
+      "low_model_autonomous_merge": false
+    },
+    {
+      "id": "M4-NETIF-006",
+      "title": "LinuxTLSTransport optional interfaceIndex → SO_BINDTOIFINDEX",
+      "milestone": "M4",
+      "epic": "E14",
+      "kind": "security",
+      "component": "LinuxTLSTransportInterfaceBinding",
+      "tier": "S",
+      "risk": "critical",
+      "priority": "P1",
+      "depends_on": [
+        "M4-NETIF-001"
+      ],
+      "goal": "LinuxTLSTransport optional interfaceIndex → SO_BINDTOIFINDEX",
+      "focus": [
+        "可選 interfaceIndex，以 NIO socket option 在 SOL_SOCKET 設 SO_BINDTOIFINDEX（Glibc 缺時本地定義 62）",
+        "EPERM／ENODEV／invalid index → transport(.unavailable)，不洩漏 channel",
+        "Container RED tests：綁 lo + loopback server 可連；綁非 loopback 介面 + loopback server 快速失敗",
+        "記錄 kernel version 與未使用 --cap-add"
+      ],
+      "contract_refs": [],
+      "source_refs": [
+        "docs/adr/M4-NETIF-001-interface-selection.md"
+      ],
+      "milestone_name": "Cross-platform Beta（macOS / Windows / Linux）",
+      "epic_name": "Linux Platform",
+      "size": "S",
+      "exact_files": [
+        "Packages/LinuxPlatform/Sources/LinuxPlatform/LinuxTLSTransport.swift",
+        "Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxTLSTransportTests.swift",
+        "docs/platform/linux/M4-NETIF-006-linux-bind-to-interface.md",
+        "evidence/issues/M4-NETIF-006/security-review.md"
+      ],
+      "commands": [
+        "make verify-linux ISSUE=M4-NETIF-006",
+        "python3 Tools/Backlog/validate_package.py",
+        "make architecture-check"
+      ],
+      "issue_file": "issues/M4/M4-NETIF-006-linux-bind-to-interface.md",
+      "topological_order": 223,
+      "low_model_autonomous_merge": false
+    },
+    {
+      "id": "M4-NETIF-007",
+      "title": "Linux runtime: policy-driven attempts, fallback, status file; unit gains AF_NETLINK",
+      "milestone": "M4",
+      "epic": "E14",
+      "kind": "reliability",
+      "component": "LinuxInterfaceFallbackRuntime",
+      "tier": "S",
+      "risk": "critical",
+      "priority": "P1",
+      "depends_on": [
+        "M4-NETIF-002",
+        "M4-NETIF-005",
+        "M4-NETIF-006"
+      ],
+      "goal": "Linux runtime: policy-driven attempts, fallback, status file; unit gains AF_NETLINK",
+      "focus": [
+        "ClientRuntime 每次 attempt 依 policy 決定介面；新 ClientStatus cases（固定文字）",
+        "`$XDG_RUNTIME_DIR/mackvm-client/status`（0700／0600、atomic）",
+        "unit 的 RestrictAddressFamilies 加入 AF_NETLINK",
+        "RED：指定介面 + loopback server → 3 次失敗 → fallback → connected；trust-unknown 仍 exit 78 不 fallback；下個 generation 重試指定介面；strict 永不 fallback"
+      ],
+      "contract_refs": [],
+      "source_refs": [
+        "docs/adr/M4-NETIF-001-interface-selection.md"
+      ],
+      "milestone_name": "Cross-platform Beta（macOS / Windows / Linux）",
+      "epic_name": "Linux Platform",
+      "size": "M",
+      "exact_files": [
+        "Apps/Linux/MacKVMClient/ClientRuntime.swift",
+        "Apps/Linux/MacKVMClient/ClientReport.swift",
+        "Packages/LinuxPlatform/Sources/LinuxPlatform/LinuxClientStatusFile.swift",
+        "Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxClientStatusFileTests.swift",
+        "Tests/Integration/LinuxClientRuntimeTests.swift",
+        "Apps/Linux/systemd/mackvm-client.service",
+        "docs/platform/linux/M4-NETIF-007-linux-runtime-fallback.md",
+        "evidence/issues/M4-NETIF-007/security-review.md"
+      ],
+      "commands": [
+        "make verify-linux ISSUE=M4-NETIF-007",
+        "python3 Tools/Backlog/validate_package.py",
+        "make architecture-check"
+      ],
+      "issue_file": "issues/M4/M4-NETIF-007-linux-runtime-fallback.md",
+      "topological_order": 224,
+      "low_model_autonomous_merge": false
+    },
+    {
+      "id": "M4-NETIF-008",
+      "title": "MacKVMLauncher interface picker, strict option, fallback indicator",
+      "milestone": "M4",
+      "epic": "E15",
+      "kind": "ui",
+      "component": "LauncherInterfacePicker",
+      "tier": "A/H",
+      "risk": "medium",
+      "priority": "P1",
+      "depends_on": [
+        "M4-NETIF-003",
+        "M4-NETIF-004"
+      ],
+      "goal": "MacKVMLauncher interface picker, strict option, fallback indicator",
+      "focus": [
+        "Interface picker（Automatic + `MacKVM interfaces --json`）與 strict checkbox",
+        "config.json 持久化 `interface`／`strictInterface`；舊檔 → automatic；傳 `--interface`／`--strict-interface`",
+        "fallback 時 menu-bar symbol variant + banner；只讀固定狀態行",
+        "不新增個人預設值；build.sh 成功；Mac 實機 manual evidence"
+      ],
+      "contract_refs": [],
+      "source_refs": [
+        "docs/adr/M4-NETIF-001-interface-selection.md"
+      ],
+      "milestone_name": "Cross-platform Beta（macOS / Windows / Linux）",
+      "epic_name": "Discovery、Pairing 與 Product UI",
+      "size": "S",
+      "exact_files": [
+        "Tools/MacKVMLauncher/Sources/main.swift",
+        "docs/tooling/M4-NETIF-008-launcher-interface-picker.md",
+        "evidence/issues/M4-NETIF-008/manual.md"
+      ],
+      "commands": [
+        "Tools/MacKVMLauncher/build.sh",
+        "python3 Tools/Backlog/validate_package.py",
+        "make architecture-check"
+      ],
+      "issue_file": "issues/M4/M4-NETIF-008-launcher-interface-picker.md",
+      "topological_order": 225,
+      "low_model_autonomous_merge": false
+    },
+    {
+      "id": "M4-NETIF-009",
+      "title": "Linux zenity settings GUI + .desktop + packaging",
+      "milestone": "M4",
+      "epic": "E15",
+      "kind": "ui",
+      "component": "LinuxZenitySettings",
+      "tier": "A/H",
+      "risk": "medium",
+      "priority": "P1",
+      "depends_on": [
+        "M4-NETIF-005",
+        "M4-NETIF-007"
+      ],
+      "goal": "Linux zenity settings GUI + .desktop + packaging",
+      "focus": [
+        "`Apps/Linux/settings/mackvm-client-settings`（bash + zenity）與 .desktop：狀態 header、radiolist、strict、set-interface、確認後 `systemctl --user try-restart mackvm-client`",
+        "名稱以獨立參數傳遞、不 eval、停用 markup",
+        "加入 dist-linux artifact 與 runtime deps（zenity）",
+        "以 stub zenity／systemctl／mackvm-client 的 headless tests，含 hostile interface names"
+      ],
+      "contract_refs": [],
+      "source_refs": [
+        "docs/adr/M4-NETIF-001-interface-selection.md"
+      ],
+      "milestone_name": "Cross-platform Beta（macOS / Windows / Linux）",
+      "epic_name": "Discovery、Pairing 與 Product UI",
+      "size": "M",
+      "exact_files": [
+        "Apps/Linux/settings/mackvm-client-settings",
+        "Apps/Linux/settings/mackvm-client-settings.desktop",
+        "Tools/LinuxClientSettings/tests/test_mackvm_client_settings.py",
+        "Makefile",
+        "docs/platform/linux/M4-NETIF-009-linux-zenity-settings.md",
+        "evidence/issues/M4-NETIF-009/manual.md"
+      ],
+      "commands": [
+        "python3 -m unittest discover -s Tools/LinuxClientSettings/tests -p 'test_*.py' -v",
+        "make dist-linux",
+        "python3 Tools/Backlog/validate_package.py",
+        "make architecture-check"
+      ],
+      "issue_file": "issues/M4/M4-NETIF-009-linux-zenity-settings.md",
+      "topological_order": 226,
+      "low_model_autonomous_merge": false
+    },
+    {
+      "id": "M4-NETIF-010",
+      "title": "Owner-hardware E2E: interface selection and fallback",
+      "milestone": "M4",
+      "epic": "E14",
+      "kind": "e2e",
+      "component": "InterfaceSelectionE2E",
+      "tier": "H",
+      "risk": "high",
+      "priority": "P1",
+      "depends_on": [
+        "M4-NETIF-001",
+        "M4-NETIF-002",
+        "M4-NETIF-003",
+        "M4-NETIF-004",
+        "M4-NETIF-005",
+        "M4-NETIF-006",
+        "M4-NETIF-007",
+        "M4-NETIF-008",
+        "M4-NETIF-009"
+      ],
+      "goal": "Owner-hardware E2E: interface selection and fallback",
+      "focus": [
+        "Mac（Ethernet + Wi-Fi）與 Ubuntu x86_64 client：兩端各選每個介面",
+        "閒置與連線中拔除指定連結；兩端 GUI 觀察 fallback；插回驗證 restore 規則",
+        "strict mode；config 中錯誤名稱；systemd 下的 enumeration"
+      ],
+      "contract_refs": [],
+      "source_refs": [
+        "docs/adr/M4-NETIF-001-interface-selection.md"
+      ],
+      "milestone_name": "Cross-platform Beta（macOS / Windows / Linux）",
+      "epic_name": "Linux Platform",
+      "size": "M",
+      "exact_files": [
+        "Tests/SystemTests/Plans/M4-NETIF-010-interface-selection-e2e.md",
+        "evidence/e2e/M4-NETIF-010/README.md",
+        "evidence/e2e/M4-NETIF-010/result.json"
+      ],
+      "commands": [
+        "make verify-linux ISSUE=M4-NETIF-010",
+        "python3 Tools/Backlog/validate_package.py",
+        "make architecture-check"
+      ],
+      "issue_file": "issues/M4/M4-NETIF-010-interface-selection-e2e.md",
+      "topological_order": 227,
+      "low_model_autonomous_merge": false
     }
   ]
 }

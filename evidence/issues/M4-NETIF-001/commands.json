@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "issue": "M4-NETIF-001",
+  "githubIssue": 379,
+  "baseCommit": "e40646e1e39a71446b3ff913aade03b0cbd7ac3a",
+  "implementationCommit": null,
+  "implementationCommitNote": "This package is part of the single commit that adds the ADR, so it cannot contain its own hash. Discover it with git log --oneline -- evidence/issues/M4-NETIF-001/.",
+  "status": "author_verified",
+  "authorship": {
+    "implementationAuthor": "Claude Code (Opus)",
+    "securityReviewer": "pending: a fresh-context security review of the fallback exposure, strict mode and AF_NETLINK is required before merge (Tier S); it is not recorded in this package"
+  },
+  "commands": [
+    {
+      "command": "python3 -m unittest Tests/Contracts/test_m4_netif_001_interface_selection.py",
+      "phase": "red",
+      "startedAt": "2026-11-30T23:45:18Z",
+      "endedAt": "2026-11-30T23:45:18Z",
+      "exitCode": 1,
+      "result": "Expected failure with the ADR moved aside: Ran 9 tests; FAILED (errors=6)."
+    },
+    {
+      "command": "make docs-check",
+      "phase": "green",
+      "startedAt": "2026-11-30T23:45:30Z",
+      "endedAt": "2026-11-30T23:45:30Z",
+      "exitCode": 0,
+      "result": "docs check OK (new files staged so git ls-files includes them)"
+    },
+    {
+      "command": "python3 Tools/Backlog/validate_package.py",
+      "phase": "green",
+      "startedAt": "2026-11-30T23:45:30Z",
+      "endedAt": "2026-11-30T23:45:30Z",
+      "exitCode": 0,
+      "result": "PACKAGE OK: 227 issues, 5 milestones, 17 epics"
+    },
+    {
+      "command": "python3 -m unittest Tests/Contracts/test_m4_netif_001_interface_selection.py -v",
+      "phase": "green",
+      "startedAt": "2026-11-30T23:45:32Z",
+      "endedAt": "2026-11-30T23:45:32Z",
+      "exitCode": 0,
+      "result": "Ran 9 tests; OK. See tests/results.json."
+    },
+    {
+      "command": "python3 -m unittest discover -s Tests/Contracts -p 'test_*.py'",
+      "phase": "green",
+      "startedAt": "2026-11-30T23:45:34Z",
+      "endedAt": "2026-11-30T23:46:45Z",
+      "exitCode": 0,
+      "result": "Ran 186 tests; OK."
+    },
+    {
+      "command": "make verify",
+      "phase": "green",
+      "startedAt": "2026-11-30T23:46:48Z",
+      "endedAt": "2026-11-30T23:49:55Z",
+      "exitCode": 0,
+      "result": "cigates report status passed: 24 gates passed, including manifest-validation, docs-check, architecture-check, code-quality, repository-contract-tests and the Swift package tests."
+    }
+  ]
+}

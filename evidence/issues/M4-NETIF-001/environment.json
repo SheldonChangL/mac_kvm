@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "issue": "M4-NETIF-001",
+  "githubIssue": 379,
+  "recordedAt": "2026-12-01",
+  "baseCommit": "e40646e1e39a71446b3ff913aade03b0cbd7ac3a",
+  "buildHost": {
+    "os": "macOS 26.7.3 (25G342)",
+    "architecture": "arm64",
+    "pythonVersion": "3.9.6",
+    "swiftVersion": "Apple Swift version 6.2.3 (swiftlang-6.2.3.3.21 clang-1700.6.3.2)"
+  },
+  "network": "No network peer was contacted. This issue changes documentation, backlog records and a contract test only; no product code."
+}
