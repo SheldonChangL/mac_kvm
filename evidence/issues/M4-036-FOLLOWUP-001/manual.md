@@ -54,7 +54,8 @@ publishes it as a workflow artifact (M4-036-FOLLOWUP-002).
    Stop if any checksum line is not `OK`. `SOURCE_COMMIT` must be the commit under test
    (on a push to `main`) or, on a pull request run, the merge commit whose head is
    `pr_head_commit` in `BUILD_INFO`; write the commit and the run id in the run record.
-   The zip drops the executable bit; `install -m 755` restores it. Edit `<host>` (the
+   If the download lost the executable bit (a zip unpacked by some tools does),
+   `install -m 755` restores it. Edit `<host>` (the
    Mac's address, with `:port` if not 24800) and `<name>` (the screen name, equal to the
    Mac's `--client`) in the unit's `ExecStart`.
 

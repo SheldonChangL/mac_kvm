@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "issue": "M4-036-FOLLOWUP-002",
+  "githubIssue": 377,
+  "pullRequest": 378,
+  "baseCommit": "e40646e1e39a",
+  "date": "2026-11-30",
+  "ciRun": {
+    "id": 46415141679,
+    "url": "<repository>/actions/runs/46415141679",
+    "event": "pull_request",
+    "headCommit": "cafcbc83083c659971d1b564b9aaa59341c17f40",
+    "builtCommit": "2043f2615858b0f8e390a9d1a3a3e5a306cdd26a",
+    "builtCommitNote": "pull_request runs build the merge commit refs/pull/378/merge; BUILD_INFO records both",
+    "jobs": {
+      "dist-linux-x86_64": "success",
+      "verify-linux": "success",
+      "build-test-manifest": "not finished when this file was written; see the PR checks"
+    },
+    "artifact": {
+      "name": "mackvm-client-linux-x86_64",
+      "retentionDays": 30,
+      "files": [
+        "mackvm-client",
+        "mackvm-client.service",
+        "SHA256SUMS",
+        "SOURCE_COMMIT",
+        "BUILD_INFO"
+      ]
+    }
+  },
+  "note": "Run by the implementing agent. CI outputs are filtered excerpts of the dist-linux-x86_64 job log; local paths masked. No linux/amd64 container was run locally.",
+  "commands": [
+    {
+      "name": "ci-build",
+      "command": "make dist-linux (CI job dist-linux-x86_64, ubuntu-22.04 x86_64 runner, linux/amd64 native)",
+      "sourceCommit": "2043f2615858b0f8e390a9d1a3a3e5a306cdd26a",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "Swift version 6.2.3 (swift-6.2.3-RELEASE)\nTarget: x86_64-unknown-linux-gnu\nBuild of product 'mackvm-client' complete! (259.27s)\n3c24ed46ddb377ae031b8853a35ea0bbde7f79684740e37e32e95025fe0056a0  mackvm-client\n3a8087651afca97f60998cf1e847d5a7c7e035896254328d4c533dd074040bd9  mackvm-client.service\n031c69e425b5cda7f466753188dd37b9a82f94d2df9608160e16c1f8196d2c0f  SOURCE_COMMIT\ndist-linux OK",
+      "note": "cold build cache (cache miss on the first run)"
+    },
+    {
+      "name": "ci-file-and-checksums",
+      "command": "file mackvm-client; sha256sum -c SHA256SUMS; test SOURCE_COMMIT = git rev-parse HEAD (CI)",
+      "sourceCommit": "2043f2615858b0f8e390a9d1a3a3e5a306cdd26a",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "mackvm-client: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, BuildID[sha1]=b0f9a2adc73037ac3662dad62c870038d898fb7f, with debug_info, not stripped\nmackvm-client: OK\nmackvm-client.service: OK\nSOURCE_COMMIT: OK"
+    },
+    {
+      "name": "ci-runtime-start",
+      "command": "docker run ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb: apt-get install libx11-6 libxtst6 libxrandr2 libxfixes3; ldd mackvm-client; mackvm-client --help; as uid 65534 with no DISPLAY: mackvm-client connect 127.0.0.1:1 --name ci-probe --non-interactive (CI)",
+      "sourceCommit": "2043f2615858b0f8e390a9d1a3a3e5a306cdd26a",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "runtime: Ubuntu 22.04.5 LTS x86_64\nldd: libXtst.so.6 libX11.so.6 libXfixes.so.3 libXrandr.so.2 libm.so.6 libstdc++.so.6 libgcc_s.so.1 libc.so.6 libXext.so.6 libxcb.so.1 libXrender.so.1 libXau.so.6 libXdmcp.so.6 libbsd.so.0 libmd.so.0 all resolved; none 'not found'\nusage: mackvm-client connect <host>[:port] --name <screen-name> [--display <:n>] ...\nno X11 display: set DISPLAY or pass --display (Wayland is not supported)\n--help exit: 64 (expected 64, usage)\nconnect with no DISPLAY, non-root, exit: 69 (expected 69, no X11 display)\nruntime check OK",
+      "note": "plain Ubuntu image, not the Swift image; only the four runtime packages manual.md lists were installed (libstdc++6 and libgcc-s1 are in the base image)"
+    },
+    {
+      "name": "local-download",
+      "command": "gh run download 46415141679 --name mackvm-client-linux-x86_64 --dir <scratch>/dl",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": ""
+    },
+    {
+      "name": "local-inspect",
+      "command": "cd <scratch>/dl; ls -l; file mackvm-client; shasum -a 256 -c SHA256SUMS; stat -f '%z %N' mackvm-client; cat SOURCE_COMMIT; cat BUILD_INFO",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "-rw-r--r--  186 BUILD_INFO\n-rw-r--r--  248 SHA256SUMS\n-rw-r--r--  41 SOURCE_COMMIT\n-rwxr-xr-x  120393040 mackvm-client\n-rw-r--r--  1155 mackvm-client.service\nmackvm-client: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, BuildID[sha1]=b0f9a2adc73037ac3662dad62c870038d898fb7f, with debug_info, not stripped\nmackvm-client: OK\nmackvm-client.service: OK\nSOURCE_COMMIT: OK\n120393040 mackvm-client\n2043f2615858b0f8e390a9d1a3a3e5a306cdd26a\nrun_id=46415141679\nrun_attempt=1\nevent=pull_request\nref=refs/pull/378/merge\nbuilt_commit=2043f2615858b0f8e390a9d1a3a3e5a306cdd26a\npr_head_commit=cafcbc83083c659971d1b564b9aaa59341c17f40",
+      "note": "ls -l owner, group and date columns dropped; macOS shasum -a 256 in place of sha256sum"
+    },
+    {
+      "name": "local-unit-matches-repo",
+      "command": "shasum -a 256 Apps/Linux/systemd/mackvm-client.service",
+      "sourceCommit": "cafcbc83083c659971d1b564b9aaa59341c17f40",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "3a8087651afca97f60998cf1e847d5a7c7e035896254328d4c533dd074040bd9  Apps/Linux/systemd/mackvm-client.service",
+      "note": "equal to the artifact's mackvm-client.service line in SHA256SUMS"
+    },
+    {
+      "name": "cigates-tests",
+      "command": "python3 -m unittest discover -s Tools/cigates/tests -p 'test_*.py'",
+      "sourceCommit": "cafcbc83083c659971d1b564b9aaa59341c17f40",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "Ran 24 tests\nOK"
+    },
+    {
+      "name": "docs-check",
+      "command": "make docs-check",
+      "sourceCommit": "cafcbc83083c659971d1b564b9aaa59341c17f40",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "docs check OK"
+    }
+  ]
+}
