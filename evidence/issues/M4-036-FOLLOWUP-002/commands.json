@@ -15,7 +15,7 @@
     "jobs": {
       "dist-linux-x86_64": "success",
       "verify-linux": "success",
-      "build-test-manifest": "not finished when this file was written; see the PR checks"
+      "build-test-manifest": "success"
     },
     "artifact": {
       "name": "mackvm-client-linux-x86_64",
@@ -29,7 +29,7 @@
       ]
     }
   },
-  "note": "Run by the implementing agent. CI outputs are filtered excerpts of the dist-linux-x86_64 job log; local paths masked. No linux/amd64 container was run locally.",
+  "note": "Run by the implementing agent at head cafcbc8 (run conclusion success). A later commit only adds a chown so the release build cache can save (the first run warned: tar exit 2 on the root-owned ModuleCache); the artifact recorded here is from this run. CI outputs are filtered excerpts of the dist-linux-x86_64 job log; local paths masked. No linux/amd64 container was run locally.",
   "commands": [
     {
       "name": "ci-build",
