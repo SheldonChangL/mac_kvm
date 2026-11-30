@@ -25,49 +25,58 @@ publishes it as a workflow artifact (M4-036-FOLLOWUP-002).
    is what the artifact targets. An arm64 (`aarch64`) Linux machine has no supported
    release build yet; do not improvise one for this run.
 2. Download the artifact `mackvm-client-linux-x86_64` from a green `M1 CI` run at the
-   commit under test (job `dist-linux-x86_64`; a pull request run or a push to `main`;
-   kept 30 days). Either:
+   commit under test (job `dist-linux-x86_64`; kept 30 days). Use only a run of `main`
+   or of a branch in this repository; never a run of a pull request from a fork (its
+   artifact has the same name but is built from someone else's code). Either:
    - with `gh`, from a clone of the repository (on the Mac or the Linux machine):
 
      ```sh
-     gh run list --workflow m1-ci.yml --branch main --limit 5   # or --branch <pr-branch>
+     gh run list --workflow "M1 CI" --branch main --limit 5   # or --branch <own-branch>
      gh run download <run-id> --name mackvm-client-linux-x86_64 --dir mackvm-client-dist
      ```
 
-   - or on the web: repository → **Actions** → **M1 CI** → the run → **Summary** →
-     **Artifacts** → `mackvm-client-linux-x86_64`, which downloads a zip; unzip it into
+   - or on the web: repository → **Actions** → **M1 CI** → filter by branch `main` (or
+     your own branch) → the run → **Summary** → **Artifacts** →
+     `mackvm-client-linux-x86_64`, which downloads a zip; unzip it into
      `mackvm-client-dist/`.
 
    It holds `mackvm-client`, `mackvm-client.service`, `SHA256SUMS`, `SOURCE_COMMIT` and
    `BUILD_INFO`. Copy the folder to the Linux machine if it was downloaded elsewhere.
-3. On the Linux machine, as the desktop user (never root), in `mackvm-client-dist/`:
+   `SHA256SUMS` is written by the same CI job, so it only detects a corrupted or mixed-up
+   download; where the files come from rests on downloading them from this repository's
+   run of `main` or your own branch (signing is M5-019).
+3. On the Linux machine, as the desktop user (never root), in `mackvm-client-dist/`.
+   The install runs only if every checksum line is `OK`:
 
    ```sh
-   sha256sum -c SHA256SUMS        # three lines, each "OK"
    cat SOURCE_COMMIT BUILD_INFO   # the commit built and the run id
    sudo apt-get install --no-install-recommends libx11-6 libxtst6 libxrandr2 libxfixes3
-   install -D -m 755 mackvm-client ~/.local/bin/mackvm-client
-   install -D -m 644 mackvm-client.service ~/.config/systemd/user/mackvm-client.service
-   ~/.local/bin/mackvm-client --help; echo "exit $?"   # prints the usage, exit 64
+   sha256sum -c SHA256SUMS && \
+     install -D -m 755 mackvm-client ~/.local/bin/mackvm-client && \
+     install -D -m 644 mackvm-client.service ~/.config/systemd/user/mackvm-client.service && \
+     ~/.local/bin/mackvm-client --help; echo "exit $?"   # three "OK" lines, the usage, exit 64
    ```
 
-   Stop if any checksum line is not `OK`. `SOURCE_COMMIT` must be the commit under test
-   (on a push to `main`) or, on a pull request run, the merge commit whose head is
-   `pr_head_commit` in `BUILD_INFO`; write the commit and the run id in the run record.
+   Stop if any checksum line is not `OK` (nothing is installed then, and the exit is not
+   64). `SOURCE_COMMIT` must be the commit under test (on a push to `main`) or, on a
+   pull request run, the merge commit whose head is `pr_head_commit` in `BUILD_INFO`;
+   write `pr_head_commit` (or the `main` commit) and the run id in the run record.
    If the download lost the executable bit (a zip unpacked by some tools does),
-   `install -m 755` restores it. Edit `<host>` (the
-   Mac's address, with `:port` if not 24800) and `<name>` (the screen name, equal to the
-   Mac's `--client`) in the unit's `ExecStart`.
+   `install -m 755` restores it. Edit `<host>` (the Mac's address, with `:port` if not
+   24800) and `<name>` (the screen name, equal to the Mac's `--client`) in the installed
+   unit's `ExecStart`. `~/.local/bin` is on `PATH` only after the next login, so the
+   steps below use the full path.
 
    Alternative, only on an x86_64 machine with Docker: `make dist-linux` at the commit
    under test writes the same files to `artifacts/linux/` (except `BUILD_INFO`). Do not
    use it on the arm64 Mac: its linux/amd64 emulation stalls.
-4. Trust the Mac once from a terminal (P3): `mackvm-client fingerprint trust <host>[:port]
-   <sha256>` with the value the Mac prints, read by eye.
+4. Trust the Mac once from a terminal (P3): `~/.local/bin/mackvm-client fingerprint trust
+   <host>[:port] <sha256>` with the value the Mac prints, read by eye.
 5. Enable the unit for X8 and X9: `systemctl --user import-environment DISPLAY
    XAUTHORITY`, then `systemctl --user daemon-reload && systemctl --user enable --now
-   mackvm-client`. For the cases before X8, either use the unit or run `mackvm-client
-   connect <host>[:port] --name <name>` in a terminal; do not run both.
+   mackvm-client`. For the cases before X8, either use the unit or run
+   `~/.local/bin/mackvm-client connect <host>[:port] --name <name>` in a terminal; do not
+   run both.
 6. The Mac server (P2): build `swift build -c release --product MacKVM`, then run
    `.build/release/MacKVM serve --client <name> [--edge right|left|top|bottom]
    [--port <port>]` in a terminal (default port 24800; Accessibility and Input
@@ -104,7 +113,7 @@ Result is `pass`, `fail` or `not run`.
 | # | Case | Expected | Result | Notes |
 | --- | --- | --- | --- | --- |
 | C1 | Handshake | client `connected`; server ready; TLS pinned | | |
-| C2 | Identity | with the unit stopped, run `mackvm-client connect <host>[:port] --name wrong-name --non-interactive`: the server prints `client handshake failed: …` and no `client ready`; no input moves | | |
+| C2 | Identity | with the unit stopped, run `~/.local/bin/mackvm-client connect <host>[:port] --name wrong-name --non-interactive`: the server prints `client handshake failed: …` and no `client ready`; no input moves | | |
 | C3 | Enter/leave | pointer crosses the edge and back; Mac cursor restored inside the edge | | |
 | C4 | Mouse | move, left/right/middle click, vertical and horizontal scroll (trackpad) act on Linux only | | |
 | C5 | Keyboard | fixed probe string and modifiers reach Linux; none on the Mac | | |

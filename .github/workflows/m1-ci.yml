@@ -121,11 +121,16 @@ jobs:
 
       - name: Check the file type, checksums and source commit
         working-directory: artifacts/linux
+        env:
+          # The commit the event asked for (the merge commit on a pull request), not the
+          # workspace's own git rev-parse, which wrote SOURCE_COMMIT in the first place.
+          EXPECTED_COMMIT: ${{ github.sha }}
         run: |
           file mackvm-client
           file -b mackvm-client | grep -q '^ELF 64-bit LSB .*x86-64'
           sha256sum -c SHA256SUMS
-          test "$(cat SOURCE_COMMIT)" = "$(git rev-parse HEAD)"
+          echo "SOURCE_COMMIT=$(cat SOURCE_COMMIT) expected=$EXPECTED_COMMIT"
+          test "$(cat SOURCE_COMMIT)" = "$EXPECTED_COMMIT"
           ls -l
 
       # Plain ubuntu:22.04 (not the Swift image) with only the runtime packages manual.md tells
