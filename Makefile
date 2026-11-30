@@ -96,7 +96,9 @@ verify-linux:
 
 # M4-020-FOLLOWUP-001: the release binary for the owner's Ubuntu 22.04 x86_64 PC, built in the
 # pinned image with the static Swift standard library (docs/platform/linux/M4-020-FOLLOWUP-001-linux-client-app.md).
-# Writes artifacts/linux/mackvm-client, the systemd user unit and SHA256SUMS. Not stripped (M4-035).
+# Writes artifacts/linux/mackvm-client, the systemd user unit, SOURCE_COMMIT and SHA256SUMS.
+# Not stripped (M4-035). CI (m1-ci.yml, dist-linux-x86_64) runs this same target on an x86_64
+# runner, where linux/amd64 is native, and uploads the files (M4-036-FOLLOWUP-002).
 define DIST_LINUX_SCRIPT
 set -o pipefail
 swift --version 2>&1
@@ -109,11 +111,12 @@ tar -C /src --exclude=./.build --exclude=./.build-linux --exclude=./artifacts --
 cd /work
 swift build -c release --static-swift-stdlib --product mackvm-client --scratch-path /scratch/release
 bin=$$(swift build -c release --static-swift-stdlib --product mackvm-client --scratch-path /scratch/release --show-bin-path)
-rm -f /artifacts/linux/mackvm-client /artifacts/linux/mackvm-client.service /artifacts/linux/SHA256SUMS
+rm -f /artifacts/linux/mackvm-client /artifacts/linux/mackvm-client.service /artifacts/linux/SOURCE_COMMIT /artifacts/linux/SHA256SUMS
 cp "$$bin/mackvm-client" /artifacts/linux/mackvm-client
 cp Apps/Linux/systemd/mackvm-client.service /artifacts/linux/mackvm-client.service
+printf '%s\n' "$$SOURCE_COMMIT" > /artifacts/linux/SOURCE_COMMIT
 cd /artifacts/linux
-sha256sum mackvm-client mackvm-client.service > SHA256SUMS
+sha256sum mackvm-client mackvm-client.service SOURCE_COMMIT > SHA256SUMS
 cat SHA256SUMS
 echo "dist-linux OK"
 endef

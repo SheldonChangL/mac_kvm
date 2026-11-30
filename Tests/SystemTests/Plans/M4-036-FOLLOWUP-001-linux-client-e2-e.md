@@ -95,6 +95,16 @@ reconnect after a Linux reboot. Each case is bounded to 2 minutes. **The run sto
 the first safety failure** (stuck key or button, Mac input not restored, input going
 to the wrong machine).
 
+The owner's Linux PC has no Swift toolchain. The client comes from the CI artifact
+`mackvm-client-linux-x86_64` (job `dist-linux-x86_64` in `.github/workflows/m1-ci.yml`,
+M4-036-FOLLOWUP-002), built natively on an x86_64 Ubuntu 22.04 runner by `make
+dist-linux`. `manual.md` Setup has the steps: download it from a green run at the commit
+under test (`gh run download <run-id> --name mackvm-client-linux-x86_64`, or Actions →
+M1 CI → the run → Artifacts), `sha256sum -c SHA256SUMS`, install `libx11-6 libxtst6
+libxrandr2 libxfixes3`, then install the binary to `~/.local/bin/` and the unit to
+`~/.config/systemd/user/`. `make dist-linux` on the arm64 Mac is not used: its linux/amd64
+emulation stalls.
+
 ## Sign-off: how `result.json` becomes `passed`
 
 The script never writes `passed`. After the owner run, the reviewer (not the agent)

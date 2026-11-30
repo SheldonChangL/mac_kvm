@@ -18,29 +18,49 @@ passed and `barrierc` stays in use.
 
 ## Setup
 
-The Linux machine needs no Swift toolchain: the client is built on the Mac in a
-container and copied over.
+The Linux machine needs no Swift toolchain: CI builds the x86_64 client natively and
+publishes it as a workflow artifact (M4-036-FOLLOWUP-002).
 
 1. Check the Linux machine's architecture: `uname -m`. The owner's PC is `x86_64`, which
-   is what the supported build targets.
-2. On the Mac, at the commit under test: `make dist-linux`. It builds a release
-   `mackvm-client` with the static Swift standard library in the pinned
-   `swift:6.2.3-jammy` linux/amd64 image and writes `artifacts/linux/mackvm-client`,
-   `artifacts/linux/mackvm-client.service` and `artifacts/linux/SHA256SUMS`. An arm64
-   (`aarch64`) Linux machine has no supported release build yet; do not improvise one
-   for this run.
-3. Copy the three files to the Linux machine, then as the desktop user (never root):
+   is what the artifact targets. An arm64 (`aarch64`) Linux machine has no supported
+   release build yet; do not improvise one for this run.
+2. Download the artifact `mackvm-client-linux-x86_64` from a green `M1 CI` run at the
+   commit under test (job `dist-linux-x86_64`; a pull request run or a push to `main`;
+   kept 30 days). Either:
+   - with `gh`, from a clone of the repository (on the Mac or the Linux machine):
+
+     ```sh
+     gh run list --workflow m1-ci.yml --branch main --limit 5   # or --branch <pr-branch>
+     gh run download <run-id> --name mackvm-client-linux-x86_64 --dir mackvm-client-dist
+     ```
+
+   - or on the web: repository → **Actions** → **M1 CI** → the run → **Summary** →
+     **Artifacts** → `mackvm-client-linux-x86_64`, which downloads a zip; unzip it into
+     `mackvm-client-dist/`.
+
+   It holds `mackvm-client`, `mackvm-client.service`, `SHA256SUMS`, `SOURCE_COMMIT` and
+   `BUILD_INFO`. Copy the folder to the Linux machine if it was downloaded elsewhere.
+3. On the Linux machine, as the desktop user (never root), in `mackvm-client-dist/`:
 
    ```sh
-   sha256sum -c SHA256SUMS
+   sha256sum -c SHA256SUMS        # three lines, each "OK"
+   cat SOURCE_COMMIT BUILD_INFO   # the commit built and the run id
+   sudo apt-get install --no-install-recommends libx11-6 libxtst6 libxrandr2 libxfixes3
    install -D -m 755 mackvm-client ~/.local/bin/mackvm-client
    install -D -m 644 mackvm-client.service ~/.config/systemd/user/mackvm-client.service
+   ~/.local/bin/mackvm-client --help; echo "exit $?"   # prints the usage, exit 64
    ```
 
-   Edit `<host>` (the Mac's address, with `:port` if not 24800) and `<name>` (the screen
-   name, equal to the Mac's `--client`) in the unit's `ExecStart`. Install the
-   X11 runtime libraries if missing: `sudo apt-get install libx11-6 libxtst6 libxrandr2
-   libxfixes3`.
+   Stop if any checksum line is not `OK`. `SOURCE_COMMIT` must be the commit under test
+   (on a push to `main`) or, on a pull request run, the merge commit whose head is
+   `pr_head_commit` in `BUILD_INFO`; write the commit and the run id in the run record.
+   The zip drops the executable bit; `install -m 755` restores it. Edit `<host>` (the
+   Mac's address, with `:port` if not 24800) and `<name>` (the screen name, equal to the
+   Mac's `--client`) in the unit's `ExecStart`.
+
+   Alternative, only on an x86_64 machine with Docker: `make dist-linux` at the commit
+   under test writes the same files to `artifacts/linux/` (except `BUILD_INFO`). Do not
+   use it on the arm64 Mac: its linux/amd64 emulation stalls.
 4. Trust the Mac once from a terminal (P3): `mackvm-client fingerprint trust <host>[:port]
    <sha256>` with the value the Mac prints, read by eye.
 5. Enable the unit for X8 and X9: `systemctl --user import-environment DISPLAY
@@ -63,6 +83,7 @@ container and copied over.
 | Mac: macOS version / build | |
 | Linux: distribution / X server | |
 | `mackvm-client` install (binary + `systemd --user` unit) | |
+| `mackvm-client` artifact: CI run id and `SOURCE_COMMIT` | |
 | Operator | owner |
 | Operator initials and date (UTC), confirming the results below are as observed | |
 

@@ -213,9 +213,14 @@ never as root.
 ## Distribution
 
 `make dist-linux` builds `mackvm-client` in release mode in the pinned image with
-`--static-swift-stdlib`, and writes `artifacts/linux/mackvm-client`, the unit file
-and `SHA256SUMS`. The binary is not stripped (M4-035 owns size). The target PC
-needs only `libx11-6 libxtst6 libxrandr2 libxfixes3` and an X11 session.
+`--static-swift-stdlib`, and writes `artifacts/linux/mackvm-client`, the unit file,
+`SOURCE_COMMIT` and `SHA256SUMS`. The binary is not stripped (M4-035 owns size). The
+target PC needs only `libx11-6 libxtst6 libxrandr2 libxfixes3` and an X11 session.
+
+CI runs the same target natively on an x86_64 runner (job `dist-linux-x86_64` in
+`.github/workflows/m1-ci.yml`, M4-036-FOLLOWUP-002), checks the ELF type and the
+checksums, starts the binary in plain `ubuntu:22.04` with only those four packages, and
+uploads the files as the artifact `mackvm-client-linux-x86_64` (30 days).
 
 ## Tests
 
