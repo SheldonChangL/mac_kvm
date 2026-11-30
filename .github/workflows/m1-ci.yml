@@ -99,14 +99,16 @@ jobs:
           path: .build-linux/release
           key: dist-linux-x86_64-${{ hashFiles('Package.swift') }}-33c73fc133767cdaafde26f0f9967c96ab25ff77618b7df1eabf46140bf2b6e6
 
+      # The container writes as root; the chown lets the cache save read .build-linux/release.
       - name: Build the release client in the pinned image
-        run: make dist-linux
+        run: |
+          make dist-linux
+          sudo chown -R "$(id -u):$(id -g)" artifacts/linux .build-linux
 
       - name: Record the CI build
         env:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          sudo chown -R "$(id -u):$(id -g)" artifacts/linux
           {
             echo "run_id=$GITHUB_RUN_ID"
             echo "run_attempt=$GITHUB_RUN_ATTEMPT"
