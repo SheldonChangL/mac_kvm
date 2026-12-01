@@ -1,0 +1,95 @@
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxClientStatusFileTests.swift:101:47: error: cannot infer key path type from context; consider explicitly specifying a root type
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxClientStatusFileTests.swift:101:7: error: cannot find 'LinuxClientConnectionState' in scope
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxClientStatusFileTests.swift:105:46: error: cannot infer key path type from context; consider explicitly specifying a root type
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxClientStatusFileTests.swift:105:7: error: cannot find 'LinuxClientInterfaceState' in scope
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxClientStatusFileTests.swift:109:23: error: cannot find 'LinuxClientConnectionState' in scope
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxClientStatusFileTests.swift:110:24: error: cannot find 'LinuxClientInterfaceState' in scope
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxClientStatusFileTests.swift:111:22: error: cannot find 'LinuxClientStatusRecord' in scope
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxClientStatusFileTests.swift:114:21: error: cannot find 'LinuxClientStatusFile' in scope
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxClientStatusFileTests.swift:115:17: error: cannot find 'LinuxClientStatusFile' in scope
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxClientStatusFileTests.swift:127:17: error: cannot find 'LinuxClientStatusFile' in scope
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxClientStatusFileTests.swift:138:20: error: cannot find 'LinuxClientStatusFile' in scope
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxClientStatusFileTests.swift:251:17: error: cannot find 'LinuxClientStatusFile' in scope
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxClientStatusFileTests.swift:299:19: error: cannot find 'LinuxClientInterfaceState' in scope
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxClientStatusFileTests.swift:300:44: error: cannot infer contextual base in reference to member 'connecting'
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxClientStatusFileTests.swift:300:7: error: cannot find 'LinuxClientStatusRecord' in scope
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxClientStatusFileTests.swift:34:8: error: cannot find type 'LinuxClientStatusFile' in scope
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxClientStatusFileTests.swift:65:24: error: cannot find 'LinuxClientStatusRecord' in scope
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxClientStatusFileTests.swift:66:16: error: cannot infer contextual base in reference to member 'connected'
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxClientStatusFileTests.swift:66:39: error: cannot infer contextual base in reference to member 'fallbackAfterFailures'
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxClientStatusFileTests.swift:88:16: error: cannot find 'LinuxClientStatusRecord' in scope
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxClientStatusFileTests.swift:88:53: error: cannot infer contextual base in reference to member 'reconnecting'
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxClientStatusFileTests.swift:88:79: error: cannot infer contextual base in reference to member 'chosenInterface'
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxInterfaceResolverTests.swift:17:6: error: cannot find type 'LinuxInterfaceResolver' in scope
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxInterfaceResolverTests.swift:27:13: error: cannot find 'LinuxInterfaceResolver' in scope
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxInterfaceResolverTests.swift:28:13: error: cannot find 'LinuxInterfaceResolver' in scope
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxInterfaceResolverTests.swift:35:13: error: cannot find 'LinuxInterfaceResolver' in scope
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxInterfaceResolverTests.swift:42:13: error: cannot find 'LinuxInterfaceResolver' in scope
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxInterfaceResolverTests.swift:53:29: error: 'nil' requires a contextual type
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxInterfaceResolverTests.swift:78:19: error: cannot find 'LinuxInterfaceResolver' in scope
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxInterfaceResolverTests.swift:94:19: error: cannot find 'LinuxInterfaceResolver' in scope
+Tests/Integration/LinuxClientRuntimeTests.swift:1000:38: error: 'nil' requires a contextual type
+Tests/Integration/LinuxClientRuntimeTests.swift:1018:38: error: 'nil' requires a contextual type
+Tests/Integration/LinuxClientRuntimeTests.swift:1032:18: error: 'nil' requires a contextual type
+Tests/Integration/LinuxClientRuntimeTests.swift:1054:38: error: 'nil' requires a contextual type
+Tests/Integration/LinuxClientRuntimeTests.swift:1054:72: error: 'nil' requires a contextual type
+Tests/Integration/LinuxClientRuntimeTests.swift:1061:38: error: 'nil' requires a contextual type
+Tests/Integration/LinuxClientRuntimeTests.swift:1133:56: error: cannot find type 'LinuxInterfaceResolution' in scope
+Tests/Integration/LinuxClientRuntimeTests.swift:1571:29: error: cannot find type 'ClientInterfaceBinding' in scope
+Tests/Integration/LinuxClientRuntimeTests.swift:1574:26: error: cannot find type 'ClientInterfaceBinding' in scope
+Tests/Integration/LinuxClientRuntimeTests.swift:2157:23: error: cannot find 'ClientInterfaceBinding' in scope
+Tests/Integration/LinuxClientRuntimeTests.swift:2158:29: error: cannot find 'ClientInterfaceBinding' in scope
+Tests/Integration/LinuxClientRuntimeTests.swift:2163:26: error: cannot find type 'LinuxInterfaceResolution' in scope
+Tests/Integration/LinuxClientRuntimeTests.swift:2165:19: error: cannot find type 'LinuxInterfaceResolution' in scope
+Tests/Integration/LinuxClientRuntimeTests.swift:2169:16: error: cannot find type 'LinuxInterfaceResolution' in scope
+Tests/Integration/LinuxClientRuntimeTests.swift:2174:47: error: cannot find type 'LinuxInterfaceResolution' in scope
+Tests/Integration/LinuxClientRuntimeTests.swift:2192:21: error: cannot find type 'LinuxClientStatusFile' in scope
+Tests/Integration/LinuxClientRuntimeTests.swift:2196:17: error: cannot find type 'LinuxClientStatusRecord' in scope
+Tests/Integration/LinuxClientRuntimeTests.swift:2224:50: error: cannot find type 'ClientInterfaceBinding' in scope
+Tests/Integration/LinuxClientRuntimeTests.swift:458:29: error: cannot find type 'ClientInterfaceBinding' in scope
+Tests/Integration/LinuxClientRuntimeTests.swift:482:26: error: cannot find type 'ClientInterfaceBinding' in scope
+Tests/Integration/LinuxClientRuntimeTests.swift:569:16: error: @escaping attribute only applies to function types
+Tests/Integration/LinuxClientRuntimeTests.swift:569:55: error: cannot find type 'LinuxInterfaceResolution' in scope
+Tests/Integration/LinuxClientRuntimeTests.swift:572:19: error: cannot find type 'LinuxClientStatusFile' in scope
+Tests/Integration/LinuxClientRuntimeTests.swift:580:16: error: value of type 'ClientRuntimeSettings' has no member 'interface'
+Tests/Integration/LinuxClientRuntimeTests.swift:581:16: error: value of type 'ClientRuntimeSettings' has no member 'resolveInterface'
+Tests/Integration/LinuxClientRuntimeTests.swift:589:34: error: cannot find 'ClientStatusFileOutput' in scope
+Tests/Integration/LinuxClientRuntimeTests.swift:699:31: error: cannot infer contextual base in reference to member 'mouseMove'
+Tests/Integration/LinuxClientRuntimeTests.swift:700:53: error: cannot infer contextual base in reference to member 'active'
+Tests/Integration/LinuxClientRuntimeTests.swift:702:41: error: cannot infer contextual base in reference to member 'mouseMove'
+Tests/Integration/LinuxClientRuntimeTests.swift:703:31: error: cannot infer contextual base in reference to member 'mouseMove'
+Tests/Integration/LinuxClientRuntimeTests.swift:705:43: error: cannot infer contextual base in reference to member 'mouseButton'
+Tests/Integration/LinuxClientRuntimeTests.swift:705:64: error: cannot infer contextual base in reference to member 'left'
+Tests/Integration/LinuxClientRuntimeTests.swift:706:33: error: cannot infer contextual base in reference to member 'mouseButton'
+Tests/Integration/LinuxClientRuntimeTests.swift:706:54: error: cannot infer contextual base in reference to member 'left'
+Tests/Integration/LinuxClientRuntimeTests.swift:714:41: error: cannot infer contextual base in reference to member 'clipboard'
+Tests/Integration/LinuxClientRuntimeTests.swift:730:54: error: cannot infer contextual base in reference to member 'inject'
+Tests/Integration/LinuxClientRuntimeTests.swift:731:51: error: cannot infer contextual base in reference to member 'active'
+Tests/Integration/LinuxClientRuntimeTests.swift:735:49: error: cannot infer contextual base in reference to member 'close'
+Tests/Integration/LinuxClientRuntimeTests.swift:760:31: error: cannot infer contextual base in reference to member 'mouseMove'
+Tests/Integration/LinuxClientRuntimeTests.swift:766:43: error: cannot infer contextual base in reference to member 'clipboard'
+Tests/Integration/LinuxClientRuntimeTests.swift:787:31: error: cannot infer contextual base in reference to member 'mouseMove'
+Tests/Integration/LinuxClientRuntimeTests.swift:789:41: error: cannot infer contextual base in reference to member 'clipboard'
+Tests/Integration/LinuxClientRuntimeTests.swift:815:40: error: cannot infer contextual base in reference to member 'key'
+Tests/Integration/LinuxClientRuntimeTests.swift:815:50: error: cannot infer contextual base in reference to member 'shift'
+Tests/Integration/LinuxClientRuntimeTests.swift:815:65: error: cannot infer contextual base in reference to member 'down'
+Tests/Integration/LinuxClientRuntimeTests.swift:817:40: error: cannot infer contextual base in reference to member 'mouseButton'
+Tests/Integration/LinuxClientRuntimeTests.swift:817:61: error: cannot infer contextual base in reference to member 'right'
+Tests/Integration/LinuxClientRuntimeTests.swift:817:76: error: cannot infer contextual base in reference to member 'down'
+Tests/Integration/LinuxClientRuntimeTests.swift:818:31: error: cannot infer contextual base in reference to member 'mouseButton'
+Tests/Integration/LinuxClientRuntimeTests.swift:818:52: error: cannot infer contextual base in reference to member 'right'
+Tests/Integration/LinuxClientRuntimeTests.swift:818:67: error: cannot infer contextual base in reference to member 'down'
+Tests/Integration/LinuxClientRuntimeTests.swift:821:42: error: cannot infer contextual base in reference to member 'userRequested'
+Tests/Integration/LinuxClientRuntimeTests.swift:822:54: error: cannot infer contextual base in reference to member 'sweep'
+Tests/Integration/LinuxClientRuntimeTests.swift:827:34: error: cannot infer contextual base in reference to member 'mouseButton'
+Tests/Integration/LinuxClientRuntimeTests.swift:827:55: error: cannot infer contextual base in reference to member 'right'
+Tests/Integration/LinuxClientRuntimeTests.swift:827:70: error: cannot infer contextual base in reference to member 'up'
+Tests/Integration/LinuxClientRuntimeTests.swift:836:37: error: cannot infer contextual base in reference to member 'seconds'
+Tests/Integration/LinuxClientRuntimeTests.swift:855:45: error: cannot infer contextual base in reference to member 'didResume'
+Tests/Integration/LinuxClientRuntimeTests.swift:858:59: error: cannot infer contextual base in reference to member 'connected'
+Tests/Integration/LinuxClientRuntimeTests.swift:865:59: error: cannot infer contextual base in reference to member 'release'
+Tests/Integration/LinuxClientRuntimeTests.swift:866:55: error: cannot infer contextual base in reference to member 'inject'
+Tests/Integration/LinuxClientRuntimeTests.swift:880:45: error: cannot infer contextual base in reference to member 'didResume'
+Tests/Integration/LinuxClientRuntimeTests.swift:888:45: error: cannot infer contextual base in reference to member 'networkAvailable'
+Tests/Integration/LinuxClientRuntimeTests.swift:902:59: error: cannot infer contextual base in reference to member 'connecting'
+Tests/Integration/LinuxClientRuntimeTests.swift:924:55: error: cannot infer contextual base in reference to member 'idle'

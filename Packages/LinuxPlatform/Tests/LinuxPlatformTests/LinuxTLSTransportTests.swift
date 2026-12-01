@@ -1091,6 +1091,38 @@
       #expect(error?.retryDisposition == .backoff)
     }
 
+    /// An error that is neither a NIO, TLS nor errno error.
+    private struct OpaqueError: Error {}
+
+    /// M4-NETIF-007 (security review L-1 of PR #398): after the TLS handshake, before or during
+    /// the Barrier hello, a read error must never surface as a connect-phase code, or the
+    /// client would count it toward the fallback.
+    @Test(
+      "after the TLS handshake, read errors never map to a connect-phase code",
+      arguments: [EHOSTUNREACH, ENETUNREACH, ECONNREFUSED, EIO, 0] as [Int32])
+    func connectedReadErrorsRemapped(errno: Int32) async throws {
+      let identity = try Openssl.selfSigned()
+      let server = try await TestServer.start(group: group, identity: identity)
+      let transport = makeTransport(
+        port: server.port, group: group, evaluator: pinning(identity.leafPin))
+      try await transport.connect()
+      let error: any Error =
+        errno == 0 ? OpaqueError() : IOError(errnoCode: errno, reason: "test")
+      #expect(transport.injectChannelErrorForTesting(error))
+      var failure: CoreError?
+      do {
+        for try await _ in transport.incomingBytes {}
+      } catch {
+        failure = error as? CoreError
+      }
+      let code = try #require(failure?.code)
+      #expect(code == .transport(.disconnected))
+      #expect(!Self.connectPhaseCodes.contains(code))
+      #expect(failure?.retryDisposition == .backoff)
+      await transport.disconnect()
+      await server.stop()
+    }
+
     @Test("after TCP, a channel connect timeout is a handshake timeout")
     func postTCPChannelTimeoutRemapped() async throws {
       let error = try await postTCPFailure(ChannelError.connectTimeout(.seconds(1)))

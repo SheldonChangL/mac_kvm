@@ -1,0 +1,12 @@
+◇ Test run started.
+✘ Test "after the TLS handshake, read errors never map to a connect-phase code" recorded an issue with 1 argument errno → 113 at LinuxTLSTransportTests.swift:1119:7: Expectation failed: (code → .transport(KVMContra
+✘ Test "after the TLS handshake, read errors never map to a connect-phase code" recorded an issue with 1 argument errno → 113 at LinuxTLSTransportTests.swift:1120:7: Expectation failed: !((Self.connectPhaseCodes → 
+✘ Test "after the TLS handshake, read errors never map to a connect-phase code" recorded an issue with 1 argument errno → 101 at LinuxTLSTransportTests.swift:1119:7: Expectation failed: (code → .transport(KVMContra
+✘ Test "after the TLS handshake, read errors never map to a connect-phase code" recorded an issue with 1 argument errno → 101 at LinuxTLSTransportTests.swift:1120:7: Expectation failed: !((Self.connectPhaseCodes → 
+✘ Test "after the TLS handshake, read errors never map to a connect-phase code" recorded an issue with 1 argument errno → 111 at LinuxTLSTransportTests.swift:1119:7: Expectation failed: (code → .transport(KVMContra
+✘ Test "after the TLS handshake, read errors never map to a connect-phase code" recorded an issue with 1 argument errno → 111 at LinuxTLSTransportTests.swift:1120:7: Expectation failed: !((Self.connectPhaseCodes → 
+✘ Test "after the TLS handshake, read errors never map to a connect-phase code" recorded an issue with 1 argument errno → 5 at LinuxTLSTransportTests.swift:1119:7: Expectation failed: (code → .transport(KVMContract
+✘ Test "after the TLS handshake, read errors never map to a connect-phase code" recorded an issue with 1 argument errno → 5 at LinuxTLSTransportTests.swift:1120:7: Expectation failed: !((Self.connectPhaseCodes → [K
+✘ Test "after the TLS handshake, read errors never map to a connect-phase code" recorded an issue with 1 argument errno → 0 at LinuxTLSTransportTests.swift:1119:7: Expectation failed: (code → .transport(KVMContract
+✘ Test "after the TLS handshake, read errors never map to a connect-phase code" recorded an issue with 1 argument errno → 0 at LinuxTLSTransportTests.swift:1120:7: Expectation failed: !((Self.connectPhaseCodes → [K
+✘ Test run with 1 test in 1 suite failed after 0.145 seconds with 10 issues.
