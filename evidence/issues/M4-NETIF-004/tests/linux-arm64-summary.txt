@@ -1,0 +1,17 @@
+== toolchain
+Swift version 6.2.3 (swift-6.2.3-RELEASE)
+aarch64
+source commit: d64b40995d5eca1dfb1bb5e34c30b166e44fc23e
+== system packages
+== dependency graph against the lock
+dependency graph matches the lock: 7 packages
+== build
+== root package tests
+✔ Test run with 646 tests in 63 suites passed after 6.103 seconds.
+== KVMContracts package tests
+✔ Test run with 118 tests in 2 suites passed after 0.010 seconds.
+== BarrierCompatibility package tests
+✔ Test run with 374 tests in 15 suites passed after 8.041 seconds.
+== X11 tests under Xvfb
+✔ Test run with 214 tests in 23 suites passed after 6.326 seconds.
+LinuxPlatformTests cases under Xvfb: 214 (minimum 15)
