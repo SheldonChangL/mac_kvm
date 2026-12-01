@@ -16,7 +16,11 @@ probe and the tests use a fake one. Declarations are `package`.
 | `MacKVM interfaces` | One line per interface: name, kind and state in aligned columns. Exit 0. |
 | `MacKVM interfaces --json` | One JSON document on one line. Exit 0. |
 | Any other argument after `interfaces` | Usage text, exit 64. |
-| `getifaddrs` fails | "could not list the network interfaces" on stderr, exit 1. Never an empty list. |
+| `getifaddrs` fails | Exactly `could not list the network interfaces` and a newline on stderr, nothing on stdout, exit 1. Never an empty list. |
+
+Stdout carries only the listing, and only on exit 0. A consumer checks the exit status
+first and parses stdout only when it is 0. `MacNetworkInterfaceCatalogOutput.run` owns this
+split and is tested with a fake probe; the app only connects it to the file handles.
 
 The command needs no permission, identity or Keychain access, and it does not listen.
 
@@ -33,7 +37,13 @@ The command needs no permission, identity or Keychain access, and it does not li
 - Each entry has exactly `name`, `kind` and `state`, all strings. There is no address,
   interface index, MAC address or flag field, and the probe never reads an address.
 - `kind`: `wifi`, `wiredEthernet`, `cellular`, `loopback`, `other`, `unknown`.
-- `state`: `up`, `noAddress`, `down`.
+- `state` (frozen vocabulary; the address is never output, only these facts about it):
+
+| `state` | Exactly when |
+| --- | --- |
+| `down` | The flags do not include both `IFF_UP` and `IFF_RUNNING`. |
+| `up` | `IFF_UP` and `IFF_RUNNING`, and at least one IPv4 address (any, `169.254.0.0/16` included) or at least one IPv6 address outside `fe80::/10` (global, ULA `fc00::/7`, site-local `fec0::/10` and `::1` all count). |
+| `noAddress` | `IFF_UP` and `IFF_RUNNING`, and neither of the above: no IP address at all, or IPv6 link-local (`fe80::/10`) only, as on `utun*`, `awdl0`, `llw0` or a Wi-Fi interface whose DHCP failed. |
 - `schemaVersion` changes only with an incompatible change; a consumer rejects a version
   it does not know.
 
@@ -43,10 +53,11 @@ The command needs no permission, identity or Keychain access, and it does not li
 | --- | --- |
 | Listing | `getifaddrs`. A name appears once, however many address families it has. |
 | Name filter | The injected rule; the app passes KVMCore's `InterfaceName.isValid` (M4-NETIF-002), so `-x`, `auto`, a 16-byte name and every other invalid name is dropped from the output and never resolved. |
-| State | `down` unless the flags include both `IFF_UP` and `IFF_RUNNING`; otherwise `up` with at least one IPv4 or IPv6 address, else `noAddress`. |
+| State | As the `state` table above (owner decision O1: link-local IPv6 alone is `noAddress`). The probe reads only the first two bytes of an IPv6 address to tell `fe80::/10`; no address is kept or output. |
 | Kind | The `NWInterface.type` the path monitor reports for the name; else `loopback` when the flags include `IFF_LOOPBACK`; else `unknown`. |
 | Lookup | `interface(named:)` returns the `NWInterface` the path monitor offers under the name now, or `nil` when the name is invalid, missing, down or has no usable path. Each call reads the current path; nothing is cached. |
-| Path monitor | One `NWPathMonitor(requiredInterfaceType:)` per type (Wi-Fi, wired, cellular, loopback, other), each cancelled after its first update. A monitor without a required type reports only the primary path's interfaces. |
+| Path monitor | One `NWPathMonitor(requiredInterfaceType:)` per type (Wi-Fi, wired, cellular, loopback, other), each cancelled after its first update. The monitors overlap (the `.other` monitor also reports the Wi-Fi interface); the kind is the reported `NWInterface.type`, not the monitor's type. A monitor without a required type reports only the primary path's interfaces. |
+| Path deadline | Each monitor gets 2 seconds for its first update. After the deadline, or when the task is cancelled, the monitor is cancelled and counts as no report: its interfaces list as `unknown` and do not resolve. A later update is ignored. |
 
 ## Privacy
 
@@ -58,21 +69,33 @@ failure line carries no name, index, address or errno, and the catalog itself ne
 - M4-NETIF-004 builds the catalog with `InterfaceName.isValid` and uses
   `interface(named:)` for the first resolution. The live absent/available evidence for the
   policy comes from its own long-lived path monitor, not from this snapshot.
-- M4-NETIF-008 parses `--json`, checks `schemaVersion`, and stores `kind` as
-  `interfaceKind`. `unknown` means the kind could not be read now (the interface is down or
-  has no usable path), not that the interface changed; the launcher should not raise a
-  kind warning on `unknown` alone.
+- M4-NETIF-008 parses `--json` only after exit 0 and checks `schemaVersion`. Owner
+  decision O2 fixes the launcher's kind rules:
+  - It never persists `unknown` as `interfaceKind`. When the chosen interface's current kind
+    is `unknown`, it leaves `interfaceKind` absent (absent means no kind warning) or keeps
+    the kind already stored for that name.
+  - It does not warn about a kind change when either the stored or the current kind is
+    `unknown`. `unknown` means the kind cannot be read now (the interface is down or has no
+    usable path), not that the interface changed.
+- The app must build the catalog with KVMCore's `InterfaceName.isValid`
+  (`MacKVMApplication.swift`). The app target has no test target, so that one line is
+  checked by review only; the tests' fixture rule was cross-checked against
+  `InterfaceName.isValid` on edge inputs in the PR #394 review (review F2).
 
 ## Tests
 
-`MacNetworkInterfaceCatalogTests` (19 tests, fake probe) cover byte-order sorting
+`MacNetworkInterfaceCatalogTests` (29 tests, fake probe and fake monitor) cover byte-order sorting
 independent of probe order, kind and state derivation including down, not running,
 no-address and IPv6-only interfaces, the exact JSON string, the key set of every entry,
 the frozen kind and state spellings, the text layout, an empty catalog, hostile names
 (`-x`, `auto`, 16 bytes, `.`, `..`, whitespace, control and non-ASCII bytes, `--json`)
 with the 15-byte boundary kept, the injected rule, a failed listing that throws instead of
 returning an empty list, repeated listings, and lookup of present, missing, down and
-invalid names. One test reads the real `getifaddrs` and checks only that `lo0` is there.
+invalid names. They also cover link-local-only interfaces (`noAddress`), link-local plus an
+IPv4, ULA or global address (`up`), the `fe80::/10` classifier at both edges, the command's
+stdout/stderr split and exit status on success and failure, and the first-update wait: the
+first value wins and stops the monitor once, a silent monitor times out, cancellation
+during and before the wait, and a late update after the deadline. One test reads the real `getifaddrs` and checks only that `lo0` is there.
 
 ## Known limitations
 
@@ -82,6 +105,11 @@ invalid names. One test reads the real `getifaddrs` and checks only that `lo0` i
   `unknown` and resolve to `nil`.
 - The tests use the ADR rule written out as a fixture, because `MacPlatform` does not
   depend on `KVMCore`; the app passes the real rule.
+- Wired Ethernet lookup is unverified: the test Mac has no wired link, and its
+  `wiredEthernet` monitor reports nothing. M4-NETIF-004 (#382) verifies it with a real
+  adapter (owner decision O3), as the ADR risk table already assigns.
+- An IPv4 link-local address (`169.254.0.0/16`) still counts as `up`; the owner decision
+  covered IPv6 link-local only.
 
 ## Rollback
 

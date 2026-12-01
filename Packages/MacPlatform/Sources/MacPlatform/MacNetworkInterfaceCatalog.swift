@@ -16,7 +16,10 @@ package struct MacInterfaceAddressRecord: Equatable, Sendable {
   package enum Family: Equatable, Sendable {
     case link
     case ipv4
+    /// An IPv6 address outside `fe80::/10`.
     case ipv6
+    /// An IPv6 link-local address (`fe80::/10`). It does not make an interface `up`.
+    case ipv6LinkLocal
     case other
   }
 
@@ -47,9 +50,11 @@ package enum MacNetworkInterfaceKind: String, CaseIterable, Equatable, Sendable,
 /// Whether an interface can carry a connection now. The raw values are the frozen `--json`
 /// spelling.
 package enum MacNetworkInterfaceState: String, CaseIterable, Equatable, Sendable, Encodable {
-  /// `IFF_UP` and `IFF_RUNNING`, with at least one IPv4 or IPv6 address.
+  /// `IFF_UP` and `IFF_RUNNING`, with at least one IPv4 address or one IPv6 address
+  /// outside `fe80::/10`.
   case up
-  /// `IFF_UP` and `IFF_RUNNING`, without an IPv4 or IPv6 address.
+  /// `IFF_UP` and `IFF_RUNNING`, with no IPv4 address and no IPv6 address outside
+  /// `fe80::/10` (none at all, or IPv6 link-local only).
   case noAddress
   /// Not both `IFF_UP` and `IFF_RUNNING`.
   case down
@@ -125,6 +130,7 @@ package struct MacNetworkInterfaceCatalog<Probe: MacNetworkInterfaceProbe>: Send
     var hasAddress: Set<String> = []
     for record in records where isValidName(record.name) {
       flags[record.name, default: 0] |= record.flags
+      // Link-local IPv6 alone is not an address a client can reach (owner decision O1).
       if record.family == .ipv4 || record.family == .ipv6 { hasAddress.insert(record.name) }
     }
 
@@ -149,6 +155,26 @@ package struct MacNetworkInterfaceCatalog<Probe: MacNetworkInterfaceProbe>: Send
 
 /// The two renderings of `MacKVM interfaces`.
 package enum MacNetworkInterfaceCatalogOutput {
+  /// The only line a failed listing writes, to standard error. It carries no detail.
+  package static let failureLine = "could not list the network interfaces\n"
+
+  /// Runs `MacKVM interfaces [--json]`: on success the rendering goes to `standardOutput`
+  /// and the exit status is 0; on failure only `failureLine` goes to `standardError`,
+  /// nothing to `standardOutput`, and the exit status is 1.
+  package static func run<Probe>(
+    _ catalog: MacNetworkInterfaceCatalog<Probe>, json: Bool,
+    standardOutput: (String) -> Void, standardError: (String) -> Void
+  ) async -> Int32 {
+    do throws(MacNetworkInterfaceCatalogError) {
+      let entries = try await catalog.entries()
+      standardOutput(json ? self.json(entries) + "\n" : text(entries))
+      return 0
+    } catch {
+      standardError(failureLine)
+      return 1
+    }
+  }
+
   /// Bumped only by an incompatible schema change; the launcher (M4-NETIF-008) checks it.
   package static let schemaVersion = 1
 
@@ -207,7 +233,10 @@ package struct MacSystemNetworkInterfaceProbe: MacNetworkInterfaceProbe {
         switch entry.pointee.ifa_addr.map({ Int32($0.pointee.sa_family) }) {
         case AF_LINK: .link
         case AF_INET: .ipv4
-        case AF_INET6: .ipv6
+        case AF_INET6:
+          entry.pointee.ifa_addr.withMemoryRebound(to: sockaddr_in6.self, capacity: 1) {
+            Self.ipv6Family($0.pointee)
+          }
         default: .other
         }
       records.append(
@@ -216,6 +245,17 @@ package struct MacSystemNetworkInterfaceProbe: MacNetworkInterfaceProbe {
     }
     return records
   }
+
+  /// `.ipv6LinkLocal` for `fe80::/10`, else `.ipv6`. Only the scope is read; the address
+  /// itself never leaves this function.
+  static func ipv6Family(_ address: sockaddr_in6) -> MacInterfaceAddressRecord.Family {
+    let bytes = address.sin6_addr.__u6_addr.__u6_addr8
+    return bytes.0 == 0xFE && bytes.1 & 0xC0 == 0x80 ? .ipv6LinkLocal : .ipv6
+  }
+
+  /// How long one monitor may take to deliver its first update before it counts as no
+  /// report (its interfaces then list as `unknown` and do not resolve).
+  static let firstUpdateTimeout: Duration = .seconds(2)
 
   package func pathInterfaces() async -> [MacPathInterface<NWInterface>] {
     await withTaskGroup(of: [NWInterface].self) { group in
@@ -241,22 +281,79 @@ package struct MacSystemNetworkInterfaceProbe: MacNetworkInterfaceProbe {
     }
   }
 
-  /// Waits for the monitor's first update, which `NWPathMonitor` delivers after `start`.
+  /// The monitor's first update, or nothing after `firstUpdateTimeout` or cancellation.
   private static func firstAvailableInterfaces(requiredType: NWInterface.InterfaceType) async
     -> [NWInterface]
   {
     let monitor = NWPathMonitor(requiredInterfaceType: requiredType)
     let queue = DispatchQueue(label: "MacPlatform.MacNetworkInterfaceCatalog")
-    return await withCheckedContinuation { continuation in
-      // The handler runs on `queue` only, so `resumed` needs no lock.
-      nonisolated(unsafe) var resumed = false
-      monitor.pathUpdateHandler = { path in
-        guard !resumed else { return }
-        resumed = true
-        monitor.cancel()
-        continuation.resume(returning: path.availableInterfaces)
+    let interfaces = await MacFirstUpdate.wait(
+      timeout: firstUpdateTimeout,
+      start: { deliver in
+        monitor.pathUpdateHandler = { deliver($0.availableInterfaces) }
+        monitor.start(queue: queue)
+      },
+      stop: { monitor.cancel() })
+    return interfaces ?? []
+  }
+}
+
+/// Waits for the first value a callback source delivers, with a deadline and cancellation.
+/// `stop` runs exactly once, whichever of the value, the deadline or cancellation comes
+/// first; later deliveries are ignored.
+enum MacFirstUpdate {
+  static func wait<Value: Sendable>(
+    timeout: Duration,
+    start: (@escaping @Sendable (Value) -> Void) -> Void,
+    stop: @escaping @Sendable () -> Void
+  ) async -> Value? {
+    let once = Once<Value>(stop: stop)
+    return await withTaskCancellationHandler {
+      await withCheckedContinuation { continuation in
+        guard once.install(continuation) else { return }
+        let (seconds, attoseconds) = timeout.components
+        let nanoseconds = seconds * 1_000_000_000 + attoseconds / 1_000_000_000
+        DispatchQueue.global().asyncAfter(
+          deadline: .now() + .nanoseconds(Int(clamping: nanoseconds))
+        ) { once.finish(nil) }
+        start { once.finish($0) }
       }
-      monitor.start(queue: queue)
+    } onCancel: {
+      once.finish(nil)
+    }
+  }
+
+  /// State behind one `NSLock`, hence `@unchecked Sendable`. Nothing runs under the lock.
+  private final class Once<Value: Sendable>: @unchecked Sendable {
+    private let lock = NSLock()
+    private var continuation: CheckedContinuation<Value?, Never>?
+    private var finished = false
+    private let stop: @Sendable () -> Void
+
+    init(stop: @escaping @Sendable () -> Void) { self.stop = stop }
+
+    /// False when cancellation already finished the wait; the continuation is then
+    /// resumed with `nil` here.
+    func install(_ continuation: CheckedContinuation<Value?, Never>) -> Bool {
+      let alreadyFinished = lock.withLock {
+        if !finished { self.continuation = continuation }
+        return finished
+      }
+      if alreadyFinished { continuation.resume(returning: nil) }
+      return !alreadyFinished
+    }
+
+    func finish(_ value: Value?) {
+      let (continuation, first) = lock.withLock {
+        defer {
+          finished = true
+          self.continuation = nil
+        }
+        return (self.continuation, !finished)
+      }
+      guard first else { return }
+      stop()
+      continuation?.resume(returning: value)
     }
   }
 }

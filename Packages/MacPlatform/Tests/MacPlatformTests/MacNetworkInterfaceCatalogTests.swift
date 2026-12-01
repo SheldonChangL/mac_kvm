@@ -305,3 +305,189 @@ private let typicalProbe = FakeProbe(
   #expect(
     records.contains { $0.name == "lo0" && $0.flags & UInt32(IFF_LOOPBACK) != 0 })
 }
+
+// MARK: - IPv6 link-local (owner decision O1)
+
+@Test func linkLocalIPv6AloneIsNoAddress() async throws {
+  let probe = FakeProbe(records: [
+    record("utun0", .ipv6LinkLocal),
+    record("en0", .link), record("en0", .ipv6LinkLocal), record("en0", .ipv6LinkLocal),
+  ])
+
+  let states = try await catalog(probe).entries().map(\.state)
+
+  #expect(states == [.noAddress, .noAddress])
+}
+
+@Test func linkLocalWithARoutableAddressIsUp() async throws {
+  let probe = FakeProbe(records: [
+    record("en0", .ipv6LinkLocal), record("en0", .ipv6),
+    record("en1", .ipv6LinkLocal), record("en1", .ipv4),
+    record("en2", .ipv6), record("en2", .ipv6LinkLocal),
+  ])
+
+  let states = try await catalog(probe).entries().map(\.state)
+
+  #expect(states == [.up, .up, .up])
+}
+
+private func ipv6(_ text: String) -> sockaddr_in6 {
+  var address = sockaddr_in6()
+  address.sin6_family = sa_family_t(AF_INET6)
+  #expect(inet_pton(AF_INET6, text, &address.sin6_addr) == 1)
+  return address
+}
+
+@Test func ipv6ScopeIsClassifiedByThePrefixOnly() {
+  let family = MacSystemNetworkInterfaceProbe.ipv6Family
+  // fe80::/10 spans fe80:: to febf:ffff:...
+  #expect(family(ipv6("fe80::1")) == .ipv6LinkLocal)
+  #expect(family(ipv6("febf:ffff::1")) == .ipv6LinkLocal)
+  // Just outside the prefix, ULA, global and loopback are not link-local.
+  #expect(family(ipv6("fec0::1")) == .ipv6)
+  #expect(family(ipv6("fe7f::1")) == .ipv6)
+  #expect(family(ipv6("fd12:3456::1")) == .ipv6)
+  #expect(family(ipv6("2001:db8::1")) == .ipv6)
+  #expect(family(ipv6("::1")) == .ipv6)
+}
+
+// MARK: - Command output (review F1)
+
+private final class Streams: @unchecked Sendable {
+  private let lock = NSLock()
+  private var out = ""
+  private var err = ""
+
+  var standardOutput: String { lock.withLock { out } }
+  var standardError: String { lock.withLock { err } }
+
+  func writeOutput(_ text: String) { lock.withLock { out += text } }
+  func writeError(_ text: String) { lock.withLock { err += text } }
+}
+
+@Test func aSuccessfulRunWritesOnlyTheListingToStandardOutput() async throws {
+  let streams = Streams()
+
+  let status = await MacNetworkInterfaceCatalogOutput.run(
+    catalog(typicalProbe), json: true,
+    standardOutput: { streams.writeOutput($0) },
+    standardError: { streams.writeError($0) })
+
+  let expected = MacNetworkInterfaceCatalogOutput.json(try await catalog(typicalProbe).entries())
+  #expect(status == 0)
+  #expect(streams.standardError == "")
+  #expect(streams.standardOutput == expected + "\n")
+}
+
+@Test func aFailedRunWritesOnlyTheFixedLineToStandardError() async {
+  var probe = typicalProbe
+  probe.listingFails = true
+  for json in [true, false] {
+    let streams = Streams()
+
+    let status = await MacNetworkInterfaceCatalogOutput.run(
+      catalog(probe), json: json,
+      standardOutput: { streams.writeOutput($0) },
+      standardError: { streams.writeError($0) })
+
+    #expect(status == 1)
+    #expect(streams.standardOutput == "")
+    #expect(streams.standardError == "could not list the network interfaces\n")
+  }
+}
+
+// MARK: - First path update (review F4)
+
+private final class FakeMonitor: @unchecked Sendable {
+  private let lock = NSLock()
+  private var deliverValue: (@Sendable (Int) -> Void)?
+  private var starts = 0
+  private var stops = 0
+
+  var startCount: Int { lock.withLock { starts } }
+  var stopCount: Int { lock.withLock { stops } }
+
+  func start(_ deliver: @escaping @Sendable (Int) -> Void) {
+    lock.withLock {
+      starts += 1
+      deliverValue = deliver
+    }
+  }
+
+  func stop() { lock.withLock { stops += 1 } }
+
+  func deliver(_ value: Int) {
+    lock.withLock { deliverValue }?(value)
+  }
+}
+
+@Test func firstUpdateReturnsTheFirstValueAndStopsOnce() async {
+  let monitor = FakeMonitor()
+
+  let value = await MacFirstUpdate.wait(
+    timeout: .seconds(60),
+    start: { deliver in
+      monitor.start(deliver)
+      monitor.deliver(7)
+      monitor.deliver(8)
+    },
+    stop: { monitor.stop() })
+
+  #expect(value == 7)
+  #expect(monitor.stopCount == 1)
+}
+
+@Test func aMonitorThatNeverReportsTimesOutAsNoReport() async {
+  let monitor = FakeMonitor()
+  let started = ContinuousClock.now
+
+  let value = await MacFirstUpdate.wait(
+    timeout: .milliseconds(50), start: { monitor.start($0) }, stop: { monitor.stop() })
+
+  #expect(value == nil)
+  #expect(ContinuousClock.now - started >= .milliseconds(50))
+  #expect(monitor.stopCount == 1)
+  // A report after the deadline is ignored and does not stop the monitor again.
+  monitor.deliver(1)
+  #expect(monitor.stopCount == 1)
+}
+
+@Test func theProductionDeadlineIsTwoSeconds() {
+  #expect(MacSystemNetworkInterfaceProbe.firstUpdateTimeout == .seconds(2))
+}
+
+@Test func cancellingTheWaitStopsTheMonitorAndReturnsNoReport() async {
+  let monitor = FakeMonitor()
+  let (started, startedContinuation) = AsyncStream.makeStream(of: Void.self)
+
+  let task = Task {
+    await MacFirstUpdate.wait(
+      timeout: .seconds(60),
+      start: { deliver in
+        monitor.start(deliver)
+        startedContinuation.yield()
+      },
+      stop: { monitor.stop() })
+  }
+  for await _ in started { break }
+  task.cancel()
+
+  #expect(await task.value == nil)
+  #expect(monitor.stopCount == 1)
+  monitor.deliver(1)
+  #expect(monitor.stopCount == 1)
+}
+
+@Test func aWaitCancelledBeforeItStartsNeverStartsTheMonitor() async {
+  let monitor = FakeMonitor()
+
+  let task = Task {
+    withUnsafeCurrentTask { $0?.cancel() }
+    return await MacFirstUpdate.wait(
+      timeout: .seconds(60), start: { monitor.start($0) }, stop: { monitor.stop() })
+  }
+
+  #expect(await task.value == nil)
+  #expect(monitor.startCount == 0)
+  #expect(monitor.stopCount == 1)
+}

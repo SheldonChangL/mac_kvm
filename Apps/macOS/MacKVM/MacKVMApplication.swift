@@ -39,24 +39,17 @@ struct MacKVMApplication {
     }
   }
 
-  /// `MacKVM interfaces [--json]` (M4-NETIF-003). Names reach stdout only, never `report`.
+  /// `MacKVM interfaces [--json]` (M4-NETIF-003). Stdout carries only the listing; a failure
+  /// writes one fixed line to stderr. Names never reach `report`.
   private static func listInterfaces(json: Bool) -> Never {
     let catalog = MacNetworkInterfaceCatalog(
       probe: MacSystemNetworkInterfaceProbe(), isValidName: { InterfaceName.isValid($0) })
     Task {
-      do throws(MacNetworkInterfaceCatalogError) {
-        let entries = try await catalog.entries()
-        let output =
-          json
-          ? MacNetworkInterfaceCatalogOutput.json(entries) + "\n"
-          : MacNetworkInterfaceCatalogOutput.text(entries)
-        FileHandle.standardOutput.write(Data(output.utf8))
-        exit(0)
-      } catch {
-        report("could not list the network interfaces")
-        flushReports()
-        exit(1)
-      }
+      let status = await MacNetworkInterfaceCatalogOutput.run(
+        catalog, json: json,
+        standardOutput: { FileHandle.standardOutput.write(Data($0.utf8)) },
+        standardError: { FileHandle.standardError.write(Data($0.utf8)) })
+      exit(status)
     }
     dispatchMain()
   }
