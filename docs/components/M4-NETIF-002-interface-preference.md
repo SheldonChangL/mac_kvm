@@ -45,6 +45,11 @@ and `transport(.resourceExhausted)`.
   `beginGeneration()` (a new `ReconnectManager` generation; every earlier token becomes
   stale) reset the counter and return to the chosen interface. The policy never ends a
   session.
+- Ordering (M4-NETIF-007): report `sessionEnded(token:)` before planning the next
+  attempt. Once `nextAttempt` has issued a newer token the end is stale and ignored; the
+  reset is lost and a client that had fallen back stays automatic until the next
+  generation. `ReconnectManager` returns from the attempt closure before it plans the
+  next one, so reporting the end inside the closure meets this.
 - Strict never plans an automatic attempt.
 
 ## Server policy
@@ -58,8 +63,7 @@ instant is too late (the non-widening side, owner decision on PR #391).
 
 | From | Event | To |
 | --- | --- | --- |
-| `init(fallbackAllowed:now:)` | — | `awaitingPath`: not listening, no hysteresis |
-| `init(fallbackAllowed:chosenInterfaceAvailable:now:)` | interface available / missing | as for the first path update below |
+| `init(fallbackAllowed:now:)` (the only initializer) | — | `awaitingPath`: not listening, no hysteresis |
 | `awaitingPath` or `listening` | path absent | strict: `strictWaiting`; opted in: `waitingBeforeFallback(since: now)` |
 | `awaitingPath` | path available | `listening` |
 | `waitingBeforeFallback` | 10 s elapsed | `fallbackListening` |

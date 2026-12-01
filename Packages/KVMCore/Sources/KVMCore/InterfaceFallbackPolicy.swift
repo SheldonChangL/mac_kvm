@@ -179,6 +179,10 @@ package struct ClientInterfacePolicy: Sendable {
   /// Reports that the session established by attempt `token` ended: the next attempt
   /// prefers the chosen interface again with a fresh counter. Stale reports, and reports
   /// for an attempt that never established a session, are ignored.
+  ///
+  /// Report it before planning the next attempt. Once `nextAttempt` has issued a newer
+  /// token, this report is stale: the reset is lost and a client that had fallen back
+  /// stays on automatic selection until the next generation.
   package mutating func sessionEnded(token: ClientAttemptToken) {
     guard token == current, sessionLive else { return }
     sessionLive = false
@@ -296,17 +300,6 @@ package struct ServerInterfacePolicy: Sendable {
     self.fallbackAllowed = fallbackAllowed
     self.latest = now
     state = .awaitingPath
-  }
-
-  /// Starts from a path reading already in hand.
-  package init(fallbackAllowed: Bool, chosenInterfaceAvailable: Bool, now: Duration) {
-    self.fallbackAllowed = fallbackAllowed
-    self.latest = now
-    if chosenInterfaceAvailable {
-      state = .listening
-    } else {
-      state = fallbackAllowed ? .waitingBeforeFallback(since: now) : .strictWaiting
-    }
   }
 
   package var listener: ServerInterfaceListener {

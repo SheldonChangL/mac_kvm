@@ -323,6 +323,25 @@ struct ClientInterfacePolicyTests {
     #expect(policy.nextAttempt(chosenInterfaceAvailable: true).attempt == .chosenInterface(eth0))
   }
 
+  @Test("an end reported for a later attempt never resets on an earlier attempt's session")
+  func endForLaterAttemptWithoutEstablishIgnored() {
+    var policy = ClientInterfacePolicy(preference: .named(eth0, fallback: true))
+    for _ in 0..<3 {
+      let plan = policy.nextAttempt(chosenInterfaceAvailable: true)
+      policy.attemptFailed(.transport(.unavailable), token: plan.token)
+    }
+    let first = policy.nextAttempt(chosenInterfaceAvailable: true)
+    policy.sessionEstablished(token: first.token)
+    // The owner plans again without reporting the first session's end.
+    let second = policy.nextAttempt(chosenInterfaceAvailable: true)
+    #expect(second.attempt == .automaticAfterFailures)
+    policy.sessionEnded(token: second.token)
+    #expect(policy.countedFailures == 3)
+    // The late end for the first session is stale too: the reset is lost (documented).
+    policy.sessionEnded(token: first.token)
+    #expect(policy.countedFailures == 3)
+  }
+
   @Test("a session end without an established session is ignored")
   func sessionEndWithoutEstablishIgnored() {
     var policy = ClientInterfacePolicy(preference: .named(eth0, fallback: true))
@@ -345,6 +364,15 @@ struct ClientInterfacePolicyTests {
   }
 }
 
+/// A server policy whose first path report arrives at `now`.
+private func started(fallbackAllowed: Bool, available: Bool, now: Duration)
+  -> ServerInterfacePolicy
+{
+  var policy = ServerInterfacePolicy(fallbackAllowed: fallbackAllowed, now: now)
+  policy.pathChanged(chosenInterfaceAvailable: available, now: now)
+  return policy
+}
+
 // MARK: - Server
 
 @Suite("M4-NETIF-002 server interface policy")
@@ -354,8 +382,7 @@ struct ServerInterfacePolicyTests {
   @Test("happy path: an available interface is listened on, scoped")
   func happyPath() {
     for fallback in [false, true] {
-      let policy = ServerInterfacePolicy(
-        fallbackAllowed: fallback, chosenInterfaceAvailable: true, now: .zero)
+      let policy = started(fallbackAllowed: fallback, available: true, now: .zero)
       #expect(policy.state == .listening)
       #expect(policy.listener == .chosenInterface)
       #expect(policy.nextDeadline == nil)
@@ -364,8 +391,7 @@ struct ServerInterfacePolicyTests {
 
   @Test("strict with a missing interface does not listen and waits for it")
   func strictStartsWaiting() {
-    var policy = ServerInterfacePolicy(
-      fallbackAllowed: false, chosenInterfaceAvailable: false, now: .zero)
+    var policy = started(fallbackAllowed: false, available: false, now: .zero)
     #expect(policy.state == .strictWaiting)
     #expect(policy.listener == .none)
     policy.advance(to: at(3600))
@@ -377,8 +403,7 @@ struct ServerInterfacePolicyTests {
 
   @Test("path absence of 9.9 s does not fall back; 10 s does")
   func hysteresisBoundary() {
-    var policy = ServerInterfacePolicy(
-      fallbackAllowed: true, chosenInterfaceAvailable: true, now: .zero)
+    var policy = started(fallbackAllowed: true, available: true, now: .zero)
     policy.pathChanged(chosenInterfaceAvailable: false, now: at(5))
     #expect(policy.state == .waitingBeforeFallback(since: at(5)))
     #expect(policy.listener == .none)
@@ -396,8 +421,7 @@ struct ServerInterfacePolicyTests {
 
   @Test("a flap shorter than 10 s restarts the hysteresis from the next absence")
   func flapRestartsHysteresis() {
-    var policy = ServerInterfacePolicy(
-      fallbackAllowed: true, chosenInterfaceAvailable: true, now: .zero)
+    var policy = started(fallbackAllowed: true, available: true, now: .zero)
     policy.pathChanged(chosenInterfaceAvailable: false, now: at(0))
     policy.pathChanged(chosenInterfaceAvailable: true, now: at(9.9))
     #expect(policy.listener == .chosenInterface)
@@ -447,15 +471,13 @@ struct ServerInterfacePolicyTests {
 
   @Test("a scoped connection completing while a strict server waits is not flagged")
   func scopedSessionCompletingWhileWaitingIsNotFlagged() {
-    var waiting = ServerInterfacePolicy(
-      fallbackAllowed: false, chosenInterfaceAvailable: true, now: .zero)
+    var waiting = started(fallbackAllowed: false, available: true, now: .zero)
     waiting.pathChanged(chosenInterfaceAvailable: false, now: at(1))
     #expect(waiting.state == .strictWaiting)
     waiting.liveSessionStarted(acceptedBy: .chosenInterface)
     #expect(waiting.liveSession == .chosenInterface)
 
-    var classifying = ServerInterfacePolicy(
-      fallbackAllowed: false, chosenInterfaceAvailable: true, now: .zero)
+    var classifying = started(fallbackAllowed: false, available: true, now: .zero)
     classifying.listenerFailed(addressInUse: false, now: at(1))
     #expect(classifying.state == .classifyingListenerFailure(since: at(1)))
     classifying.liveSessionStarted(acceptedBy: .chosenInterface)
@@ -491,8 +513,7 @@ struct ServerInterfacePolicyTests {
 
   @Test("during the grace, an available report followed by an absent one is an interface loss")
   func graceAvailableThenAbsent() {
-    var policy = ServerInterfacePolicy(
-      fallbackAllowed: true, chosenInterfaceAvailable: true, now: .zero)
+    var policy = started(fallbackAllowed: true, available: true, now: .zero)
     policy.listenerFailed(addressInUse: false, now: at(1))
     policy.pathChanged(chosenInterfaceAvailable: true, now: at(1.5))
     policy.pathChanged(chosenInterfaceAvailable: false, now: at(2.9))
@@ -512,8 +533,7 @@ struct ServerInterfacePolicyTests {
 
   @Test("a session on the chosen interface is not flagged; ending it is idempotent")
   func liveSessionOnChosenInterface() {
-    var policy = ServerInterfacePolicy(
-      fallbackAllowed: true, chosenInterfaceAvailable: true, now: .zero)
+    var policy = started(fallbackAllowed: true, available: true, now: .zero)
     policy.liveSessionStarted(acceptedBy: .chosenInterface)
     #expect(policy.liveSession == .chosenInterface)
     policy.liveSessionEnded()
@@ -524,8 +544,7 @@ struct ServerInterfacePolicyTests {
   @Test("a listener failure while the path stays available is fatal after the grace, no fallback")
   func listenerFailureWithPathAvailableIsFatal() {
     for fallback in [false, true] {
-      var policy = ServerInterfacePolicy(
-        fallbackAllowed: fallback, chosenInterfaceAvailable: true, now: .zero)
+      var policy = started(fallbackAllowed: fallback, available: true, now: .zero)
       policy.listenerFailed(addressInUse: false, now: at(1))
       #expect(policy.state == .classifyingListenerFailure(since: at(1)))
       #expect(policy.listener == .none)
@@ -543,8 +562,7 @@ struct ServerInterfacePolicyTests {
 
   @Test("a listener failure before the path update: strict waits instead of exiting")
   func listenerFailureThenPathLossStrict() {
-    var policy = ServerInterfacePolicy(
-      fallbackAllowed: false, chosenInterfaceAvailable: true, now: .zero)
+    var policy = started(fallbackAllowed: false, available: true, now: .zero)
     policy.listenerFailed(addressInUse: false, now: at(1))
     policy.pathChanged(chosenInterfaceAvailable: false, now: at(2.5))
     #expect(policy.state == .strictWaiting)
@@ -555,8 +573,7 @@ struct ServerInterfacePolicyTests {
 
   @Test("a listener failure before the path update: fallback hysteresis counts from the failure")
   func listenerFailureThenPathLossFallback() {
-    var policy = ServerInterfacePolicy(
-      fallbackAllowed: true, chosenInterfaceAvailable: true, now: .zero)
+    var policy = started(fallbackAllowed: true, available: true, now: .zero)
     policy.listenerFailed(addressInUse: false, now: at(1))
     policy.pathChanged(chosenInterfaceAvailable: false, now: at(2.5))
     #expect(policy.state == .waitingBeforeFallback(since: at(1)))
@@ -568,8 +585,7 @@ struct ServerInterfacePolicyTests {
 
   @Test("path evidence arriving when the grace has ended is too late: fatal")
   func pathLossAfterGraceIsFatal() {
-    var policy = ServerInterfacePolicy(
-      fallbackAllowed: true, chosenInterfaceAvailable: true, now: .zero)
+    var policy = started(fallbackAllowed: true, available: true, now: .zero)
     policy.listenerFailed(addressInUse: false, now: at(1))
     policy.pathChanged(chosenInterfaceAvailable: false, now: at(3))
     #expect(policy.state == .stopped(.listenerFailed))
@@ -578,8 +594,7 @@ struct ServerInterfacePolicyTests {
 
   @Test("port in use is fatal on the scoped and the fallback listener, never a fallback")
   func addressInUseIsFatal() {
-    var scoped = ServerInterfacePolicy(
-      fallbackAllowed: true, chosenInterfaceAvailable: true, now: .zero)
+    var scoped = started(fallbackAllowed: true, available: true, now: .zero)
     scoped.listenerFailed(addressInUse: true, now: at(1))
     #expect(scoped.state == .stopped(.addressInUse))
     scoped.pathChanged(chosenInterfaceAvailable: false, now: at(2))
@@ -603,20 +618,17 @@ struct ServerInterfacePolicyTests {
 
   @Test("a stale listener failure while not listening is ignored")
   func staleListenerFailureIgnored() {
-    var policy = ServerInterfacePolicy(
-      fallbackAllowed: true, chosenInterfaceAvailable: false, now: .zero)
+    var policy = started(fallbackAllowed: true, available: false, now: .zero)
     policy.listenerFailed(addressInUse: false, now: at(1))
     #expect(policy.state == .waitingBeforeFallback(since: .zero))
-    var strict = ServerInterfacePolicy(
-      fallbackAllowed: false, chosenInterfaceAvailable: false, now: .zero)
+    var strict = started(fallbackAllowed: false, available: false, now: .zero)
     strict.listenerFailed(addressInUse: false, now: at(1))
     #expect(strict.state == .strictWaiting)
   }
 
   @Test("a clock reading that goes backwards never shortens or ends a wait")
   func clockGoingBackwards() {
-    var policy = ServerInterfacePolicy(
-      fallbackAllowed: true, chosenInterfaceAvailable: false, now: at(100))
+    var policy = started(fallbackAllowed: true, available: false, now: at(100))
     policy.advance(to: at(50))
     policy.advance(to: at(109.9))
     #expect(policy.listener == .none)
@@ -626,8 +638,7 @@ struct ServerInterfacePolicyTests {
 
   @Test("an opted-in server with a missing interface at start counts the hysteresis from start")
   func fallbackStartsWaiting() {
-    var policy = ServerInterfacePolicy(
-      fallbackAllowed: true, chosenInterfaceAvailable: false, now: at(2))
+    var policy = started(fallbackAllowed: true, available: false, now: at(2))
     #expect(policy.state == .waitingBeforeFallback(since: at(2)))
     policy.advance(to: at(12))
     #expect(policy.listener == .allInterfaces)
@@ -638,8 +649,7 @@ struct ServerInterfacePolicyTests {
     var rng = SeededGenerator(state: 0x5345_5256_4552_0002)
     for _ in 0..<200 {
       var now = Duration.zero
-      var policy = ServerInterfacePolicy(
-        fallbackAllowed: false, chosenInterfaceAvailable: Bool.random(using: &rng), now: now)
+      var policy = started(fallbackAllowed: false, available: Bool.random(using: &rng), now: now)
       for _ in 0..<60 {
         now += .milliseconds(Int64.random(in: 0...15_000, using: &rng))
         switch Int.random(in: 0..<6, using: &rng) {
@@ -662,8 +672,7 @@ struct ServerInterfacePolicyTests {
     var rng = SeededGenerator(state: 0x5041_5448_0000_0010)
     for _ in 0..<200 {
       var now = Duration.zero
-      var policy = ServerInterfacePolicy(
-        fallbackAllowed: true, chosenInterfaceAvailable: true, now: now)
+      var policy = started(fallbackAllowed: true, available: true, now: now)
       var stops = 0
       // Listener failures, time and "available" reports only: the path never reports the
       // interface gone. A stopped server is restarted so long sequences keep exercising
@@ -692,8 +701,7 @@ struct ServerInterfacePolicyTests {
   }
 
   private func inFallback() -> ServerInterfacePolicy {
-    var policy = ServerInterfacePolicy(
-      fallbackAllowed: true, chosenInterfaceAvailable: false, now: .zero)
+    var policy = started(fallbackAllowed: true, available: false, now: .zero)
     policy.advance(to: .seconds(10))
     return policy
   }
