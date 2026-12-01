@@ -1,0 +1,9 @@
+ServerListenerSupervisorTests.swift:257:75: error: extra argument 'kernelReportsUp' in call
+ServerListenerSupervisorTests.swift:683:20: error: value of type 'ServerListenerStop' has no member 'exitStatus'
+ServerListenerSupervisorTests.swift:684:21: error: value of type 'ServerListenerStop' has no member 'reason'
+ServerListenerSupervisorTests.swift:686:45: error: value of type 'ServerListenerStop' has no member 'reason'
+ServerListenerSupervisorTests.swift:687:47: error: value of type 'ServerListenerStop' has no member 'reason'
+ServerListenerSupervisorTests.swift:694:13: error: cannot find 'MacKernelInterfaceState' in scope
+ServerListenerSupervisorTests.swift:695:14: error: cannot find 'MacKernelInterfaceState' in scope
+ServerListenerSupervisorTests.swift:696:14: error: cannot find 'MacKernelInterfaceState' in scope
+ServerListenerSupervisorTests.swift:697:14: error: cannot find 'MacKernelInterfaceState' in scope

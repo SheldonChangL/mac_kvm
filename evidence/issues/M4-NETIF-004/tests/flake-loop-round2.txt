@@ -1,0 +1,5 @@
+swift test --skip-build --package-path Packages/MacPlatform --filter 'ServerListenerSupervisorTests|MacTLSServerListenerTests'
+(both suites together, 37 tests per run; per-run bound 75 s)
+
+idle machine, 2026-12-01T06:13:39Z-06:14:12Z: 50 of 50 runs passed, 0 failed
+every core busy (yes x hw.ncpu), 2026-12-01T06:14:20Z-06:14:59Z: 50 of 50 runs passed, 0 failed

@@ -60,3 +60,17 @@ probe output.
    --interface=<missing> --allow-interface-fallback --port 24822
                                             "the chosen interface is unavailable; waiting before fallback"
                                             then 10.009 s later "fallback: listening on all interfaces"
+
+5. Round 2 (after the PR #397 reviews): kernel-confirmed absence, MacKVM smoke (DEBUG build,
+   throwaway identity label, removed afterwards). Interface names replaced by their kind.
+
+   --interface=<USB wired, manual address, no router> --allow-interface-fallback --port 24831
+     The path monitors never offer it; the kernel reports it up (unconfirmed absence).
+     06:15:12.642 "the chosen interface is unavailable; waiting before fallback"
+     then nothing for 12 s: no fallback, no listener
+   --interface=<missing name> --allow-interface-fallback --port 24832
+     Kernel confirms the absence.
+     06:15:24.890 "the chosen interface is unavailable; waiting before fallback"
+     06:15:34.897 "fallback: listening on all interfaces" (10.007 s)
+   --interface=<loopback> --port 24833
+     "listening on the chosen interface"

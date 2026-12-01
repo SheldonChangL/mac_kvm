@@ -86,5 +86,97 @@
       "commit": "working tree before swift-format",
       "result": "status lines in platform-probes.txt section 4; all 8 usage-error cases exit 64"
     }
-  ]
+  ],
+  "round2": {
+    "trigger": "PR #397 Tier C and security reviews",
+    "commands": [
+      {
+        "command": "swift build --build-tests --package-path Packages/MacPlatform with the c59648a ServerListenerSupervisor.swift (RED)",
+        "exitCode": 1,
+        "commit": "working tree on c59648a (the round 2 commit's content)",
+        "result": "9 compile errors: MacKernelInterfaceState, pathChanged(kernelReportsUp:), ServerListenerStop.exitStatus/reason missing",
+        "report": "tests/red-compile-round2.txt"
+      },
+      {
+        "command": "supervisor + listener suites together, 50 runs",
+        "exitCode": 0,
+        "commit": "working tree on c59648a (the round 2 commit's content)",
+        "startedAt": "2026-12-01T06:13:39Z",
+        "endedAt": "2026-12-01T06:14:12Z",
+        "result": "50 of 50 passed",
+        "report": "tests/flake-loop-round2.txt"
+      },
+      {
+        "command": "same, 50 runs with every core busy",
+        "exitCode": 0,
+        "commit": "working tree on c59648a (the round 2 commit's content)",
+        "startedAt": "2026-12-01T06:14:20Z",
+        "endedAt": "2026-12-01T06:14:59Z",
+        "result": "50 of 50 passed",
+        "report": "tests/flake-loop-round2.txt"
+      },
+      {
+        "command": "swift test --package-path Packages/MacPlatform --xunit-output ...",
+        "exitCode": 0,
+        "commit": "working tree on c59648a (the round 2 commit's content)",
+        "startedAt": "2026-12-01T06:15:46Z",
+        "endedAt": "2026-12-01T06:15:47Z",
+        "result": "410 tests in 12 suites passed",
+        "report": "tests/mp-swift-test.log, tests/macplatform-xunit-swift-testing.xml"
+      },
+      {
+        "command": "swift test --package-path Packages/MacPlatform --filter 'ServerListenerSupervisor|MacTLSServerListener|ServerInterfaceOptions'",
+        "exitCode": 0,
+        "commit": "working tree on c59648a (the round 2 commit's content)",
+        "startedAt": "2026-12-01T06:15:47Z",
+        "endedAt": "2026-12-01T06:15:48Z",
+        "result": "48 tests in 3 suites passed",
+        "report": "tests/new-swift-test.log"
+      },
+      {
+        "command": "swift test",
+        "exitCode": 0,
+        "commit": "working tree on c59648a (the round 2 commit's content)",
+        "startedAt": "2026-12-01T06:15:48Z",
+        "endedAt": "2026-12-01T06:15:50Z",
+        "result": "391 tests in 34 suites passed, including ServerPolicyDifferentialTests (2 tests, 3 cases)",
+        "report": "tests/root-swift-test.log"
+      },
+      {
+        "command": "swift test --filter ServerPolicyDifferential with ReferenceServerPolicy grace mutated to 3 s",
+        "exitCode": 1,
+        "commit": "working tree on c59648a (the round 2 commit's content)",
+        "result": "both cases fail (mutant killed); file restored"
+      },
+      {
+        "command": "make verify",
+        "exitCode": 0,
+        "commit": "working tree on c59648a (the round 2 commit's content)",
+        "startedAt": "2026-12-01T06:16:09Z",
+        "endedAt": "2026-12-01T06:18:36Z",
+        "result": "24 gates passed, 0 failed",
+        "report": "tests/make-verify-gates.txt"
+      },
+      {
+        "command": "xcodebuild -workspace MacKVM.xcworkspace -scheme MacKVM -destination 'platform=macOS' build",
+        "exitCode": 0,
+        "commit": "working tree on c59648a (the round 2 commit's content)",
+        "startedAt": "2026-12-01T06:18:39Z",
+        "endedAt": "2026-12-01T06:18:45Z",
+        "result": "BUILD SUCCEEDED"
+      },
+      {
+        "command": "MacKVM smoke round 2 (ports 24831-24833)",
+        "exitCode": 0,
+        "commit": "working tree on c59648a (the round 2 commit's content)",
+        "result": "see platform-probes.txt section 5"
+      },
+      {
+        "command": "make verify-linux",
+        "exitCode": null,
+        "commit": "working tree on c59648a (the round 2 commit's content)",
+        "result": "not rerun: round 2 changes only macOS targets (MacPlatform, the app, MacKVMSystemTests) and docs; Package.swift and every shared or Linux target are unchanged"
+      }
+    ]
+  }
 }
