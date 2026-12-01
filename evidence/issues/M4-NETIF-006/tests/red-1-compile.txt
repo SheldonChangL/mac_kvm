@@ -1,0 +1,18 @@
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxTLSTransportTests.swift:1004:32: error: value of type 'LinuxTLSTransport' has no member 'interfaceBindingAttempts'
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxTLSTransportTests.swift:1005:32: error: cannot infer key path type from context; consider explicitly specifying a root type
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxTLSTransportTests.swift:1023:32: error: value of type 'LinuxTLSTransport' has no member 'interfaceBindingAttempts'
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxTLSTransportTests.swift:748:23: error: value of type 'LinuxTLSConnectionRequest' has no member 'interfaceIndex'
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxTLSTransportTests.swift:749:23: error: value of type 'LinuxTLSConnectionRequest' has no member 'strictInterface'
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxTLSTransportTests.swift:750:44: error: extra arguments at positions #4, #5 in call
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxTLSTransportTests.swift:801:41: error: extra arguments at positions #4, #5 in call
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxTLSTransportTests.swift:806:36: error: extra argument 'interfaceReadBackForTesting' in call
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxTLSTransportTests.swift:811:30: error: value of type 'LinuxTLSTransport' has no member 'interfaceBindingAttempts'
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxTLSTransportTests.swift:829:33: error: type 'LinuxTLSTransport' has no member 'bindToInterfaceIndexOption'
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxTLSTransportTests.swift:847:32: error: value of type 'LinuxTLSTransport' has no member 'interfaceBindingAttempts'
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxTLSTransportTests.swift:866:32: error: value of type 'LinuxTLSTransport' has no member 'interfaceBindingAttempts'
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxTLSTransportTests.swift:892:32: error: value of type 'LinuxTLSTransport' has no member 'interfaceBindingAttempts'
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxTLSTransportTests.swift:912:25: error: value of type 'LinuxTLSTransport' has no member 'interfaceBindingAttempts'
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxTLSTransportTests.swift:928:25: error: value of type 'LinuxTLSTransport' has no member 'interfaceBindingAttempts'
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxTLSTransportTests.swift:947:32: error: value of type 'LinuxTLSTransport' has no member 'interfaceBindingAttempts'
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxTLSTransportTests.swift:967:32: error: value of type 'LinuxTLSTransport' has no member 'interfaceBindingAttempts'
+exit=1

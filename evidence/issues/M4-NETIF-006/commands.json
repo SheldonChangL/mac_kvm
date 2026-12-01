@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "issue": "M4-NETIF-006",
+  "githubIssue": 384,
+  "baseCommit": "fb014f0",
+  "implementationCommit": "e5af62edb774717994d84c3c059a4cde79c29d2c",
+  "implementationCommitNote": "The evidence commit follows the implementation commit; green runs below are on e5af62e.",
+  "status": "author_verified",
+  "authorship": {
+    "implementationAuthor": "Claude Code (Opus)",
+    "securityReviewer": "pending: the Tier S fresh-context security review is recorded separately as security-review.md by the reviewer, not by the implementer"
+  },
+  "note": "Linux runs use the native arm64 swift:6.2.3-jammy image. make verify-linux was run through a docker wrapper that only removes the Makefile's --platform linux/amd64 argument; the script and image digest are unchanged. Paths masked; outputs reduced to result lines.",
+  "commands": [
+    {
+      "name": "red-compile",
+      "phase": "red",
+      "command": "docker exec <dev container, swift:6.2.3-jammy arm64> swift build --build-tests (new tests, transport on origin/main)",
+      "exitCode": 1,
+      "expectedFailure": true,
+      "result": "Tests do not compile: no interfaceIndex/strictInterface on the request, no interfaceReadBackForTesting, no interfaceBindingAttempts, no bindToInterfaceIndexOption. See tests/red-1-compile.txt."
+    },
+    {
+      "name": "red-behaviour",
+      "phase": "red",
+      "command": "docker exec <dev container> swift test --filter LinuxTLSTransport (API surface only, no binding, no phase split)",
+      "exitCode": 1,
+      "expectedFailure": true,
+      "result": "35 tests, 21 issues: stalled handshake gave timeout(.connect) (unbound and bound); index 0 and out-of-range connected unbound (server accepted); missing index waited 10 s for timeout(.connect); strict mismatch connected; no socket recorded a binding; dual stack recorded no IPv6/IPv4 socket. See tests/red-2-behaviour.txt.",
+      "correctionAfterRed": "closedAfterAccept first expected only transport(.disconnected|.reset); the RED run showed NIOSSL reports a close inside the handshake as a TLS error (security(.trustRejected), .userActionRequired). That mapping is the ADR's pre-existing exit-78 known issue and must not change, so the test now asserts 'never a connect-phase code, and the existing disposition'. missingIndexFailsFast first expected setsockopt to fail; the kernel accepts the index and connect fails with ENODEV, so the test now expects the option applied and the fast unavailable."
+    },
+    {
+      "name": "green-transport-repeat",
+      "phase": "green",
+      "command": "docker exec <dev container> swift test --filter LinuxTLSTransport (x3, before commit)",
+      "exitCode": 0,
+      "result": "Test run with 35 tests in 3 suites passed, three runs in a row."
+    },
+    {
+      "name": "no-net-raw",
+      "phase": "green",
+      "command": "docker run --rm --cap-drop=NET_RAW <snapshot of dev container> swift test --skip-build --filter LinuxTLSTransportInterfaceBindingTests",
+      "exitCode": 0,
+      "result": "CapEff 00000000a80405fb (no CAP_NET_RAW); Test run with 14 tests in 1 suite passed."
+    },
+    {
+      "name": "verify-linux",
+      "phase": "green",
+      "command": "make verify-linux ISSUE=M4-NETIF-006 DOCKER=<wrapper dropping --platform>",
+      "startedAt": "2026-12-01T01:47:06Z",
+      "endedAt": "2026-12-01T01:51:28Z",
+      "exitCode": 0,
+      "result": "aarch64, source commit e5af62e; dependency graph matches the lock: 7 packages; root package: Test run with 536 tests in 55 suites passed; KVMContracts: 118 tests in 2 suites passed; BarrierCompatibility: 374 tests in 15 suites passed; X11 under Xvfb (MACKVM_X11_TESTS=1, xvfb-run): 175 tests in 21 suites passed; LinuxPlatformTests cases under Xvfb: 175 (minimum 15); verify-linux OK; no compiler warnings. xunit reports in tests/ (xunit counts parameterized tests once: 495 root, 174 X11, 0 failures)."
+    },
+    {
+      "name": "macos-swift-test",
+      "phase": "green",
+      "command": "swift test",
+      "startedAt": "2026-12-01T01:50:10Z",
+      "endedAt": "2026-12-01T01:50:29Z",
+      "exitCode": 0,
+      "result": "Test run with 332 tests in 29 suites passed (the Linux transport suites compile only on Linux)."
+    },
+    {
+      "name": "docs-check",
+      "phase": "green",
+      "command": "make docs-check",
+      "startedAt": "2026-12-01T01:52:02Z",
+      "endedAt": "2026-12-01T01:52:03Z",
+      "exitCode": 0,
+      "result": "docs check OK (evidence staged so git ls-files includes it)"
+    },
+    {
+      "name": "architecture-check",
+      "phase": "green",
+      "command": "make architecture-check",
+      "exitCode": 0,
+      "result": "architecture check OK"
+    },
+    {
+      "name": "backlog",
+      "phase": "green",
+      "command": "python3 Tools/Backlog/validate_package.py",
+      "exitCode": 0,
+      "result": "PACKAGE OK: 228 issues, 5 milestones, 17 epics"
+    },
+    {
+      "name": "verify",
+      "phase": "green",
+      "command": "make verify",
+      "startedAt": "2026-12-01T01:52:07Z",
+      "endedAt": "2026-12-01T01:54:10Z",
+      "exitCode": 0,
+      "result": "cigates on commit e5af62e: 24 gates PASSED."
+    }
+  ]
+}

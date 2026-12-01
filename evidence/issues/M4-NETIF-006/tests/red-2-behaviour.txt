@@ -1,0 +1,59 @@
+✔ Test "SO_BINDTOIFINDEX is option 62 at SOL_SOCKET" passed after 0.003 seconds.
+✘ Test "bound to lo in strict mode, a loopback server connects; the option reads back" recorded an issue at LinuxTLSTransportTests.swift:848:7: Expectation failed: !((attempts → []).isEmpty → true → true)
+✔ Test "a matching pin connects and carries bytes both ways in order" passed after 0.055 seconds.
+✘ Test "bound to lo in strict mode, a loopback server connects; the option reads back" failed after 0.052 seconds with 1 issue.
+✘ Test "bound to lo without strict, a loopback server connects and nothing is read back" recorded an issue at LinuxTLSTransportTests.swift:867:7: Expectation failed: !((attempts → []).isEmpty → true → true)
+✘ Test "bound to lo without strict, a loopback server connects and nothing is read back" failed after 0.024 seconds with 1 issue.
+✔ Test "the evaluator receives the SHA-256 of the leaf DER, not of the chain" passed after 0.033 seconds.
+✘ Test "bound to a non-loopback interface, a loopback server fails with a counted code" recorded an issue at LinuxTLSTransportTests.swift:886:22: Expectation failed: (error → nil).code → nil → nil
+✘ Test "bound to a non-loopback interface, a loopback server fails with a counted code" failed after 0.023 seconds with 1 issue.
+✔ Test "an unknown identity fails closed with identityUnknown and no application byte" passed after 0.024 seconds.
+✔ Test "a changed identity fails closed with identityChanged" passed after 0.027 seconds.
+✔ Test "a wrong digest length from the evaluator fails closed with trustRejected" passed after 0.022 seconds.
+✔ Test "a server limited to TLS 1.1 is refused and the evaluator is never asked" passed after 0.020 seconds.
+✔ Test "the end of the server's stream finishes the incoming bytes once, after the data" passed after 0.022 seconds.
+✔ Test "M1-055-FOLLOWUP-002: a slow consumer receives a 1 MiB payload in order, unended" passed after 0.701 seconds.
+✔ Test "M1-055-FOLLOWUP-002: a stalled consumer holds socket reads; queued bytes stay bounded" passed after 1.209 seconds.
+✔ Test "M1-055-FOLLOWUP-002: the flow-control limits keep their values" passed after 0.001 seconds.
+✔ Test "a large read is yielded in chunks of at most 16 KiB, in order" passed after 0.025 seconds.
+✔ Test "a TLS error after the handshake ends the stream with reset and back-off" passed after 0.023 seconds.
+✔ Test "send before connect is a precondition failure and sends nothing" passed after 0.005 seconds.
+✔ Test "a second connect is refused: the instance is single-use" passed after 0.022 seconds.
+✔ Test "cancelling the task during connect fails with cancellation and closes the socket" passed after 0.055 seconds.
+✔ Test "disconnect during connect ends the connect and is bounded" passed after 0.052 seconds.
+✘ Test "M4-NETIF-006: TCP accepted but TLS silent times out as handshake, not connect" recorded an issue at LinuxTLSTransportTests.swift:692:7: Expectation failed: (error?.code → .timeout(KVMContracts.TimeoutErrorCode.connect)) == (.timeout(.handshake) → .timeout(KVMContracts.TimeoutErrorCode.handshake))
+✘ Test "M4-NETIF-006: TCP accepted but TLS silent times out as handshake, not connect" failed after 0.322 seconds with 1 issue.
+✔ Test "a refused TCP connection maps to transport refused" passed after 0.020 seconds.
+✔ Test "disconnect twice is idempotent and finishes the stream once, normally" passed after 0.093 seconds.
+✔ Test "the connection request keeps its fields" passed after 0.001 seconds.
+✘ Suite "LinuxTLSTransport" failed after 2.741 seconds with 1 issue.
+✘ Test "index 0 is refused before any socket is created" recorded an issue at LinuxTLSTransportTests.swift:910:7: Expectation failed: (error?.code → .timeout(KVMContracts.TimeoutErrorCode.connect)) == (.transport(.unavailable) → .transport(KVMContracts.TransportErrorCode.unavailable))
+✘ Test "index 0 is refused before any socket is created" recorded an issue at LinuxTLSTransportTests.swift:915:7: Expectation failed: (server.record.acceptedCount → 1) == 0
+✘ Test "index 0 is refused before any socket is created" failed after 5.227 seconds with 2 issues.
+✘ Test "an index beyond Int32 is refused before any socket is created" recorded an issue at LinuxTLSTransportTests.swift:927:7: Expectation failed: (error?.code → .timeout(KVMContracts.TimeoutErrorCode.connect)) == (.transport(.unavailable) → .transport(KVMContracts.TransportErrorCode.unavailable))
+✘ Test "an index beyond Int32 is refused before any socket is created" recorded an issue at LinuxTLSTransportTests.swift:930:7: Expectation failed: (server.record.acceptedCount → 1) == 0
+✘ Test "an index beyond Int32 is refused before any socket is created" failed after 5.227 seconds with 2 issues.
+✘ Test "an index no interface has fails fast with unavailable and leaks no socket" recorded an issue at LinuxTLSTransportTests.swift:944:7: Expectation failed: (error?.code → .timeout(KVMContracts.TimeoutErrorCode.connect)) == (.transport(.unavailable) → .transport(KVMContracts.TransportErrorCode.unavailable))
+✘ Test "an index no interface has fails fast with unavailable and leaks no socket" recorded an issue at LinuxTLSTransportTests.swift:946:7: Expectation failed: (ContinuousClock.now - started → 10.021363462000002 seconds) < (.seconds(2) → 2.0 seconds)
+✘ Test "an index no interface has fails fast with unavailable and leaks no socket" recorded an issue at LinuxTLSTransportTests.swift:948:7: Expectation failed: !((attempts → []).isEmpty → true → true)
+✘ Test "an index no interface has fails fast with unavailable and leaks no socket" recorded an issue at LinuxTLSTransportTests.swift:952:7: Expectation failed: (server.record.acceptedCount → 1) == 0
+✘ Test "an index no interface has fails fast with unavailable and leaks no socket" failed after 10.231 seconds with 4 issues.
+✘ Test "strict: a read-back that does not match fails the attempt before connect" recorded an issue at LinuxTLSTransportTests.swift:966:7: Expectation failed: (error?.code → .timeout(KVMContracts.TimeoutErrorCode.connect)) == (.transport(.unavailable) → .transport(KVMContracts.TransportErrorCode.unavailable))
+✘ Test "strict: a read-back that does not match fails the attempt before connect" recorded an issue at LinuxTLSTransportTests.swift:968:7: Expectation failed: !((attempts → []).isEmpty → true → true)
+✘ Test "strict: a read-back that does not match fails the attempt before connect" recorded an issue at LinuxTLSTransportTests.swift:972:7: Expectation failed: (server.record.acceptedCount → 1) == 0
+✘ Test "strict: a read-back that does not match fails the attempt before connect" failed after 5.226 seconds with 3 issues.
+✔ Test "without strict, the read-back is not consulted" passed after 0.033 seconds.
+✘ Test "a dual-stack name: every socket, IPv6 and IPv4, gets the option" recorded an issue at LinuxTLSTransportTests.swift:1005:7: Expectation failed: (Set(attempts.map(\.family)) → []) == ([AF_INET, AF_INET6] → [10, 2])
+✘ Test "a dual-stack name: every socket, IPv6 and IPv4, gets the option" failed after 0.025 seconds with 1 issue.
+✘ Test "a dual-stack name bound to a non-loopback interface: every socket bound, all fail" recorded an issue at LinuxTLSTransportTests.swift:1025:7: Expectation failed: attempts.contains { $0.family == AF_INET6 }
+✘ Test "a dual-stack name bound to a non-loopback interface: every socket bound, all fail" recorded an issue at LinuxTLSTransportTests.swift:1027:7: Expectation failed: (server.record.acceptedCount → 1) == 0
+✘ Test "a dual-stack name bound to a non-loopback interface: every socket bound, all fail" failed after 2.022 seconds with 2 issues.
+✘ Test "bound to lo, TCP accepted but TLS silent times out as handshake" recorded an issue at LinuxTLSTransportTests.swift:1041:7: Expectation failed: (error?.code → .timeout(KVMContracts.TimeoutErrorCode.connect)) == (.timeout(.handshake) → .timeout(KVMContracts.TimeoutErrorCode.handshake))
+✘ Test "bound to lo, TCP accepted but TLS silent times out as handshake" failed after 0.352 seconds with 1 issue.
+✘ Test "a peer that closes right after the TCP accept fails with a post-TCP code" recorded an issue at LinuxTLSTransportTests.swift:1058:7: Expectation failed: ([CoreErrorCode.transport(.disconnected), .transport(.reset)] → [KVMContracts.CoreErrorCode.transport(KVMContracts.TransportErrorCode.disconnected), KVMContracts.CoreErrorCode.transport(KVMContracts.TransportErrorCode.reset)]).contains(code → .security(KVMContracts.SecurityErrorCode.trustRejected))
+✘ Test "a peer that closes right after the TCP accept fails with a post-TCP code" recorded an issue at LinuxTLSTransportTests.swift:1059:7: Expectation failed: (error?.retryDisposition → .userActionRequired) == .backoff
+✘ Test "a peer that closes right after the TCP accept fails with a post-TCP code" failed after 0.022 seconds with 2 issues.
+✔ Test "cancelling a bound connect during a stalled handshake closes its socket" passed after 0.061 seconds.
+✘ Suite "LinuxTLSTransport interface binding (M4-NETIF-006)" failed after 28.539 seconds with 20 issues.
+✘ Test run with 35 tests in 3 suites failed after 28.539 seconds with 21 issues.
+exit=1
