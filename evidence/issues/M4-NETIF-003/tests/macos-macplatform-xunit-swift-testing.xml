@@ -1,0 +1,376 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="TestResults" errors="0" tests="338" failures="0" skipped="11" time="0.34646175">
+    <testcase classname="MacPlatformTests" name="everySingleBitChangeOfTheStoredFingerprintIsAnIdentityChange()" time="0.010709375" />
+    <testcase classname="MacPlatformTests" name="formattingDoesNotHashItsInput()" time="0.080553834" />
+    <testcase classname="MacPlatformTests" name="pasteboardWriteThenReadRoundTripsTheSameTextAndGeneration()" time="0.080517416" />
+    <testcase classname="MacPlatformTests" name="trustedMatchComparesBytesNotStorage()" time="0.010381375" />
+    <testcase classname="MacPlatformTests" name="tlsTransportPassesThePresentedChainToTheEvaluatorExactlyOnceBeforeReady()" time="0.080901875" />
+    <testcase classname="MacPlatformTests" name="sameCertificateAlwaysYieldsTheSameFingerprint()" time="0.079738875" />
+    <testcase classname="MacPlatformTests" name="digestLengthUsedByThePolicyIsThirtyTwoBytes()" time="0.0112805" />
+    <testcase classname="MacPlatformTests" name="unknownKeysAreRejectedWhateverTheirRawValue(rawCode:)" time="0.078625042" />
+    <testcase classname="MacPlatformTests" name="hashThenFormatProducesTheCanonicalFingerprint()" time="0.079063875" />
+    <testcase classname="MacPlatformTests" name="trustedProcessReportsTrustedStateWithoutPrompting()" time="0.079247167" />
+    <testcase classname="MacPlatformTests" name="onlyTheTierHLiveRegionNamesTheProductionKeychainSeam()" time="0.081516458" />
+    <testcase classname="MacPlatformTests" name="repairCancelledBeforeStartPerformsNoKeychainIO()" time="0.0873715" />
+    <testcase classname="MacPlatformTests" name="ownerRejectKeepsTheTrustedRecordWithoutKeychainIO()" time="0.008975875" />
+    <testcase classname="MacPlatformTests.EventTapPermissionServiceTests" name="request()" time="0.079305875" />
+    <testcase classname="MacPlatformTests.EventTapPermissionServiceTests" name="disabledDiagnostics()" time="0.07948475" />
+    <testcase classname="MacPlatformTests.EventTapPermissionServiceTests" name="live()" time="0.08171425" />
+    <testcase classname="MacPlatformTests.EventTapPermissionServiceTests" name="denied()" time="0.079217459" />
+    <testcase classname="MacPlatformTests.EventTapPermissionServiceTests" name="ready()" time="0.0793425" />
+    <testcase classname="MacPlatformTests" name="kindComesFromThePathMonitorElseLoopbackFlagElseUnknown()" time="0.009541167" />
+    <testcase classname="MacPlatformTests" name="onlyTheTierHRegionNamesTheProductionSeamForTheChangeProbe()" time="0.081259708" />
+    <testcase classname="MacPlatformTests" name="everySingleBitChangeOnDuplicateTrustRejectsAndKeepsTheRecord()" time="0.080202375" />
+    <testcase classname="MacPlatformTests.SelfSignedCertificateDERTests" name="lengths()" time="0.0637235" />
+    <testcase classname="MacPlatformTests.SelfSignedCertificateDERTests" name="times()" time="0.063940834" />
+    <testcase classname="MacPlatformTests.SelfSignedCertificateDERTests" name="objectIdentifiers()" time="0.063747" />
+    <testcase classname="MacPlatformTests.SelfSignedCertificateDERTests" name="bitStrings()" time="0.063867875" />
+    <testcase classname="MacPlatformTests.SelfSignedCertificateDERTests" name="integers()" time="0.063847791" />
+    <testcase classname="MacPlatformTests" name="nonMouseMoveDomainEventsFailClosedWithoutAnyPlatformWork(event:)" time="0.0105365" />
+    <testcase classname="MacPlatformTests" name="injectionRunsOnADetachedNonMainActorTask()" time="0.084913542" />
+    <testcase classname="MacPlatformTests" name="aFailedListingIsAnErrorNotAnEmptyCatalog()" time="0.080174083" />
+    <testcase classname="MacPlatformTests" name="changeWarningShowsBothFingerprintsOnlyAsCanonicalDisplayText()" time="0.078523167" />
+    <testcase classname="MacPlatformTests" name="fingerprintChangeInputsAreNotMutatedAndSlicesAreCopiedByContent()" time="0.087362083" />
+    <testcase classname="MacPlatformTests" name="pasteboardFailuresLatchNothingAndTheNextCallRecovers()" time="0.079853292" />
+    <testcase classname="MacPlatformTests" name="repairInsertFailureAfterRemovalLeavesNoRecordAndNeverRestores(status:)" time="0.087425084" />
+    <testcase classname="MacPlatformTests" name="removeClearsAnUnreadableRecord()" time="0.020826375" />
+    <testcase classname="MacPlatformTests" name="eventCreationFailureIsDiagnosableAndPostsNothing()" time="0.080656667" />
+    <testcase classname="MacPlatformTests" name="reorderedBytesAreAnIdentityChange()" time="0.010975708" />
+    <testcase classname="MacPlatformTests" name="rejectionsUseOnlyTheTableCodes()" time="0.079793459" />
+    <testcase classname="MacPlatformTests" name="repairRemovalSupersedesARecordReplacedAfterTheCheck()" time="0.082327167" />
+    <testcase classname="MacPlatformTests" name="repairCancelledDuringRemovalStillStoresTheApprovedFingerprint()" time="0.088030875" />
+    <testcase classname="MacPlatformTests" name="cancellingDuringTheOwnersAddReportsTheAddsRealResult()" time="0.089275167" />
+    <testcase classname="MacPlatformTests" name="repeatedListingsAreIdentical()" time="0.080772625" />
+    <testcase classname="MacPlatformTests" name="systemProbeListsLoopback()" time="0.080169209" />
+    <testcase classname="MacPlatformTests" name="concurrentCallsAgreeWithSerialCalls()" time="0.085057792" />
+    <testcase classname="MacPlatformTests" name="everyDigitMatchesTheSDKANSIConstant()" time="0.010394583" />
+    <testcase classname="MacPlatformTests" name="tlsTransportBufferOverflowReportsResourceExhaustedInsteadOfDropping()" time="0.080996916" />
+    <testcase classname="MacPlatformTests" name="productionDefaultResolvesNoPlatformPositionSoNothingIsEverPosted()" time="0.082307708" />
+    <testcase classname="MacPlatformTests" name="pasteboardLimitCountsUTF8BytesNotCharacters(byteCount:)" time="0.078561042" />
+    <testcase classname="MacPlatformTests" name="everyCatalogMemberIsMappedOrRejectedAsAGap()" time="0.080136208" />
+    <testcase classname="MacPlatformTests" name="fingerprintChangeFlowRunsKeychainCallsOffTheCallersMainActor()" time="0.08236725" />
+    <testcase classname="MacPlatformTests" name="multiBlockInputMatchesTheFIPSVector()" time="0.080481416" />
+    <testcase classname="MacPlatformTests" name="cancellationBeforeStartPerformsNoKeychainIO()" time="0.086676167" />
+    <testcase classname="MacPlatformTests" name="pasteboardRepeatedWritesEachClearAndWriteExactlyOnceInOrder()" time="0.079563667" />
+    <testcase classname="MacPlatformTests" name="changeEvaluationStorageFailureFailsClosed(status:)" time="0.0791065" />
+    <testcase classname="MacPlatformTests" name="tlsTransportPeerChainAboveEitherBoundFailsClosedWithoutConsultingTheEvaluator()" time="0.078799291" />
+    <testcase classname="MacPlatformTests" name="tlsTransportBackendReadAboveTheMaximumFailsWithResourceExhausted()" time="0.087331417" />
+    <testcase classname="MacPlatformTests" name="cleanupRequestsTheRestorePostWhenTheInjectorRestoreFails()" time="0.015112" />
+    <testcase classname="MacPlatformTests" name="lookupIsNilForAMissingOrDownInterface()" time="0.034874167" />
+    <testcase classname="MacPlatformTests" name="tlsTransportIdentityChangeOnALaterVerifyCallbackFailsClosed()" time="0.01465725" />
+    <testcase classname="MacPlatformTests" name="tlsTransportFailuresCarryNoPeerBytesHostOrDiagnosticPayload()" time="0.087349958" />
+    <testcase classname="MacPlatformTests" name="unknownIdentityPromptsAndIsNeverAllowed()" time="0.024461583" />
+    <testcase classname="MacPlatformTests" name="productionServiceIsAFixedVersionedIdentifier()" time="0.080837834" />
+    <testcase classname="MacPlatformTests" name="tlsTransportTaskCancellationDuringConnectCancelsTheBackendOnce()" time="0.084716417" />
+    <testcase classname="MacPlatformTests" name="pasteboardPlainTextTypeIsTheUTF8PlainTextIdentifier()" time="0.012097417" />
+    <testcase classname="MacPlatformTests" name="requestSubmitsThePromptOptionAndReportsOnlyTheImmediateState()" time="0.0237465" />
+    <testcase classname="MacPlatformTests" name="tlsTransportReceivesWithAFixedSixtyFourKibibyteMaximum()" time="0.084651209" />
+    <testcase classname="MacPlatformTests" name="manualKeychainProbeRunsTheRealFirstUseRoundTrip()" >
+      <skipped>manual Tier-H probe: set MACKVM_M1_058_MANUAL_PROBE to keychain-first-use-round-trip</skipped>
+    </testcase>
+    <testcase classname="MacPlatformTests" name="tlsTransportConnectIsSingleUseAfterSuccess()" time="0.0800905" />
+    <testcase classname="MacPlatformTests" name="pasteboardStringWriteFailureReportsNoGenerationAndLeavesThePasteboardCleared()" time="0.079162083" />
+    <testcase classname="MacPlatformTests" name="valueTypesAreEquatableAndSendable()" time="0.024507542" />
+    <testcase classname="MacPlatformTests" name="tlsTransportPeerChainBoundsAreFixed()" time="0.080665459" />
+    <testcase classname="MacPlatformTests" name="failuresDoNotPoisonLaterCalls()" time="0.07904925" />
+    <testcase classname="MacPlatformTests" name="everySingleBitChangeOfThePresentedFingerprintIsAnIdentityChange()" time="0.070544708" />
+    <testcase classname="MacPlatformTests" name="tlsTransportConcurrentSecondConnectFailsClosedWhileTheFirstIsPending()" time="0.083700042" />
+    <testcase classname="MacPlatformTests" name="invalidPresentedLengthRejectsWithoutKeychainIO(length:)" time="0.078909834" />
+    <testcase classname="MacPlatformTests" name="repairFailsClosedWhenTheRecordCannotBeRead(status:)" time="0.080397167" />
+    <testcase classname="MacPlatformTests" name="aFailureDoesNotPoisonLaterCalls()" time="0.019221208" />
+    <testcase classname="MacPlatformTests" name="lookupRejectsInvalidNamesEvenWhenThePathReportsThem()" time="0.078998583" />
+    <testcase classname="MacPlatformTests" name="repeatedOperationsAreIdempotentAndOwnNoResourceToClean()" time="0.078984333" />
+    <testcase classname="MacPlatformTests" name="stateFollowsFlagsAndAddressFamilies()" time="0.009666708" />
+    <testcase classname="MacPlatformTests" name="concatenatedDigestsDoNotMatchByPrefixOrSuffix()" time="0.078533583" />
+    <testcase classname="MacPlatformTests" name="readFailureMapsToSecureStorageUnavailableWithOnlyTheStatus(status:)" time="0.078647167" />
+    <testcase classname="MacPlatformTests.SyntheticEventFilterTests" name="live()" time="0.077935041" />
+    <testcase classname="MacPlatformTests.SyntheticEventFilterTests" name="physicalEvents()" time="0.078021541" />
+    <testcase classname="MacPlatformTests.SyntheticEventFilterTests" name="taggedEvents()" time="0.078088458" />
+    <testcase classname="MacPlatformTests.SyntheticEventFilterTests" name="invalid()" time="0.077797833" />
+    <testcase classname="MacPlatformTests.SyntheticEventFilterTests" name="tagNotWritable()" time="0.078084625" />
+    <testcase classname="MacPlatformTests.SyntheticEventFilterTests" name="pidFallback()" time="0.0773125" />
+    <testcase classname="MacPlatformTests" name="manualKeychainProbeCleansUpOnEveryFailurePath()" time="0.01054675" />
+    <testcase classname="MacPlatformTests" name="insertAddsTheFingerprintWhenNoRecordExists()" time="0.078714709" />
+    <testcase classname="MacPlatformTests" name="orderIsByteOrderAndIndependentOfProbeOrder()" time="0.079932375" />
+    <testcase classname="MacPlatformTests" name="everyPayloadFreeMemberMatchesTheSDKConstant()" time="0.00938575" />
+    <testcase classname="MacPlatformTests" name="manualKeychainProbeSelectionFailsClosedAndIsSkippedByDefault()" time="0.078440458" />
+    <testcase classname="MacPlatformTests" name="duplicateTrustWithADifferentFingerprintRejectsAndKeepsTheOriginal()" time="0.013978083" />
+    <testcase classname="MacPlatformTests" name="displayTextIsNotAcceptedAsAFingerprint()" time="0.023632417" />
+    <testcase classname="MacPlatformTests" name="productionInitializerTakesNoArgumentsAndIsNeverCalledHere()" time="0.078634" />
+    <testcase classname="MacPlatformTests" name="pasteboardUnreadableOrUnsupportedContentRecoversAfterTheNextChange()" time="0.080324292" />
+    <testcase classname="MacPlatformTests" name="readSuccessWithoutDataFailsClosed()" time="0.014496791" />
+    <testcase classname="MacPlatformTests" name="malformedStoredFingerprintRejectsWithoutAWarningOrAWrite(length:)" time="0.078587959" />
+    <testcase classname="MacPlatformTests" name="fingerprintChangeFlowSourceNeverLogsOrBypassesTheStore()" time="0.079389334" />
+    <testcase classname="MacPlatformTests" name="normalizedBoundaryPositionsReachTheResolverUnchanged(position:)" time="0.078475458" />
+    <testcase classname="MacPlatformTests" name="insertNeverOverwritesAnExistingRecord()" time="0.010684209" />
+    <testcase classname="MacPlatformTests" name="dataSlicesWithANonZeroStartIndexAreHandled()" time="0.070695041" />
+    <testcase classname="MacPlatformTests" name="trustedStateWithAWrongLengthStoredFingerprintIsRejected(length:)" time="0.078659625" />
+    <testcase classname="MacPlatformTests" name="keychainOperationsRunOffTheCallersMainActor()" time="0.089058417" />
+    <testcase classname="MacPlatformTests" name="repeatedAndInterleavedCallsAreDeterministic()" time="0.01828975" />
+    <testcase classname="MacPlatformTests" name="pasteboardReadDenialDoesNotBlockWritesOrChangeCountObservation()" time="0.0144135" />
+    <testcase classname="MacPlatformTests" name="firstAndLastByteChangesAreIdentityChanges()" time="0.014993084" />
+    <testcase classname="MacPlatformTests" name="formattingBytesZeroThroughThirtyOneMatchesTheExplicitVector()" time="0.080406041" />
+    <testcase classname="MacPlatformTests" name="addFailurePropagatesFailClosedWithoutRetrying(status:)" time="0.080374875" />
+    <testcase classname="MacPlatformTests" name="changeWarningRefusesAFingerprintOfAnyOtherLength(length:)" time="0.010929834" />
+    <testcase classname="MacPlatformTests" name="tlsTransportRejectedPeerCannotSendOrReconnect()" time="0.010037834" />
+    <testcase classname="MacPlatformTests" name="accessibilityDenialReturnsTheFrozenPermissionFailureAndDoesNoEventWork()" time="0.015570709" />
+    <testcase classname="MacPlatformTests" name="revocationCannotBeBypassedByAnyValidFingerprint()" time="0.080447" />
+    <testcase classname="MacPlatformTests" name="manualProbeSelectionFailsClosedAndIsSkippedByDefault()" time="0.07917275" />
+    <testcase classname="MacPlatformTests" name="concurrentCallersOffTheMainThreadAgree()" time="0.087390208" />
+    <testcase classname="MacPlatformTests" name="functionKeysTwentyOneThroughTwentyFourAreCatalogGapsOnMacOS()" time="0.023704375" />
+    <testcase classname="MacPlatformTests.LocalEventSuppressorTests" name="synthetic()" time="0.07753175" />
+    <testcase classname="MacPlatformTests.LocalEventSuppressorTests" name="concurrency()" time="0.079759083" />
+    <testcase classname="MacPlatformTests.LocalEventSuppressorTests" name="tapDisabled()" time="0.077750875" />
+    <testcase classname="MacPlatformTests.LocalEventSuppressorTests" name="systemHotkey()" time="0.078292791" />
+    <testcase classname="MacPlatformTests.LocalEventSuppressorTests" name="unsupportedInputPassesThrough()" time="0.078062459" />
+    <testcase classname="MacPlatformTests.LocalEventSuppressorTests" name="passThroughByDefault()" time="0.078037667" />
+    <testcase classname="MacPlatformTests.LocalEventSuppressorTests" name="tapFailure()" time="0.077834291" />
+    <testcase classname="MacPlatformTests.LocalEventSuppressorTests" name="emergencyEscape()" time="0.077632209" />
+    <testcase classname="MacPlatformTests" name="concurrentRepairsOfOneWarningConvergeOnThePresentedFingerprint()" time="0.089471375" />
+    <testcase classname="MacPlatformTests" name="duplicateTrustWithAMalformedStoredValueRejects(length:)" time="0.079832291" />
+    <testcase classname="MacPlatformTests" name="tlsTransportConformsToTheFrozenTransportContract()" time="0.078600958" />
+    <testcase classname="MacPlatformTests" name="sha256OfASCIIabcMatchesTheFIPSVector()" time="0.079842458" />
+    <testcase classname="MacPlatformTests" name="manualKeychainProbeSequenceProducesTheExpectedClosedResultOnAFake()" time="0.018199125" />
+    <testcase classname="MacPlatformTests" name="repairRemovalFailureNeverInsertsAndKeepsTheTrustedRecord(status:)" time="0.079996583" />
+    <testcase classname="MacPlatformTests" name="rejectionDescriptionsNeverContainTheRawCode()" time="0.024482125" />
+    <testcase classname="MacPlatformTests" name="pasteboardWriteClearsWritesAndReportsTheCountObservedAfterWriting()" time="0.080767667" />
+    <testcase classname="MacPlatformTests" name="concurrentEvaluationsAgreeWithSerialEvaluations()" time="0.08750375" />
+    <testcase classname="MacPlatformTests" name="tlsTransportSendFailureMapsToTheTypedErrorAndIsTerminal(mapping:)" time="0.078573792" />
+    <testcase classname="MacPlatformTests" name="emptyListingIsAnEmptyCatalog()" time="0.009123333" />
+    <testcase classname="MacPlatformTests" name="changedFingerprintRejectsImmediatelyWithAWarningAndNeverWrites()" time="0.015291541" />
+    <testcase classname="MacPlatformTests" name="emptyCertificateFailsClosedWithATypedError()" time="0.078506375" />
+    <testcase classname="MacPlatformTests" name="lookupResolvesANameThePathMonitorReports()" time="0.078604417" />
+    <testcase classname="MacPlatformTests" name="addQueryStoresOnlyTheRawDigestAsThisDeviceOnlyWhenUnlocked()" time="0.078931083" />
+    <testcase classname="MacPlatformTests" name="loadReportsAMissingRecordAsNilNotAsAFailure()" time="0.080248708" />
+    <testcase classname="MacPlatformTests" name="repairOnlyEverAddressesTheWarningsDevice()" time="0.085621708" />
+    <testcase classname="MacPlatformTests" name="tlsTransportEmptyCertificateChainFailsClosedWithoutConsultingTheEvaluator()" time="0.078636959" />
+    <testcase classname="MacPlatformTests" name="manualKeychainProbeOutputIsClosedVocabularyOnly()" time="0.040523875" />
+    <testcase classname="MacPlatformTests" name="tlsTransportConsumerCancellationCancelsTheBackendOnce()" time="0.0891315" />
+    <testcase classname="MacPlatformTests" name="catalogErrorsCarryNoDetail()" time="0.014537708" />
+    <testcase classname="MacPlatformTests" name="largeCertificateStillYieldsAThirtyTwoByteDigest()" time="0.080720083" />
+    <testcase classname="MacPlatformTests" name="allowAndPromptAreReachableOnlyThroughTheirOwnRows()" time="0.078818417" />
+    <testcase classname="MacPlatformTests" name="removeIsIdempotentAndTreatsAMissingRecordAsSuccess()" time="0.080344959" />
+    <testcase classname="MacPlatformTests" name="catalogMembersNeverMapToKeysOutsideCatalogVersionOne()" time="0.07936325" />
+    <testcase classname="MacPlatformTests" name="duplicateTrustWithTheSameFingerprintAllowsWithoutRewriting()" time="0.010063709" />
+    <testcase classname="MacPlatformTests" name="jsonSchemaIsFixed()" time="0.080362208" />
+    <testcase classname="MacPlatformTests" name="tlsTransportDisconnectCancelsOnceFinishesOnceAndIsIdempotent()" time="0.087123166" />
+    <testcase classname="MacPlatformTests" name="tlsTransportDisconnectBeforeConnectFinishesTheStreamAndForbidsConnect()" time="0.006913208" />
+    <testcase classname="MacPlatformTests" name="tlsTransportDisconnectDuringConnectCancelsTheHandshakeAndFinishesNormally()" time="0.082805375" />
+    <testcase classname="MacPlatformTests" name="digestOfAnyLengthOtherThanThirtyTwoFailsClosed(length:)" time="0.013819541" />
+    <testcase classname="MacPlatformTests" name="smallestNonEmptyCertificateIsHashed()" time="0.02023925" />
+    <testcase classname="MacPlatformTests.SelfSignedCertificateTests" name="randomSerialNumbers()" time="0.080105417" />
+    <testcase classname="MacPlatformTests.SelfSignedCertificateTests" name="validityWindow()" time="0.083841125" />
+    <testcase classname="MacPlatformTests.SelfSignedCertificateTests" name="generalizedTimeValidity()" time="0.083912167" />
+    <testcase classname="MacPlatformTests.SelfSignedCertificateTests" name="signature()" time="0.083662958" />
+    <testcase classname="MacPlatformTests.SelfSignedCertificateTests" name="invalidInputs()" time="0.341997375" />
+    <testcase classname="MacPlatformTests.SelfSignedCertificateTests" name="parses()" time="0.0837485" />
+    <testcase classname="MacPlatformTests" name="cancelledCallersStillGetTheSameAnswer()" time="0.082733416" />
+    <testcase classname="MacPlatformTests" name="pasteboardEmptyPasteboardReadIsATypedUnsupportedFailureWithoutReadingAString()" time="0.079030459" />
+    <testcase classname="MacPlatformTests" name="pasteboardAdapterRunsOnADetachedNonMainActorTask()" time="0.087404667" />
+    <testcase classname="MacPlatformTests" name="manualFingerprintChangeProbeProducesTheExpectedClosedResultOnAFake()" time="0.081101042" />
+    <testcase classname="MacPlatformTests" name="eventThatCannotBePreparedStopsTheRunBeforeAnyPost(failingPosition:)" time="0.012623625" />
+    <testcase classname="MacPlatformTests" name="repairSucceedsOnlyWhenTheFinalReadAllowsThePresentedFingerprint()" time="0.085537708" />
+    <testcase classname="MacPlatformTests" name="acceptedServerRejectsAnyPresentedChain()" time="0.080192625" />
+    <testcase classname="MacPlatformTests" name="fingerprintChangeEvaluationTable()" time="0.07934225" />
+    <testcase classname="MacPlatformTests" name="rejectionsDoNotPoisonLaterCalls()" time="0.0802245" />
+    <testcase classname="MacPlatformTests" name="pasteboardReadObservesTheChangeCountThenReadsPlainText()" time="0.07931625" />
+    <testcase classname="MacPlatformTests" name="flippingAnySingleBitOfTheStoredFingerprintIsAnIdentityChange()" time="0.0130825" />
+    <testcase classname="MacPlatformTests" name="fullStateDecisionTable()" time="0.078034959" />
+    <testcase classname="MacPlatformTests" name="changeWarningRefusesIdenticalFingerprints()" time="0.08005375" />
+    <testcase classname="MacPlatformTests.MacServerIdentityStoreTests" name="portInUse()" >
+      <skipped />
+    </testcase>
+    <testcase classname="MacPlatformTests.MacServerIdentityStoreTests" name="ambiguityFailsClosed()" >
+      <skipped />
+    </testcase>
+    <testcase classname="MacPlatformTests.MacServerIdentityStoreTests" name="keyWithoutCertificateIsReplaced()" >
+      <skipped />
+    </testcase>
+    <testcase classname="MacPlatformTests.MacServerIdentityStoreTests" name="loopbackHandshake()" >
+      <skipped />
+    </testcase>
+    <testcase classname="MacPlatformTests.MacServerIdentityStoreTests" name="certificateWithoutKeyIsNotReused()" >
+      <skipped />
+    </testcase>
+    <testcase classname="MacPlatformTests.MacServerIdentityStoreTests" name="roundTrip()" >
+      <skipped />
+    </testcase>
+    <testcase classname="MacPlatformTests" name="tlsTransportConnectFailureMapsToTheTypedError(mapping:)" time="0.008284708" />
+    <testcase classname="MacPlatformTests" name="pasteboardEmptyTextIsValidPlainTextInBothDirections()" time="0.012374875" />
+    <testcase classname="MacPlatformTests" name="explicitRejectRejectsAndNeverWrites()" time="0.080147709" />
+    <testcase classname="MacPlatformTests" name="onlyTheTierHLiveRegionNamesARealPasteboard()" time="0.082890208" />
+    <testcase classname="MacPlatformTests" name="tlsTransportDisconnectCompletesCleanupFromAnAlreadyCancelledTask()" time="0.08543375" />
+    <testcase classname="MacPlatformTests" name="pasteboardOversizedFailureMatchesTheM1052CodecFailure()" time="0.019563167" />
+    <testcase classname="MacPlatformTests" name="repairAcceptsThePresentedFingerprintAnotherWriterStoresInTheGap()" time="0.089774375" />
+    <testcase classname="MacPlatformTests" name="manualFingerprintChangeProbeOutputIsClosedVocabularyOnly()" time="0.018829375" />
+    <testcase classname="MacPlatformTests" name="explicitTrustInsertsOnceAndLaterEvaluationAllows()" time="0.010865875" />
+    <testcase classname="MacPlatformTests" name="storeAddressesOnlyTheCanonicalAccountOfTheGivenDevice()" time="0.078666792" />
+    <testcase classname="MacPlatformTests" name="firstUseTypesAreClosedEquatableAndSendable()" time="0.079780209" />
+    <testcase classname="MacPlatformTests" name="pasteboardAdvertisedPlainTextThatCannotBeReadIsATypedUnclassifiedFailure()" time="0.078498958" />
+    <testcase classname="MacPlatformTests" name="decisionAndStateCaseSetsAreClosed()" time="0.078945667" />
+    <testcase classname="MacPlatformTests" name="repairGapBetweenRemovalAndInsertionNeverAllowsEitherFingerprint()" time="0.088099584" />
+    <testcase classname="MacPlatformTests" name="formattingUsesUppercaseHexForEveryByteValue()" time="0.04840375" />
+    <testcase classname="MacPlatformTests" name="sameStoredFingerprintAllowsByContentNotStorage()" time="0.078641291" />
+    <testcase classname="MacPlatformTests" name="tlsTransportDefaultBackendRejectsAnInvalidEndpointWithoutNetwork()" time="0.010322291" />
+    <testcase classname="MacPlatformTests" name="accountIsTheCanonicalLowercasedDeviceUUID()" time="0.013978333" />
+    <testcase classname="MacPlatformTests" name="unresolvablePlatformPositionFailsClosedBeforeAnyEventIsCreated()" time="0.079869084" />
+    <testcase classname="MacPlatformTests" name="displayTextIsNotAcceptedAsADigest()" time="0.048166333" />
+    <testcase classname="MacPlatformTests" name="insertRefusesAWrongLengthFingerprintWithoutKeychainIO(length:)" time="0.079616292" />
+    <testcase classname="MacPlatformTests" name="textOutputIsOneAlignedLinePerInterface()" time="0.078516208" />
+    <testcase classname="MacPlatformTests" name="malformedStoredValueRejectsEvenAgainstIdenticalBytes(length:)" time="0.078538458" />
+    <testcase classname="MacPlatformTests" name="failureReasonsAreClosedAndDistinct()" time="0.028660708" />
+    <testcase classname="MacPlatformTests" name="earlierCallsDoNotChangeLaterDecisions()" time="0.079123167" />
+    <testcase classname="MacPlatformTests" name="tlsTransportSendBeforeConnectFailsClosedWithoutCreatingABackend()" time="0.015106667" />
+    <testcase classname="MacPlatformTests" name="duplicateWhoseRecordVanishedFailsClosedWithoutRetrying()" time="0.08072875" />
+    <testcase classname="MacPlatformTests" name="manualFingerprintChangeProbeRunsTheRealRepairRoundTrip()" >
+      <skipped>manual Tier-H probe: set MACKVM_M1_059_MANUAL_PROBE to fingerprint-change-repair-round-trip</skipped>
+    </testcase>
+    <testcase classname="MacPlatformTests" name="pasteboardRepeatedReadsAreIdempotentAndNeverMutate()" time="0.079118667" />
+    <testcase classname="MacPlatformTests" name="failureRenderingsCarryNoInputBytes()" time="0.07903275" />
+    <testcase classname="MacPlatformTests" name="pasteboardReadAcceptsTextAtExactlyTheByteLimitAndRejectsOneByteOver(text:)" time="0.07850925" />
+    <testcase classname="MacPlatformTests" name="emptyStoredAndEmptyPresentedDoNotMatch()" time="0.079316791" />
+    <testcase classname="MacPlatformTests" name="pasteboardChangeCountObservationReadsOnlyTheCountAndTracksEveryChange()" time="0.008954666" />
+    <testcase classname="MacPlatformTests" name="mapsRepresentativeKeysToTheirUSANSIBaseline()" time="0.078342958" />
+    <testcase classname="MacPlatformTests" name="pasteboardPlainTextAlongsideOtherTypesIsRead()" time="0.080397375" />
+    <testcase classname="MacPlatformTests" name="repeatedInjectionsAreStatelessAndCarryNoLatchedFailure()" time="0.01031775" />
+    <testcase classname="MacPlatformTests" name="emptySliceOfANonEmptyBufferFailsClosed()" time="0.080706" />
+    <testcase classname="MacPlatformTests" name="repairFailsClosedWhenItsDuplicateVanishesBeforeItIsRead()" time="0.086375917" />
+    <testcase classname="MacPlatformTests" name="repeatedCallsReturnTheSameDecision()" time="0.079515" />
+    <testcase classname="MacPlatformTests" name="pasteboardEveryFailureEncodesToTheClosedTaxonomyWithoutContent()" time="0.01957375" />
+    <testcase classname="MacPlatformTests" name="fullOwnerApplicationTable()" time="0.080850583" />
+    <testcase classname="MacPlatformTests" name="wrongLengthPresentedFingerprintIsRejectedInEveryState(length:)" time="0.006034625" />
+    <testcase classname="MacPlatformTests" name="mouseMoveChecksTrustResolvesCreatesAndPostsExactlyOnceInThatOrder()" time="0.079143083" />
+    <testcase classname="MacPlatformTests" name="pasteboardWriteAcceptsTextAtExactlyTheByteLimitAndRejectsOneByteOverBeforeTouchingIt(text:)" time="0.079393125" />
+    <testcase classname="MacPlatformTests" name="emptyCertificateNeverYieldsTheEmptyInputDigest()" time="0.08062825" />
+    <testcase classname="MacPlatformTests" name="lookupFollowsTheCurrentPathEachTime()" time="0.079096625" />
+    <testcase classname="MacPlatformTests" name="onlyTheTierHLiveRegionNamesLiveEventCreationPostingOrTheProductionSeam()" time="0.080403708" />
+    <testcase classname="MacPlatformTests" name="repairCancelledAfterTheCheckLeavesTheTrustedRecord()" time="0.083029917" />
+    <testcase classname="MacPlatformTests" name="fingerprintHoldsNoStateAndCannotBeInstantiated()" time="0.078771542" />
+    <testcase classname="MacPlatformTests.CursorRestorerTests" name="preferred()" time="0.072523209" />
+    <testcase classname="MacPlatformTests.CursorRestorerTests" name="associationFailureIsReported()" time="0.072145458" />
+    <testcase classname="MacPlatformTests.CursorRestorerTests" name="hotPlug()" time="0.072462" />
+    <testcase classname="MacPlatformTests.CursorRestorerTests" name="saveFailure()" time="0.072485875" />
+    <testcase classname="MacPlatformTests.CursorRestorerTests" name="failures()" time="0.072466583" />
+    <testcase classname="MacPlatformTests.CursorRestorerTests" name="saved()" time="0.072566208" />
+    <testcase classname="MacPlatformTests.CursorRestorerTests" name="warpFallthrough()" time="0.072477417" />
+    <testcase classname="MacPlatformTests.CursorRestorerTests" name="idempotent()" time="0.072114417" />
+    <testcase classname="MacPlatformTests" name="fullFirstUseEvaluationTable()" time="0.07964875" />
+    <testcase classname="MacPlatformTests" name="everyFailureEncodesToTheClosedTaxonomyWithoutCoordinatesOrPlatformText()" time="0.013945125" />
+    <testcase classname="MacPlatformTests" name="cursorObservationComparesTheReadBackWithTheOrigin()" time="0.080478959" />
+    <testcase classname="MacPlatformTests" name="acceptedServerCannotConnectTwice()" time="0.078944709" />
+    <testcase classname="MacPlatformTests" name="repairIsIdempotentOnceThePresentedFingerprintIsStored()" time="0.087216333" />
+    <testcase classname="MacPlatformTests" name="everyLetterMatchesTheSDKANSIConstant()" time="0.0796185" />
+    <testcase classname="MacPlatformTests" name="manualFingerprintChangeProbeSelectionFailsClosedAndIsSkippedByDefault()" time="0.0237235" />
+    <testcase classname="MacPlatformTests" name="wrongLengthPresentedFingerprintIsRejectedBeforeAnyKeychainRead(length:)" time="0.079402625" />
+    <testcase classname="MacPlatformTests" name="tlsTransportYieldsNonEmptyChunksInOrderAndSkipsEmptyReads()" time="0.081286334" />
+    <testcase classname="MacPlatformTests" name="openSettingsReportsTheApplicationDestinationOnSuccess()" time="0.010474334" />
+    <testcase classname="MacPlatformTests" name="failuresCarryNoDeviceOrFingerprintPayload()" time="0.028736417" />
+    <testcase classname="MacPlatformTests" name="hashingDoesNotPassAThirtyTwoByteInputThrough()" time="0.01400875" />
+    <testcase classname="MacPlatformTests" name="exactlyThirtyTwoBytesIsTheOnlyAcceptedLength()" time="0.007621709" />
+    <testcase classname="MacPlatformTests" name="exactlyThirtyTwoBytesIsTheOnlyAcceptedLength()" time="0.007452292" />
+    <testcase classname="MacPlatformTests" name="staleWarningRepairChangesNothingAndJudgesTheRecordAsRead()" time="0.079592667" />
+    <testcase classname="MacPlatformTests" name="debugPlaintextSelectionIsExplicitAndRequestsPlaintext()" time="0.020354459" />
+    <testcase classname="MacPlatformTests" name="repairCancelledDuringInsertionReportsCancellationNotSuccess()" time="0.089997334" />
+    <testcase classname="MacPlatformTests" name="everyPayloadValueOutsideItsDomainIsRejected()" time="0.0112295" />
+    <testcase classname="MacPlatformTests" name="functionKeysOneThroughTwentyMatchTheSDKConstants()" time="0.0798505" />
+    <testcase classname="MacPlatformTests" name="moveAndRestorePreparesBothEventsFirstAndRestoresThroughTheInjector()" time="0.078755084" />
+    <testcase classname="MacPlatformTests" name="tlsTransportPeerEndOfStreamFailsTheStreamAsDisconnected()" time="0.082029916" />
+    <testcase classname="MacPlatformTests" name="pasteboardReadThatIsNotExplicitlyDeniedProceedsAndTheReadDecides()" time="0.014485" />
+    <testcase classname="MacPlatformTests" name="pasteboardReadDenialLatchesNothingAndRecoversOnTheNextCall()" time="0.078613209" />
+    <testcase classname="MacPlatformTests" name="everyKindAndStateHasAFixedSpelling()" time="0.014346542" />
+    <testcase classname="MacPlatformTests" name="everyPunctuationKeyMatchesTheSDKANSIConstant()" time="0.080675417" />
+    <testcase classname="MacPlatformTests" name="canonicalDisplayOfTheABCDigestMatchesTheVector()" time="0.080085625" />
+    <testcase classname="MacPlatformTests" name="pasteboardNonPlainTextContentIsATypedUnsupportedFailureWithoutReadingAString(types:)" time="0.079944583" />
+    <testcase classname="MacPlatformTests" name="requestAlwaysSubmitsThePromptOptionRegardlessOfTrustState(trustedWhenPrompted:)" time="0.078625291" />
+    <testcase classname="MacPlatformTests" name="unresolvableSettingsApplicationFailsClosedWithoutOpeningAnything()" time="0.080366875" />
+    <testcase classname="MacPlatformTests" name="manualFingerprintChangeProbeCleansUpOnEveryFailurePath()" time="0.089691833" />
+    <testcase classname="MacPlatformTests" name="differentCertificatesProduceDifferentFingerprints()" time="0.009204625" />
+    <testcase classname="MacPlatformTests" name="pasteboardClearFailureStopsBeforeAnyStringIsWritten()" time="0.079207292" />
+    <testcase classname="MacPlatformTests" name="manualPasteboardProbeReportsAMismatchWithoutTheText()" time="0.078836166" />
+    <testcase classname="MacPlatformTests" name="repairReplacesTheRecordInAFixedOrderAndVerifiesBeforeAllowing()" time="0.080784125" />
+    <testcase classname="MacPlatformTests" name="entriesAreSortedByNameWithKindAndState()" time="0.080418416" />
+    <testcase classname="MacPlatformTests" name="changeWarningIsRedactedInEveryRenderingButItsDisplayFields()" time="0.078576042" />
+    <testcase classname="MacPlatformTests" name="manualPasteboardProbeSequenceProducesTheExpectedClosedResultOnAFake()" time="0.078923708" />
+    <testcase classname="MacPlatformTests" name="changedFingerprintRejectsAndLeavesTheRecord()" time="0.080670125" />
+    <testcase classname="MacPlatformTests" name="deleteFailureMapsToSecureStorageUnavailableAndKeepsTheRecord(status:)" time="0.023579416" />
+    <testcase classname="MacPlatformTests" name="manualUniquePasteboardProbeRunsTheRealAdapterPath()" >
+      <skipped>manual Tier-H probe: set MACKVM_M1_053_MANUAL_PROBE to unique-pasteboard-round-trip</skipped>
+    </testcase>
+    <testcase classname="MacPlatformTests" name="acceptedServerConnectsWithoutAPeerChainAndMovesBytes()" time="0.086321125" />
+    <testcase classname="MacPlatformTests" name="productionDefaultReadsTrustThroughTheRealSDKWithoutDisplayingUI()" time="0.080488959" />
+    <testcase classname="MacPlatformTests" name="coversCatalogVersionTwo()" time="0.0790065" />
+    <testcase classname="MacPlatformTests" name="fingerprintChangeTypesAreClosedEquatableAndSendable()" time="0.070475167" />
+    <testcase classname="MacPlatformTests.MacKeyboardCaptureTests" name="unknown()" time="0.07682725" />
+    <testcase classname="MacPlatformTests.MacKeyboardCaptureTests" name="modifiers()" time="0.076726167" />
+    <testcase classname="MacPlatformTests.MacKeyboardCaptureTests" name="phases()" time="0.076865083" />
+    <testcase classname="MacPlatformTests.MacKeyboardCaptureTests" name="flagsChangedEvents()" time="0.076435208" />
+    <testcase classname="MacPlatformTests.MacKeyboardCaptureTests" name="timestampsAndOthers()" time="0.07665925" />
+    <testcase classname="MacPlatformTests.MacKeyboardCaptureTests" name="roundTrip()" time="0.078106125" />
+    <testcase classname="MacPlatformTests" name="tlsTransportPeerChainAtBothBoundsReachesTheEvaluator()" time="0.079764833" />
+    <testcase classname="MacPlatformTests" name="theNameRuleIsTheInjectedOne()" time="0.009011417" />
+    <testcase classname="MacPlatformTests" name="decisionsForDifferentFingerprintsAreIndistinguishable()" time="0.079783708" />
+    <testcase classname="MacPlatformTests" name="settingsFailuresRetainNoPlatformErrorContentOrPath()" time="0.079971417" />
+    <testcase classname="MacPlatformTests" name="rejectedOpenRequestMapsToATypedUserActionFailure()" time="0.078725791" />
+    <testcase classname="MacPlatformTests" name="digestIsRawBytesNotHexText()" time="0.078535208" />
+    <testcase classname="MacPlatformTests" name="duplicateWhoseRecordCannotBeReadFailsClosed()" time="0.078510792" />
+    <testcase classname="MacPlatformTests" name="pasteboardReadTextNeverRendersItsContent()" time="0.010092166" />
+    <testcase classname="MacPlatformTests" name="tlsTransportPlaintextSelectionExistsOnlyInsideDebugBuilds()" time="0.080725834" />
+    <testcase classname="MacPlatformTests" name="interactionAndAuthenticationFailuresNeedAPersonAndOthersNeverRetry()" time="0.079368125" />
+    <testcase classname="MacPlatformTests" name="dataSlicesWithNonZeroStartIndicesAreHandled()" time="0.079088125" />
+    <testcase classname="MacPlatformTests" name="payloadDomainEdgesAreAcceptedAndTheirNeighboursRejected()" time="0.079160708" />
+    <testcase classname="MacPlatformTests" name="concurrentTrustOfTheSameFingerprintInsertsExactlyOnce()" time="0.081468292" />
+    <testcase classname="MacPlatformTests" name="decidingDoesNotMutateTheCallersInputs()" time="0.023661125" />
+    <testcase classname="MacPlatformTests" name="manualRealAPIProbeRunsOneReviewerSelectedAction()" >
+      <skipped>manual Tier-H probe: set MACKVM_M1_035_MANUAL_PROBE to check, request or open-settings</skipped>
+    </testcase>
+    <testcase classname="MacPlatformTests" name="failureReasonsAreClosedAndCarryNoPayload()" time="0.017533583" />
+    <testcase classname="MacPlatformTests" name="tlsTransportReceiveFailureMapsToTheTypedErrorAndCancelsOnce(mapping:)" time="0.085222792" />
+    <testcase classname="MacPlatformTests" name="missingRecordPromptsAndPromptingNeverPersists()" time="0.023988708" />
+    <testcase classname="MacPlatformTests" name="concurrentChangeEvaluationsAgreeAndNeverWrite()" time="0.087524875" />
+    <testcase classname="MacPlatformTests" name="syntheticHandlesAreEqualOnlyToThemselves()" time="0.080702208" />
+    <testcase classname="MacPlatformTests" name="hostileNamesAreDropped()" time="0.079692375" />
+    <testcase classname="MacPlatformTests" name="jsonCarriesOnlyNameKindAndStateAndNoAddress()" time="0.079501208" />
+    <testcase classname="MacPlatformTests" name="manualRealInjectionProbeRunsOneReviewerSelectedAction()" >
+      <skipped>manual Tier-H probe: set MACKVM_M1_036_MANUAL_PROBE to read-origin or move-and-restore</skipped>
+    </testcase>
+    <testcase classname="MacPlatformTests" name="fingerprintChangeFailuresCarryNoDeviceOrFingerprintPayload()" time="0.091658292" />
+    <testcase classname="MacPlatformTests" name="untrustedProcessIsAValidStateMappedToTheFrozenPermissionFailure()" time="0.07937775" />
+    <testcase classname="MacPlatformTests" name="deleteQueryAddressesOnlyTheOneRecord()" time="0.079479416" />
+    <testcase classname="MacPlatformTests" name="oneBitChangesDoNotAlterUnknownOrRevokedOutcomes()" time="0.079284458" />
+    <testcase classname="MacPlatformTests" name="digestLengthIsThirtyTwoBytes()" time="0.078795667" />
+    <testcase classname="MacPlatformTests.MacMouseCaptureTests" name="timestamps()" time="0.068046292" />
+    <testcase classname="MacPlatformTests.MacMouseCaptureTests" name="invalid()" time="0.068099042" />
+    <testcase classname="MacPlatformTests.MacMouseCaptureTests" name="clamping()" time="0.067908375" />
+    <testcase classname="MacPlatformTests.MacMouseCaptureTests" name="scrolling()" time="0.068056" />
+    <testcase classname="MacPlatformTests.MacMouseCaptureTests" name="canMapAgreesWithMap()" time="0.068132542" />
+    <testcase classname="MacPlatformTests.MacMouseCaptureTests" name="buttons()" time="0.067930541" />
+    <testcase classname="MacPlatformTests.MacMouseCaptureTests" name="moves()" time="0.068052959" />
+    <testcase classname="MacPlatformTests" name="tlsTransportIdentityChangeIsDistinctFromTrustRejection()" time="0.080410125" />
+    <testcase classname="MacPlatformTests" name="operationOrderingIsFixed()" time="0.014820791" />
+    <testcase classname="MacPlatformTests" name="flippingAnySingleBitOfThePresentedFingerprintIsAnIdentityChange()" time="0.079513833" />
+    <testcase classname="MacPlatformTests" name="loadReturnsTheStoredBytesUnchanged(length:)" time="0.07912575" />
+    <testcase classname="MacPlatformTests" name="outcomesForDifferentFingerprintsAreIndistinguishable()" time="0.079057917" />
+    <testcase classname="MacPlatformTests" name="tlsTransportEvaluatorRejectionFailsClosedWithTheExactSecurityError(code:)" time="0.078628208" />
+    <testcase classname="MacPlatformTests" name="appendedOrTruncatedCertificateChangesTheFingerprint()" time="0.009688" />
+    <testcase classname="MacPlatformTests" name="repairNeverReplacesARecordAnotherWriterStoresInTheGap()" time="0.08426775" />
+    <testcase classname="MacPlatformTests" name="readQueryAsksTheDataProtectionKeychainForExactlyOneDataResult()" time="0.023185083" />
+    <testcase classname="MacPlatformTests" name="anySingleBitFlipChangesTheFingerprint()" time="0.019810334" />
+    <testcase classname="MacPlatformTests" name="tlsTransportEvaluatesEveryVerifyCallbackOnceInOrder()" time="0.08566525" />
+    <testcase classname="MacPlatformTests" name="manualPasteboardProbeSelectionFailsClosedAndIsSkippedByDefault()" time="0.079855709" />
+    <testcase classname="MacPlatformTests" name="mappedCodesAreDistinctAndInsideTheSDKKeyCodeRange()" time="0.008478" />
+    <testcase classname="MacPlatformTests" name="callerInputsAreNotMutatedAndSlicesAreStoredByContent()" time="0.010170458" />
+    <testcase classname="MacPlatformTests" name="tlsTransportRequestsTLSForTheConfiguredPeerOnlyWhenConnecting()" time="0.078729292" />
+    <testcase classname="MacPlatformTests" name="cancelledExplicitRejectNeverAllowsOrWrites()" time="0.087149416" />
+    <testcase classname="MacPlatformTests" name="sideAgnosticModifiersMapToTheLeftSideKey()" time="0.024759625" />
+    <testcase classname="MacPlatformTests" name="tlsTransportSendsInCallOrderAndTreatsEmptySendAsANoOp()" time="0.007951791" />
+    <testcase classname="MacPlatformTests" name="childPackageOwnsMacPlatformTests()" time="0.080161917" />
+    <testcase classname="MacPlatformTests" name="trustedIdentityWithTheSameFingerprintIsAllowed()" time="0.079062917" />
+    <testcase classname="MacPlatformTests" name="tlsTransportReadyWithoutPeerVerificationFailsClosed()" time="0.079193583" />
+    <testcase classname="MacPlatformTests" name="moveThatFailsClosedPostsNothingAndOwesNoRestore()" time="0.010676833" />
+    <testcase classname="MacPlatformTests" name="concurrentTrustOfCompetingFingerprintsHasExactlyOneWinner()" time="0.087085833" />
+    <testcase classname="MacPlatformTests" name="everySingleBitChangeOfThePresentedFingerprintCarriesAWarning()" time="0.084113083" />
+    <testcase classname="MacPlatformTests" name="mapperHoldsNoStateAndCannotBeInstantiated()" time="0.078727083" />
+    <testcase classname="MacPlatformTests" name="pasteboardExplicitReadDenialFailsClosedBeforeAnyObservation()" time="0.011987542" />
+  </testsuite>
+</testsuites>

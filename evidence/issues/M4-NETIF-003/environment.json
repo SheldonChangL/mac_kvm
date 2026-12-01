@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "issue": "M4-NETIF-003",
+  "githubIssue": 381,
+  "date": "2026-12-01",
+  "source": "Implementing agent (Claude Opus). No host name, address, interface name or user name.",
+  "mac": {
+    "os": "macOS 26.7.3 (25G342)",
+    "architecture": "arm64",
+    "swift": "Apple Swift version 6.2.3 (swiftlang-6.2.3.3.21 clang-1700.6.3.2), Target: arm64-apple-macosx26.0",
+    "swiftFormat": "6.2.3",
+    "xcode": "Xcode 26.2 (17C52)"
+  },
+  "linux": {
+    "image": "swift:6.2.3-jammy@sha256:33c73fc133767cdaafde26f0f9967c96ab25ff77618b7df1eabf46140bf2b6e6",
+    "platform": "linux/arm64, native (no emulation)",
+    "purpose": "shared targets still build and pass; MacPlatform is macOS-only and not part of the Linux graph"
+  },
+  "network": "The unit tests use a fake probe. One test reads the real getifaddrs and checks only that lo0 exists. A manual run of MacKVM interfaces --json listed 24 interfaces (the same count as ifconfig -l); only key sets, counts and kind/state pairs were recorded, no names.",
+  "manualVerification": {
+    "required": false,
+    "performed": true,
+    "note": "MacKVM interfaces --json, MacKVM interfaces, and the usage errors were run once; see commands.json"
+  }
+}
