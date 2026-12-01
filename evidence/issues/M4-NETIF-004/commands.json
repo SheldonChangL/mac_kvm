@@ -176,6 +176,14 @@
         "exitCode": null,
         "commit": "working tree on c59648a (the round 2 commit's content)",
         "result": "not rerun: round 2 changes only macOS targets (MacPlatform, the app, MacKVMSystemTests) and docs; Package.swift and every shared or Linux target are unchanged"
+      },
+      {
+        "command": "after merging main (M4-NETIF-007) into the branch: swift test --package-path Packages/MacPlatform; swift test; make verify",
+        "exitCode": 0,
+        "commit": "a4fbc4e",
+        "startedAt": "2026-12-01T06:19:43Z",
+        "endedAt": "2026-12-01T06:22:36Z",
+        "result": "MacPlatform 410 passed; root 391 passed; make verify 24 gates passed"
       }
     ]
   }
