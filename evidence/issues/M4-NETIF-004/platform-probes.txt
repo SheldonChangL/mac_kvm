@@ -1,0 +1,62 @@
+M4-NETIF-004 platform probes (2026-12-01, macOS 26.7.3 25G342, arm64, Swift 6.2.3)
+Scratch programs outside the repository, plain TCP NWListener, ports 24821-24846 (never 24800).
+Interface names, indices and addresses are replaced by their kind. Results copied from the
+probe output.
+
+1. requiredInterface and inbound connections (IPv4 client socket on the same Mac; "delivered"
+   = the listener's newConnectionHandler ran)
+
+   scope           connect to address of   result
+   loopback        loopback                connected, delivered=1
+   loopback        wifi                    ECONNREFUSED, delivered=0
+   loopback        wired (USB adapter)     ECONNREFUSED, delivered=0
+   wifi            loopback                ECONNREFUSED, delivered=0
+   wifi            wifi                    connected, delivered=1
+   wifi            wired (USB adapter)     ECONNREFUSED, delivered=0
+   wired           loopback                ECONNREFUSED, delivered=0
+   wired           wifi                    ECONNREFUSED, delivered=0
+   wired           wired (USB adapter)     connected, delivered=1
+   none (any)      each of the three       connected, delivered=1
+
+   Conclusion: requiredInterface filters inbound connections by the interface the
+   destination address belongs to; no ADR amendment needed. The loopback and wifi rows are
+   repeated by MacTLSServerListenerTests on every run.
+
+2. Port in use and reuse (no allowLocalEndpointReuse anywhere)
+
+   BSD wildcard listener first, then NWListener (any)          failed(EADDRINUSE)
+   BSD wildcard listener first, then NWListener (loopback)     failed(EADDRINUSE)
+   NWListener A ready, then NWListener B on the same port      B failed(EADDRINUSE)
+   NWListener running; BSD bind plain / SO_REUSEADDR /
+     SO_REUSEPORT / both                                       EADDRINUSE in all four
+   scoped listener with a live accepted connection; cancel,
+     wait for .cancelled, start any; then back to scoped       ready, ready
+   server-closed session (TIME_WAIT on the port); cancel,
+     wait for .cancelled, start scoped                         ready
+   cancel without waiting for .cancelled, start at once        failed(EADDRINUSE)
+
+   Conclusion: allowLocalEndpointReuse is not needed; the supervisor must wait for the old
+   listener's .cancelled (MacTLSServerListener.stopped()) before binding again.
+
+3. NWPathMonitor and the USB wired-Ethernet adapter (manual address, no router)
+
+   NWPathMonitor()                                   satisfied, lists wifi only
+   NWPathMonitor(requiredInterfaceType: .wiredEthernet)  unsatisfied, lists nothing
+   NWPathMonitor(requiredInterfaceType: .other)      satisfied, lists wifi only
+   NWConnection (UDP) to a host on the adapter's subnet, no type requirement
+                                                     ready, path lists the adapter as wiredEthernet
+   NWConnection (UDP) same host, requiredInterfaceType .wiredEthernet
+                                                     waiting(ENETDOWN), path unsatisfied
+
+   Conclusion: an up wired interface with no default route is never offered by the path
+   monitors, so MacNetworkInterfaceCatalog.interface(named:) (M4-NETIF-003) and
+   MacInterfacePathMonitor cannot resolve it; a strict server waits forever. The adapter
+   itself works with requiredInterface (table 1). Follow-up needed.
+
+4. MacKVM smoke (DEBUG build, throwaway identity label, removed afterwards)
+
+   --interface=<loopback> --port 24821      "listening on the chosen interface"
+   --interface=<missing> --port 24823       "strict: the chosen interface is unavailable; not listening"
+   --interface=<missing> --allow-interface-fallback --port 24822
+                                            "the chosen interface is unavailable; waiting before fallback"
+                                            then 10.009 s later "fallback: listening on all interfaces"
