@@ -3,9 +3,9 @@
   "issue": "M4-NETIF-003",
   "githubIssue": 381,
   "baseCommit": "fb014f0",
-  "sourceCommit": "91e719a7b1bbbc75417e3e5166a60a5a03064e1d",
+  "sourceCommit": "9501891f7f3d8750d4093bf066ad3e573c813f0d",
   "date": "2026-12-01",
-  "note": "Run by the implementing agent (Claude Opus). Paths masked. Interface names from this machine are not recorded.",
+  "note": "Run by the implementing agent (Claude Opus). Paths masked. Interface names from this machine are not recorded. Round 1 ran at 91e719a. Round 2 (r2-*) addresses the PR #394 review (F1, O1, F4, and docs for O2, F2, O3) and runs at 9501891: the macOS runs used the working tree that was then committed unchanged. The tests/macos-*.xml reports are from round 2. The Linux reports are from round 1, because round 2 changes only macOS-only files (MacPlatform, the app, a doc).",
   "commands": [
     {
       "name": "red-build",
@@ -117,6 +117,69 @@
       "stdout": "Target: aarch64-unknown-linux-gnu\nsource commit: 91e719a7b1bbbc75417e3e5166a60a5a03064e1d\ndependency graph matches the lock: 7 packages\n== root package tests\n✔ Test run with 579 tests in 58 suites passed\n== KVMContracts package tests\n✔ Test run with 118 tests in 2 suites passed\n== BarrierCompatibility package tests\n✔ Test run with 374 tests in 15 suites passed\n== X11 tests under Xvfb\n✔ Test run with 161 tests in 20 suites passed\nLinuxPlatformTests cases under Xvfb: 161 (minimum 15)\nverify-linux OK",
       "sourceCommit": "91e719a7b1bbbc75417e3e5166a60a5a03064e1d",
       "note": "MacPlatform and the app are macOS-only and not in the Linux graph; this run confirms the shared targets are unaffected. Reports: tests/linux-arm64-xunit-swift-testing.xml, tests/linux-arm64-x11-xunit-swift-testing.xml."
+    },
+    {
+      "name": "r2-mutation-link-local",
+      "command": "count .ipv6LinkLocal as an address in entries(), then swift test --package-path Packages/MacPlatform --filter MacNetworkInterfaceCatalogTests, then restore",
+      "startedAt": "2026-12-01T02:53:30Z",
+      "endedAt": "2026-12-01T02:54:10Z",
+      "exitCode": 1,
+      "expectedFailure": true,
+      "stdout": "✘ Test run with 29 tests in 0 suites failed with 1 issue",
+      "sourceCommit": "9501891 working tree with the mutation",
+      "note": "Shows that the O1 tests detect the change. The round-2 tests were written together with the fixes, so there is no separate RED build. Times approximate."
+    },
+    {
+      "name": "r2-macos-macplatform-tests",
+      "command": "swift test --package-path Packages/MacPlatform --xunit-output <evidence>/tests/macos-macplatform-xunit.xml",
+      "startedAt": "2026-12-01T02:55:01Z",
+      "endedAt": "2026-12-01T02:55:03Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "✔ Test run with 359 tests in 9 suites passed",
+      "sourceCommit": "9501891f7f3d8750d4093bf066ad3e573c813f0d"
+    },
+    {
+      "name": "r2-macos-catalog-filter",
+      "command": "swift test --package-path Packages/MacPlatform --skip-build --filter MacNetworkInterfaceCatalogTests",
+      "startedAt": "2026-12-01T02:55:03Z",
+      "endedAt": "2026-12-01T02:55:03Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "✔ Test run with 29 tests in 0 suites passed",
+      "sourceCommit": "9501891f7f3d8750d4093bf066ad3e573c813f0d"
+    },
+    {
+      "name": "r2-macos-root-tests",
+      "command": "swift test --xunit-output <evidence>/tests/macos-root-xunit.xml",
+      "startedAt": "2026-12-01T02:55:03Z",
+      "endedAt": "2026-12-01T02:55:05Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "✔ Test run with 389 tests in 33 suites passed",
+      "sourceCommit": "9501891f7f3d8750d4093bf066ad3e573c813f0d"
+    },
+    {
+      "name": "r2-make-verify",
+      "command": "make verify",
+      "startedAt": "2026-12-01T02:55:09Z",
+      "endedAt": "2026-12-01T02:58:26Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "24 [PASSED] gates, 0 [FAILED] (includes docs-check, architecture-check, code-quality with swift format lint --strict and -warnings-as-errors, swift-package-test:MacPlatform)",
+      "sourceCommit": "9501891f7f3d8750d4093bf066ad3e573c813f0d"
+    },
+    {
+      "name": "r2-manual-interfaces-run",
+      "command": "MacKVM interfaces --json 2>stderr | python3 (key sets and counts only)",
+      "startedAt": "2026-12-01T02:54:40Z",
+      "endedAt": "2026-12-01T02:54:45Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "schemaVersion 1, 24 entries; kind/state counts: loopback/up 1, unknown/down 2, unknown/noAddress 19, unknown/up 1, wifi/up 1; stderr 0 bytes",
+      "sourceCommit": "9501891f7f3d8750d4093bf066ad3e573c813f0d",
+      "note": "After O1, the interfaces with only IPv6 link-local addresses moved from up to noAddress. Names not recorded. Times approximate."
     }
-  ]
+  ],
+  "pullRequest": 394
 }
