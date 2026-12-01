@@ -15,7 +15,10 @@ import Network
 package struct MacInterfaceAddressRecord: Equatable, Sendable {
   package enum Family: Equatable, Sendable {
     case link
+    /// An IPv4 address outside `169.254.0.0/16`.
     case ipv4
+    /// An IPv4 link-local address (`169.254.0.0/16`). It does not make an interface `up`.
+    case ipv4LinkLocal
     /// An IPv6 address outside `fe80::/10`.
     case ipv6
     /// An IPv6 link-local address (`fe80::/10`). It does not make an interface `up`.
@@ -50,11 +53,11 @@ package enum MacNetworkInterfaceKind: String, CaseIterable, Equatable, Sendable,
 /// Whether an interface can carry a connection now. The raw values are the frozen `--json`
 /// spelling.
 package enum MacNetworkInterfaceState: String, CaseIterable, Equatable, Sendable, Encodable {
-  /// `IFF_UP` and `IFF_RUNNING`, with at least one IPv4 address or one IPv6 address
-  /// outside `fe80::/10`.
+  /// `IFF_UP` and `IFF_RUNNING`, with at least one IPv4 address outside `169.254.0.0/16`
+  /// or one IPv6 address outside `fe80::/10`.
   case up
-  /// `IFF_UP` and `IFF_RUNNING`, with no IPv4 address and no IPv6 address outside
-  /// `fe80::/10` (none at all, or IPv6 link-local only).
+  /// `IFF_UP` and `IFF_RUNNING`, with no address outside the link-local ranges (none at
+  /// all, or only `169.254.0.0/16` and `fe80::/10` addresses).
   case noAddress
   /// Not both `IFF_UP` and `IFF_RUNNING`.
   case down
@@ -130,7 +133,7 @@ package struct MacNetworkInterfaceCatalog<Probe: MacNetworkInterfaceProbe>: Send
     var hasAddress: Set<String> = []
     for record in records where isValidName(record.name) {
       flags[record.name, default: 0] |= record.flags
-      // Link-local IPv6 alone is not an address a client can reach (owner decision O1).
+      // Link-local addresses alone are not reachable by a client (owner decision O1).
       if record.family == .ipv4 || record.family == .ipv6 { hasAddress.insert(record.name) }
     }
 
@@ -232,7 +235,10 @@ package struct MacSystemNetworkInterfaceProbe: MacNetworkInterfaceProbe {
       let family: MacInterfaceAddressRecord.Family =
         switch entry.pointee.ifa_addr.map({ Int32($0.pointee.sa_family) }) {
         case AF_LINK: .link
-        case AF_INET: .ipv4
+        case AF_INET:
+          entry.pointee.ifa_addr.withMemoryRebound(to: sockaddr_in.self, capacity: 1) {
+            Self.ipv4Family($0.pointee)
+          }
         case AF_INET6:
           entry.pointee.ifa_addr.withMemoryRebound(to: sockaddr_in6.self, capacity: 1) {
             Self.ipv6Family($0.pointee)
@@ -244,6 +250,14 @@ package struct MacSystemNetworkInterfaceProbe: MacNetworkInterfaceProbe {
           name: String(cString: rawName), flags: entry.pointee.ifa_flags, family: family))
     }
     return records
+  }
+
+  /// `.ipv4LinkLocal` for `169.254.0.0/16`, else `.ipv4`. Only the first two bytes are
+  /// read; the address itself never leaves this function.
+  static func ipv4Family(_ address: sockaddr_in) -> MacInterfaceAddressRecord.Family {
+    withUnsafeBytes(of: address.sin_addr) { bytes in
+      bytes[0] == 169 && bytes[1] == 254 ? .ipv4LinkLocal : .ipv4
+    }
   }
 
   /// `.ipv6LinkLocal` for `fe80::/10`, else `.ipv6`. Only the scope is read; the address

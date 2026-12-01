@@ -491,3 +491,46 @@ private final class FakeMonitor: @unchecked Sendable {
   #expect(monitor.startCount == 0)
   #expect(monitor.stopCount == 1)
 }
+
+// MARK: - IPv4 link-local (owner decision O1, extended)
+
+@Test func linkLocalIPv4AloneIsNoAddress() async throws {
+  let probe = FakeProbe(records: [
+    record("en0", .link), record("en0", .ipv4LinkLocal),
+    record("en1", .ipv4LinkLocal), record("en1", .ipv6LinkLocal),
+  ])
+
+  let states = try await catalog(probe).entries().map(\.state)
+
+  #expect(states == [.noAddress, .noAddress])
+}
+
+@Test func linkLocalIPv4WithARoutableAddressIsUp() async throws {
+  let probe = FakeProbe(records: [
+    record("en0", .ipv4LinkLocal), record("en0", .ipv4),
+    record("en1", .ipv4LinkLocal), record("en1", .ipv6),
+  ])
+
+  let states = try await catalog(probe).entries().map(\.state)
+
+  #expect(states == [.up, .up])
+}
+
+private func ipv4(_ text: String) -> sockaddr_in {
+  var address = sockaddr_in()
+  address.sin_family = sa_family_t(AF_INET)
+  #expect(inet_pton(AF_INET, text, &address.sin_addr) == 1)
+  return address
+}
+
+@Test func ipv4ScopeIsClassifiedByThePrefixOnly() {
+  let family = MacSystemNetworkInterfaceProbe.ipv4Family
+  #expect(family(ipv4("169.254.0.0")) == .ipv4LinkLocal)
+  #expect(family(ipv4("169.254.255.255")) == .ipv4LinkLocal)
+  // Either side of 169.254.0.0/16 is routable.
+  #expect(family(ipv4("169.253.255.255")) == .ipv4)
+  #expect(family(ipv4("169.255.0.0")) == .ipv4)
+  #expect(family(ipv4("254.169.0.1")) == .ipv4)
+  #expect(family(ipv4("10.0.0.1")) == .ipv4)
+  #expect(family(ipv4("127.0.0.1")) == .ipv4)
+}

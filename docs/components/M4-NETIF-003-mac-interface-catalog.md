@@ -42,8 +42,8 @@ The command needs no permission, identity or Keychain access, and it does not li
 | `state` | Exactly when |
 | --- | --- |
 | `down` | The flags do not include both `IFF_UP` and `IFF_RUNNING`. |
-| `up` | `IFF_UP` and `IFF_RUNNING`, and at least one IPv4 address (any, `169.254.0.0/16` included) or at least one IPv6 address outside `fe80::/10` (global, ULA `fc00::/7`, site-local `fec0::/10` and `::1` all count). |
-| `noAddress` | `IFF_UP` and `IFF_RUNNING`, and neither of the above: no IP address at all, or IPv6 link-local (`fe80::/10`) only, as on `utun*`, `awdl0`, `llw0` or a Wi-Fi interface whose DHCP failed. |
+| `up` | `IFF_UP` and `IFF_RUNNING`, and at least one IPv4 address outside `169.254.0.0/16` (`169.253.x.x` and `169.255.x.x` count) or at least one IPv6 address outside `fe80::/10` (global, ULA `fc00::/7`, site-local `fec0::/10` and `::1` all count). |
+| `noAddress` | `IFF_UP` and `IFF_RUNNING`, and neither of the above: no IP address at all, or only link-local addresses in either family (`169.254.0.0/16`, `fe80::/10`), as on `utun*`, `awdl0`, `llw0` or a Wi-Fi interface whose DHCP failed. |
 - `schemaVersion` changes only with an incompatible change; a consumer rejects a version
   it does not know.
 
@@ -53,7 +53,7 @@ The command needs no permission, identity or Keychain access, and it does not li
 | --- | --- |
 | Listing | `getifaddrs`. A name appears once, however many address families it has. |
 | Name filter | The injected rule; the app passes KVMCore's `InterfaceName.isValid` (M4-NETIF-002), so `-x`, `auto`, a 16-byte name and every other invalid name is dropped from the output and never resolved. |
-| State | As the `state` table above (owner decision O1: link-local IPv6 alone is `noAddress`). The probe reads only the first two bytes of an IPv6 address to tell `fe80::/10`; no address is kept or output. |
+| State | As the `state` table above (owner decision O1: link-local addresses alone, IPv4 or IPv6, are `noAddress`). The probe reads only the first two bytes of an address to tell `169.254.0.0/16` or `fe80::/10`; no address is kept or output. |
 | Kind | The `NWInterface.type` the path monitor reports for the name; else `loopback` when the flags include `IFF_LOOPBACK`; else `unknown`. |
 | Lookup | `interface(named:)` returns the `NWInterface` the path monitor offers under the name now, or `nil` when the name is invalid, missing, down or has no usable path. Each call reads the current path; nothing is cached. |
 | Path monitor | One `NWPathMonitor(requiredInterfaceType:)` per type (Wi-Fi, wired, cellular, loopback, other), each cancelled after its first update. The monitors overlap (the `.other` monitor also reports the Wi-Fi interface); the kind is the reported `NWInterface.type`, not the monitor's type. A monitor without a required type reports only the primary path's interfaces. |
@@ -84,7 +84,7 @@ failure line carries no name, index, address or errno, and the catalog itself ne
 
 ## Tests
 
-`MacNetworkInterfaceCatalogTests` (29 tests, fake probe and fake monitor) cover byte-order sorting
+`MacNetworkInterfaceCatalogTests` (32 tests, fake probe and fake monitor) cover byte-order sorting
 independent of probe order, kind and state derivation including down, not running,
 no-address and IPv6-only interfaces, the exact JSON string, the key set of every entry,
 the frozen kind and state spellings, the text layout, an empty catalog, hostile names
@@ -92,7 +92,7 @@ the frozen kind and state spellings, the text layout, an empty catalog, hostile 
 with the 15-byte boundary kept, the injected rule, a failed listing that throws instead of
 returning an empty list, repeated listings, and lookup of present, missing, down and
 invalid names. They also cover link-local-only interfaces (`noAddress`), link-local plus an
-IPv4, ULA or global address (`up`), the `fe80::/10` classifier at both edges, the command's
+IPv4, ULA or global address (`up`), IPv4 link-local only (`noAddress`) and IPv4 link-local plus a routable address (`up`), the `fe80::/10` and `169.254.0.0/16` classifiers at both edges, the command's
 stdout/stderr split and exit status on success and failure, and the first-update wait: the
 first value wins and stops the monitor once, a silent monitor times out, cancellation
 during and before the wait, and a late update after the deadline. One test reads the real `getifaddrs` and checks only that `lo0` is there.
@@ -108,8 +108,6 @@ during and before the wait, and a late update after the deadline. One test reads
 - Wired Ethernet lookup is unverified: the test Mac has no wired link, and its
   `wiredEthernet` monitor reports nothing. M4-NETIF-004 (#382) verifies it with a real
   adapter (owner decision O3), as the ADR risk table already assigns.
-- An IPv4 link-local address (`169.254.0.0/16`) still counts as `up`; the owner decision
-  covered IPv6 link-local only.
 
 ## Rollback
 
