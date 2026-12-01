@@ -186,5 +186,66 @@
         "result": "MacPlatform 410 passed; root 391 passed; make verify 24 gates passed"
       }
     ]
+  },
+  "round3": {
+    "trigger": "PR #397 re-reviews: security R1 and nits",
+    "commands": [
+      {
+        "command": "swift build --build-tests --package-path Packages/MacPlatform with the 998cdfe ServerListenerSupervisor.swift (RED)",
+        "exitCode": 1,
+        "commit": "working tree on 998cdfe (the round 3 commit's content)",
+        "result": "20 compile errors: MacKernelInterfaceState.read/System, pathChanged(kernelConfirmsAbsence:), unconfirmedNotListening missing",
+        "report": "tests/red-compile-round3.txt"
+      },
+      {
+        "command": "swift test --package-path Packages/MacPlatform --xunit-output ...",
+        "exitCode": 0,
+        "commit": "working tree on 998cdfe (the round 3 commit's content)",
+        "startedAt": "2026-12-01T07:07:55Z",
+        "result": "414 tests in 12 suites passed",
+        "report": "tests/mp-swift-test.log, tests/macplatform-xunit-swift-testing.xml"
+      },
+      {
+        "command": "swift test --skip-build --package-path Packages/MacPlatform --filter 'ServerListenerSupervisor|MacTLSServerListener|ServerInterfaceOptions'",
+        "exitCode": 0,
+        "commit": "working tree on 998cdfe (the round 3 commit's content)",
+        "endedAt": "2026-12-01T07:08:09Z",
+        "result": "52 tests in 3 suites passed",
+        "report": "tests/new-swift-test.log"
+      },
+      {
+        "command": "supervisor + listener suites together: 30 runs idle, 20 runs with every core busy",
+        "exitCode": 0,
+        "commit": "working tree on 998cdfe (the round 3 commit's content)",
+        "startedAt": "2026-12-01T07:08:14Z",
+        "endedAt": "2026-12-01T07:08:46Z",
+        "result": "50 of 50 passed",
+        "report": "tests/flake-loop-round3.txt"
+      },
+      {
+        "command": "swift test",
+        "exitCode": 0,
+        "commit": "working tree on 998cdfe (the round 3 commit's content)",
+        "startedAt": "2026-12-01T07:08:50Z",
+        "endedAt": "2026-12-01T07:09:03Z",
+        "result": "391 tests in 34 suites passed, including ServerPolicyDifferentialTests",
+        "report": "tests/root-swift-test.log"
+      },
+      {
+        "command": "make verify",
+        "exitCode": 0,
+        "commit": "working tree on 998cdfe (the round 3 commit's content)",
+        "startedAt": "2026-12-01T07:09:08Z",
+        "endedAt": "2026-12-01T07:11:28Z",
+        "result": "24 gates passed, 0 failed",
+        "report": "tests/make-verify-gates.txt"
+      },
+      {
+        "command": "make verify-linux",
+        "exitCode": null,
+        "commit": "working tree on 998cdfe (the round 3 commit's content)",
+        "result": "not rerun locally: round 3 changes only MacPlatform, the macOS app and docs; CI runs verify-linux"
+      }
+    ]
   }
 }

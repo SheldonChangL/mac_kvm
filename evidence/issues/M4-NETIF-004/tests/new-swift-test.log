@@ -1,103 +1,109 @@
-Building for debugging...
-[0/2] Write swift-version--58304C5D6DBC2206.txt
-Build complete! (0.10s)
-Test Suite 'Selected tests' started at 2026-12-01 14:15:48.113.
-Test Suite 'MacPlatformPackageTests.xctest' started at 2026-12-01 14:15:48.114.
-Test Suite 'MacPlatformPackageTests.xctest' passed at 2026-12-01 14:15:48.114.
+[0/1] Planning build
+Test Suite 'Selected tests' started at 2026-12-01 15:08:09.289.
+Test Suite 'MacPlatformPackageTests.xctest' started at 2026-12-01 15:08:09.290.
+Test Suite 'MacPlatformPackageTests.xctest' passed at 2026-12-01 15:08:09.290.
 	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
-Test Suite 'Selected tests' passed at 2026-12-01 14:15:48.114.
+Test Suite 'Selected tests' passed at 2026-12-01 15:08:09.290.
 	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
 ◇ Test run started.
 ↳ Testing Library Version: 1501
 ↳ Target Platform: arm64e-apple-macos14.0
-◇ Suite "M4-NETIF-004 listener supervisor" started.
 ◇ Suite "M4-NETIF-004 listener scope and port classification" started.
 ◇ Suite "M4-NETIF-004 serve interface options" started.
-◇ Test "RED: path and kernel both say gone for 10 s: widens" started.
-◇ Test "the kernel probe reports loopback up and a missing or invalid name not up" started.
-◇ Test "a session on the chosen interface is not flagged" started.
-◇ Test "before the first path update nothing listens and no hysteresis runs" started.
-◇ Test "RED: a cable pull (listener failure before the path update) makes strict wait" started.
-◇ Test "RED: restore closes a fallback connection still in its handshake" started.
-◇ Test "RED: a listener failure while the path still shows the interface is fatal after 2 s" started.
+◇ Suite "M4-NETIF-004 listener supervisor" started.
+◇ Test "--interface with --loopback-only is a usage error, also for auto" started.
+◇ Test "no interface option keeps today's behaviour" started.
+◇ Test "a repeated --interface= is a usage error, even with the same value" started.
+◇ Test "RED: strict sequence: missing, appears, goes away, never all interfaces" started.
+◇ Test "only the interface options are consumed; look-alikes are left to the caller" started.
 ◇ Test "RED: the path says gone but the kernel says up: never widens, at start or later" started.
-◇ Test "RED: port in use on the fallback listener is fatal too" started.
+◇ Test "a name that fails the rule is a usage error" started.
 ◇ Test "the modifier without a named interface is a usage error, including with auto" started.
 ◇ Test "errors carry no name" started.
-◇ Test "RED: strict sequence: missing, appears, goes away, never all interfaces" started.
-◇ Test "RED: port in use is fatal and never falls back, even when fallback is allowed" started.
+◇ Test "RED: restore closes a fallback connection still in its handshake" started.
+◇ Test "RED: an unconfirmed report during fallback stops it, closes pending, keeps live" started.
+◇ Test "the separate form `--interface <name>` is a usage error" started.
+◇ Test "RED: a socket() failure (EMFILE) is unknown and does not confirm absence" started.
+◇ Test "auto means automatic" started.
+◇ Test "RED: a generic failure (ECONNABORTED) with the path available never starts all-interfaces" started.
+◇ Test "RED: a fatal stop of the fallback listener closes its pending connections" started.
 ◇ Test "a name alone is strict; the modifier opts in to fallback, in either order" started.
 ◇ Test "stop is idempotent, finishes the connections and releases the listener" started.
-◇ Test "a failure of the fallback listener is fatal and never widens again" started.
 ◇ Test "RED: every fatal stop exits 69 with a fixed reason and no name" started.
-◇ Test "auto means automatic" started.
-◇ Test "no interface option keeps today's behaviour" started.
-◇ Test "--interface with --loopback-only is a usage error, also for auto" started.
-◇ Test "the status lines are the frozen fixed texts and carry no name" started.
-◇ Test "the 15-byte name is accepted and the 16-byte one is a usage error" started.
-◇ Test "a name that fails the rule is a usage error" started.
-◇ Test "RED: a generic failure (ECONNABORTED) with the path available never starts all-interfaces" started.
-◇ Test "RED: strict with unconfirmed absence reports not listening and never listens wide" started.
-◇ Test "a repeated --interface= is a usage error, even with the same value" started.
-◇ Test "RED: a fatal stop of the fallback listener closes its pending connections" started.
-◇ Test "RED: stop() during fallback closes its pending connections" started.
-◇ Test "RED: opt-in fallback starts only at 10 s of continuous absence" started.
-◇ Test "happy path: the chosen interface is present, so the scoped listener runs and tags" started.
-◇ Test "RED: an unconfirmed report during fallback stops it, closes pending, keeps live" started.
-◇ Test "only the interface options are consumed; look-alikes are left to the caller" started.
-◇ Test "RED: an unconfirmed report ends a running hysteresis; it restarts from zero" started.
 ◇ Test "RED: flapping never leaks a listener or runs two at once" started.
-◇ Test case passing 1 argument name → "en0/1" to "a name that fails the rule is a usage error" started.
-◇ Test case passing 1 argument name → "-en0" to "a name that fails the rule is a usage error" started.
-◇ Test case passing 1 argument name → "ȩn0" to "a name that fails the rule is a usage error" started.
-◇ Test case passing 1 argument name → "en 0" to "a name that fails the rule is a usage error" started.
+◇ Test "the 15-byte name is accepted and the 16-byte one is a usage error" started.
+◇ Test "a session on the chosen interface is not flagged" started.
+◇ Test "RED: port in use on the fallback listener is fatal too" started.
+◇ Test "RED: an unconfirmed report ends a running hysteresis; it restarts from zero" started.
+◇ Test "a failure of the fallback listener is fatal and never widens again" started.
+◇ Test "RED: opt-in fallback starts only at 10 s of continuous absence" started.
+◇ Test "only a successful read without IFF_UP or IFF_RUNNING is down" started.
+◇ Test "RED: socket or ioctl failure readings never widen, even after an hour" started.
+◇ Test "RED: path and kernel both say gone for 10 s: widens" started.
+◇ Test "RED: stop() during fallback closes its pending connections" started.
+◇ Test "before the first path update nothing listens and no hysteresis runs" started.
+◇ Test "RED: a listener failure while the path still shows the interface is fatal after 2 s" started.
+◇ Test "RED: a cable pull (listener failure before the path update) makes strict wait" started.
+◇ Test "the status lines are the frozen fixed texts and carry no name" started.
+◇ Test "happy path: the chosen interface is present, so the scoped listener runs and tags" started.
+◇ Test "RED: an ioctl failure is unknown and does not confirm absence" started.
+◇ Test "the interface scope is Equatable and Sendable, and distinct from the other scopes" started.
+◇ Test "the kernel probe: loopback up; a missing name confirms absence" started.
 ◇ Test case passing 1 argument name → "" to "a name that fails the rule is a usage error" started.
-◇ Test case passing 1 argument name → ".." to "a name that fails the rule is a usage error" started.
+◇ Test case passing 1 argument name → "en0/1" to "a name that fails the rule is a usage error" started.
+◇ Test case passing 1 argument name → "en 0" to "a name that fails the rule is a usage error" started.
+◇ Test case passing 1 argument name → "ȩn0" to "a name that fails the rule is a usage error" started.
+◇ Test "RED: strict with unconfirmed absence reports not listening and never listens wide" started.
 ◇ Test case passing 1 argument name → "en0
 " to "a name that fails the rule is a usage error" started.
-◇ Test "the interface scope is Equatable and Sendable, and distinct from the other scopes" started.
-✔ Test "the 15-byte name is accepted and the 16-byte one is a usage error" passed after 0.001 seconds.
+◇ Test case passing 1 argument name → "." to "a name that fails the rule is a usage error" started.
+◇ Test case passing 1 argument name → ".." to "a name that fails the rule is a usage error" started.
+◇ Test "RED: restore keeps and flags the live session and closes the rest" started.
+◇ Test "RED: port in use is fatal and never falls back, even when fallback is allowed" started.
+✔ Test "--interface with --loopback-only is a usage error, also for auto" passed after 0.001 seconds.
+✔ Test "a repeated --interface= is a usage error, even with the same value" passed after 0.001 seconds.
+✔ Test "only the interface options are consumed; look-alikes are left to the caller" passed after 0.001 seconds.
+✔ Test "the modifier without a named interface is a usage error, including with auto" passed after 0.001 seconds.
 ✔ Test "auto means automatic" passed after 0.001 seconds.
 ✔ Test "no interface option keeps today's behaviour" passed after 0.001 seconds.
 ✔ Test "errors carry no name" passed after 0.001 seconds.
-✔ Test "--interface with --loopback-only is a usage error, also for auto" passed after 0.001 seconds.
-◇ Test case passing 1 argument name → "." to "a name that fails the rule is a usage error" started.
-◇ Test "RED: restore keeps and flags the live session and closes the rest" started.
-✔ Test "the modifier without a named interface is a usage error, including with auto" passed after 0.001 seconds.
-✔ Test "a name alone is strict; the modifier opts in to fallback, in either order" passed after 0.001 seconds.
-◇ Test "the separate form `--interface <name>` is a usage error" started.
-✔ Test "only the interface options are consumed; look-alikes are left to the caller" passed after 0.001 seconds.
-✔ Test "a name that fails the rule is a usage error" with 8 test cases passed after 0.001 seconds.
 ✔ Test "the separate form `--interface <name>` is a usage error" passed after 0.001 seconds.
-✔ Test "a repeated --interface= is a usage error, even with the same value" passed after 0.001 seconds.
-✔ Test "the kernel probe reports loopback up and a missing or invalid name not up" passed after 0.001 seconds.
-✔ Test "RED: every fatal stop exits 69 with a fixed reason and no name" passed after 0.001 seconds.
-✔ Suite "M4-NETIF-004 serve interface options" passed after 0.001 seconds.
+✔ Test "a name alone is strict; the modifier opts in to fallback, in either order" passed after 0.001 seconds.
+✔ Test "the 15-byte name is accepted and the 16-byte one is a usage error" passed after 0.001 seconds.
+◇ Test case passing 1 argument name → "-en0" to "a name that fails the rule is a usage error" started.
+✔ Test "a name that fails the rule is a usage error" with 8 test cases passed after 0.001 seconds.
 ✔ Test "the status lines are the frozen fixed texts and carry no name" passed after 0.001 seconds.
-✔ Test "before the first path update nothing listens and no hysteresis runs" passed after 0.001 seconds.
+✔ Test "RED: every fatal stop exits 69 with a fixed reason and no name" passed after 0.001 seconds.
+✔ Test "RED: an ioctl failure is unknown and does not confirm absence" passed after 0.001 seconds.
+✔ Test "the kernel probe: loopback up; a missing name confirms absence" passed after 0.001 seconds.
+✔ Test "RED: a socket() failure (EMFILE) is unknown and does not confirm absence" passed after 0.001 seconds.
+✔ Test "only a successful read without IFF_UP or IFF_RUNNING is down" passed after 0.001 seconds.
+✔ Suite "M4-NETIF-004 serve interface options" passed after 0.001 seconds.
 ✔ Test "RED: port in use is fatal and never falls back, even when fallback is allowed" passed after 0.001 seconds.
-✔ Test "RED: strict with unconfirmed absence reports not listening and never listens wide" passed after 0.001 seconds.
 ✔ Test "RED: port in use on the fallback listener is fatal too" passed after 0.001 seconds.
-✔ Test "RED: path and kernel both say gone for 10 s: widens" passed after 0.001 seconds.
-✔ Test "RED: stop() during fallback closes its pending connections" passed after 0.001 seconds.
-✔ Test "a failure of the fallback listener is fatal and never widens again" passed after 0.001 seconds.
-✔ Test "RED: the path says gone but the kernel says up: never widens, at start or later" passed after 0.001 seconds.
-✔ Test "RED: a fatal stop of the fallback listener closes its pending connections" passed after 0.001 seconds.
-✔ Test "happy path: the chosen interface is present, so the scoped listener runs and tags" passed after 0.001 seconds.
-✔ Test "RED: a generic failure (ECONNABORTED) with the path available never starts all-interfaces" passed after 0.001 seconds.
-✔ Test "RED: a listener failure while the path still shows the interface is fatal after 2 s" passed after 0.001 seconds.
-✔ Test "RED: strict sequence: missing, appears, goes away, never all interfaces" passed after 0.001 seconds.
-✔ Test "a session on the chosen interface is not flagged" passed after 0.001 seconds.
-✔ Test "RED: restore closes a fallback connection still in its handshake" passed after 0.001 seconds.
-✔ Test "RED: an unconfirmed report ends a running hysteresis; it restarts from zero" passed after 0.001 seconds.
+✔ Test "RED: strict with unconfirmed absence reports not listening and never listens wide" passed after 0.001 seconds.
 ✔ Test "stop is idempotent, finishes the connections and releases the listener" passed after 0.001 seconds.
-✔ Test "RED: an unconfirmed report during fallback stops it, closes pending, keeps live" passed after 0.001 seconds.
+✔ Test "before the first path update nothing listens and no hysteresis runs" passed after 0.001 seconds.
+✔ Test "a failure of the fallback listener is fatal and never widens again" passed after 0.001 seconds.
+✔ Test "RED: path and kernel both say gone for 10 s: widens" passed after 0.001 seconds.
+✔ Test "a session on the chosen interface is not flagged" passed after 0.001 seconds.
+✔ Test "RED: socket or ioctl failure readings never widen, even after an hour" passed after 0.001 seconds.
+✔ Test "RED: a fatal stop of the fallback listener closes its pending connections" passed after 0.002 seconds.
+✔ Test "RED: a generic failure (ECONNABORTED) with the path available never starts all-interfaces" passed after 0.002 seconds.
+✔ Test "RED: strict sequence: missing, appears, goes away, never all interfaces" passed after 0.002 seconds.
+✔ Test "RED: flapping never leaks a listener or runs two at once" passed after 0.002 seconds.
+✔ Test "happy path: the chosen interface is present, so the scoped listener runs and tags" passed after 0.002 seconds.
+✔ Test "RED: the path says gone but the kernel says up: never widens, at start or later" passed after 0.002 seconds.
+✔ Test "RED: restore closes a fallback connection still in its handshake" passed after 0.002 seconds.
+✔ Test "RED: a listener failure while the path still shows the interface is fatal after 2 s" passed after 0.001 seconds.
+✔ Test "RED: a cable pull (listener failure before the path update) makes strict wait" passed after 0.001 seconds.
+✔ Test "RED: stop() during fallback closes its pending connections" passed after 0.002 seconds.
+✔ Test "RED: opt-in fallback starts only at 10 s of continuous absence" passed after 0.002 seconds.
 ✔ Test "RED: restore keeps and flags the live session and closes the rest" passed after 0.001 seconds.
-✔ Test "RED: opt-in fallback starts only at 10 s of continuous absence" passed after 0.001 seconds.
-✔ Test "RED: a cable pull (listener failure before the path update) makes strict wait" passed after 0.002 seconds.
-✔ Test "RED: flapping never leaks a listener or runs two at once" passed after 0.001 seconds.
+✔ Test "RED: an unconfirmed report ends a running hysteresis; it restarts from zero" passed after 0.002 seconds.
+✔ Test "RED: an unconfirmed report during fallback stops it, closes pending, keeps live" passed after 0.002 seconds.
 ✔ Suite "M4-NETIF-004 listener supervisor" passed after 0.002 seconds.
-✔ Test "the interface scope is Equatable and Sendable, and distinct from the other scopes" passed after 0.001 seconds.
+✔ Test "the interface scope is Equatable and Sendable, and distinct from the other scopes" passed after 0.002 seconds.
 ◇ Test "each scope sets only its own restriction and never peer-to-peer" started.
 ✔ Test "each scope sets only its own restriction and never peer-to-peer" passed after 0.001 seconds.
 ◇ Test "only EADDRINUSE classifies as port in use" started.
@@ -105,11 +111,11 @@ Test Suite 'Selected tests' passed at 2026-12-01 14:15:48.114.
 ◇ Test "RED: a port another socket holds fails as port in use, scoped or not" started.
 ✔ Test "RED: a port another socket holds fails as port in use, scoped or not" passed after 0.001 seconds.
 ◇ Test "RED: a port this server already listens on fails as port in use" started.
-✔ Test "RED: a port this server already listens on fails as port in use" passed after 0.003 seconds.
+✔ Test "RED: a port this server already listens on fails as port in use" passed after 0.004 seconds.
 ◇ Test "another socket cannot bind the port while the listener runs, whatever its options" started.
 ✔ Test "another socket cannot bind the port while the listener runs, whatever its options" passed after 0.001 seconds.
 ◇ Test "negative inbound: scoped to lo0, a connection through a physical interface is refused" started.
-✔ Test "negative inbound: scoped to lo0, a connection through a physical interface is refused" passed after 0.001 seconds.
+✔ Test "negative inbound: scoped to lo0, a connection through a physical interface is refused" passed after 0.002 seconds.
 ◇ Test "negative inbound: scoped to a physical interface, a loopback connection is refused" started.
 ✔ Test "negative inbound: scoped to a physical interface, a loopback connection is refused" passed after 0.001 seconds.
 ◇ Test "stopped() returns only once the port is free again" started.
@@ -117,8 +123,8 @@ Test Suite 'Selected tests' passed at 2026-12-01 14:15:48.114.
 ◇ Test "RED: a swap with a live accepted connection hits no EADDRINUSE and keeps it working" started.
 ✔ Test "RED: a swap with a live accepted connection hits no EADDRINUSE and keeps it working" passed after 0.002 seconds.
 ◇ Test "RED: a swap right after a session the server closed hits no EADDRINUSE" started.
-✔ Test "RED: a swap right after a session the server closed hits no EADDRINUSE" passed after 0.001 seconds.
+✔ Test "RED: a swap right after a session the server closed hits no EADDRINUSE" passed after 0.002 seconds.
 ◇ Test "a stop by the owner is not a failure and finishes the connections" started.
 ✔ Test "a stop by the owner is not a failure and finishes the connections" passed after 0.001 seconds.
-✔ Suite "M4-NETIF-004 listener scope and port classification" passed after 0.017 seconds.
-✔ Test run with 48 tests in 3 suites passed after 0.017 seconds.
+✔ Suite "M4-NETIF-004 listener scope and port classification" passed after 0.019 seconds.
+✔ Test run with 52 tests in 3 suites passed after 0.019 seconds.
