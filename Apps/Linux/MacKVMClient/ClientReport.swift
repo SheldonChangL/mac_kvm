@@ -34,6 +34,10 @@ enum ClientStatus: Equatable, Sendable {
   case interfaceSettingsRefused
   /// M4-NETIF-005: the settings file is not the format or names no valid interface; automatic.
   case interfaceSettingsUnreadable
+  /// M4-NETIF-005, until M4-NETIF-007: a strict preference cannot be enforced; exit 69.
+  case strictInterfaceUnavailable
+  /// M4-NETIF-005, until M4-NETIF-007: a named preference that may fall back is not applied.
+  case chosenInterfaceNotApplied
 
   var text: String {
     switch self {
@@ -59,6 +63,11 @@ enum ClientStatus: Equatable, Sendable {
     // The two texts of the ADR's status vocabulary (M4-NETIF-001); never a name or index.
     case .interfaceSettingsRefused: "interface settings refused: unsafe file"
     case .interfaceSettingsUnreadable: "interface settings unreadable; using automatic selection"
+    // Interim texts until M4-NETIF-007 binds the connection; fixed, never a name.
+    case .strictInterfaceUnavailable:
+      "strict interface selection is not available in this build; not connecting"
+    case .chosenInterfaceNotApplied:
+      "the chosen interface is not applied in this build; connecting automatically"
     }
   }
 
@@ -130,19 +139,32 @@ enum ClientReport {
 /// purpose, as the ADR allows for the catalog and the settings commands; status lines and logs
 /// never carry them.
 enum ClientInterfaceText {
-  /// One `name<TAB>kind<TAB>state` line per interface, in catalog order.
+  /// One `name<TAB>kind<TAB>state` line per interface, in catalog order. A stable contract for
+  /// the zenity GUI (M4-NETIF-009); there is no `--json` form.
   static func list(_ interfaces: [LinuxNetworkInterface]) -> String {
     interfaces.map { "\($0.name)\t\($0.kind.rawValue)\t\($0.state.rawValue)" }
       .joined(separator: "\n")
   }
 
-  /// Three fixed fields: `interface=` (empty for automatic), `kind=` (empty when none is
-  /// stored) and `strict=true|false`.
-  static func show(_ preference: InterfacePreference, kind: LinuxNetworkInterfaceKind?) -> String {
+  /// The state of the settings file for `settings show`'s `file=` field.
+  enum FileState: String {
+    case ok
+    case missing
+    case refused
+    case unreadable
+  }
+
+  /// Four fixed fields: `interface=` (empty for automatic), `kind=` (empty when none is
+  /// stored), `strict=true|false` and `file=ok|missing|refused|unreadable`. With a refused or
+  /// unreadable file the first three are the automatic values in effect, not the stored ones.
+  static func show(
+    _ preference: InterfacePreference, kind: LinuxNetworkInterfaceKind?, file: FileState
+  ) -> String {
     """
     interface=\(preference.name?.rawValue ?? "")
     kind=\(preference.name == nil ? "" : kind?.rawValue ?? "")
     strict=\(preference.isStrict)
+    file=\(file.rawValue)
     """
   }
 

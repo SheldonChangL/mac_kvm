@@ -10,15 +10,22 @@ import LinuxPlatform
 /// names 64, 69 and 78, so none of them restart-loops.
 enum ClientExitCode: Int32, Equatable, Sendable {
   case success = 0
-  /// Any failure no other code names.
+  /// Any failure no other code names, including an unreadable interface list (as the Mac's
+  /// `interfaces` command).
   case failure = 1
   /// The command line is wrong (`EX_USAGE`).
   case usage = 64
-  /// No X11 display, no XTest, or the display was lost (`EX_UNAVAILABLE`).
+  /// No X11 display, no XTest, or the display was lost; or `connect` was asked for strict
+  /// interface selection, which this build cannot enforce yet (`EX_UNAVAILABLE`).
   case unavailable = 69
   /// A trust decision is needed: unknown or changed server identity, or an unusable trust
-  /// store (`EX_CONFIG`).
+  /// store; also an interface settings file that cannot be written in the same `mackvm`
+  /// directory (`EX_CONFIG`).
   case trustDecisionNeeded = 78
+
+  /// The `mackvm` directory cannot hold the settings file: the trust store's code for the same
+  /// directory.
+  static let configurationUnusable = ClientExitCode.trustDecisionNeeded
 }
 
 /// A server named on the command line: `host`, `host:port`, `[ipv6]` or `[ipv6]:port`.
@@ -108,12 +115,13 @@ enum ClientConfiguration {
            mackvm-client fingerprint forget <host>[:port]
            mackvm-client interfaces
            mackvm-client settings show
-           mackvm-client settings set-interface <name|auto> [--strict]
+           mackvm-client settings set-interface [--strict] [--] <name|auto>
     The default port is 24800. The screen name is 1 to 64 of [A-Za-z0-9_-] and must equal
     the Mac's --client. <sha256> is AA:BB:... or 64 hex digits. An interface name is 1 to 15
     of [A-Za-z0-9._-] starting with a letter or digit; auto means automatic selection and
-    takes no strict flag. --interface= overrides the settings file. Running as root is not
-    supported.
+    takes no strict flag. --interface= overrides the settings file. This build does not bind
+    to the chosen interface yet: a strict choice refuses to connect (exit 69). Running as root
+    is not supported.
     """
 
   /// A Barrier screen name the Mac server accepts: 1...64 of `[A-Za-z0-9_-]`.
@@ -243,14 +251,24 @@ enum ClientConfiguration {
     case "show":
       return remaining.isEmpty ? .command(.settingsShow) : .usage
     case "set-interface":
-      // A positional token; a hostile one (`-x`, `auto --strict`, too long) fails the rule.
-      guard let value = remaining.popFirst() else { return .usage }
+      // One positional name and an optional `--strict`, in any order; `--` ends the options
+      // (the zenity script passes the name after it). The name still goes through the rule, so
+      // a hostile one (`-x`, `--strict` after `--`, too long) is a usage error.
+      var name: String?
       var strict = false
-      while let option = remaining.popFirst() {
-        guard option == "--strict", !strict else { return .usage }
-        strict = true
+      var endOfOptions = false
+      while let token = remaining.popFirst() {
+        if !endOfOptions, token == "--" {
+          endOfOptions = true
+        } else if !endOfOptions, token == "--strict" {
+          guard !strict else { return .usage }
+          strict = true
+        } else {
+          guard name == nil else { return .usage }
+          name = token
+        }
       }
-      guard
+      guard let value = name,
         case .success(let preference) = InterfacePreference.commandLine(
           interface: value, modifier: strict, end: .client)
       else { return .usage }
@@ -414,6 +432,18 @@ enum ClientCommandLine {
         let resolution = ClientInterfaceResolution.resolve(
           flag: options.interface, readSettings: interfaces.readSettings)
         if let status = resolution.status { process.output.status(status) }
+        // Until M4-NETIF-007 hands the preference to the runtime, this build cannot bind to an
+        // interface. Strict never falls back, so it refuses to start (fail closed); a named
+        // preference that may fall back connects automatically and says so. 007 removes this.
+        switch resolution.preference {
+        case .automatic:
+          break
+        case .named(_, fallback: false):
+          process.output.status(.strictInterfaceUnavailable)
+          return .unavailable
+        case .named(_, fallback: true):
+          process.output.status(.chosenInterfaceNotApplied)
+        }
       }
       return await ClientMain.run(arguments, process: process)
     case .command(let value):
@@ -428,22 +458,26 @@ enum ClientCommandLine {
     case .interfaces:
       guard let list = interfaces.catalog() else {
         process.output.error(ClientInterfaceText.catalogUnavailable)
-        return .unavailable
+        return .failure
       }
       if !list.isEmpty { process.output.message(ClientInterfaceText.list(list)) }
       return .success
     case .settingsShow:
+      // `file=` tells the GUI that a refused or unreadable file is not the same as automatic,
+      // so it never overwrites the stored choice by mistake.
       switch ClientInterfaceResolution.stored(interfaces.readSettings()) {
       case .noFile:
-        process.output.message(ClientInterfaceText.show(.automatic, kind: nil))
+        process.output.message(ClientInterfaceText.show(.automatic, kind: nil, file: .missing))
       case .stored(let preference, let kind):
-        process.output.message(ClientInterfaceText.show(preference, kind: kind))
+        process.output.message(ClientInterfaceText.show(preference, kind: kind, file: .ok))
       case .refused:
         process.output.error(ClientStatus.interfaceSettingsRefused.text)
-        process.output.message(ClientInterfaceText.show(.unusableSettingsFile, kind: nil))
+        process.output.message(
+          ClientInterfaceText.show(.unusableSettingsFile, kind: nil, file: .refused))
       case .unreadable:
         process.output.error(ClientStatus.interfaceSettingsUnreadable.text)
-        process.output.message(ClientInterfaceText.show(.unusableSettingsFile, kind: nil))
+        process.output.message(
+          ClientInterfaceText.show(.unusableSettingsFile, kind: nil, file: .unreadable))
       }
       return .success
     case .settingsSetInterface(let preference):
@@ -455,7 +489,7 @@ enum ClientCommandLine {
         interface: preference.name?.rawValue, strict: preference.isStrict, interfaceKind: kind)
       guard interfaces.writeSettings(record) else {
         process.output.error(ClientInterfaceText.saveFailed)
-        return .failure
+        return .configurationUnusable
       }
       process.output.message(ClientInterfaceText.saved)
       return .success

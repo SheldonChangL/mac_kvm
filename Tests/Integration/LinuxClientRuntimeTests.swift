@@ -1619,7 +1619,11 @@
 
   private let refusedLine = "interface settings refused: unsafe file"
   private let unreadableLine = "interface settings unreadable; using automatic selection"
-  private let eth0 = LinuxNetworkInterface(name: "eth0", kind: .ethernet, state: .up)
+  private let strictLine =
+    "strict interface selection is not available in this build; not connecting"
+  private let notAppliedLine =
+    "the chosen interface is not applied in this build; connecting automatically"
+  private let eth0 = LinuxNetworkInterface(name: "eth0", kind: .wiredEthernet, state: .up)
   private let wlan0 = LinuxNetworkInterface(name: "wlan0", kind: .wifi, state: .down)
 
   extension ProcessHarness {
@@ -1659,7 +1663,14 @@
     lines.append(["settings", "set-interface", "auto", "--strict"])
     lines.append(["settings", "set-interface", "-x"])
     lines.append(["settings", "set-interface", "--strict"])
-    lines.append(["settings", "set-interface", "--strict", "eth0"])
+    lines.append(["settings", "set-interface", "--"])
+    lines.append(["settings", "set-interface", "--", "--strict"])
+    lines.append(["settings", "set-interface", "--", "-x"])
+    lines.append(["settings", "set-interface", "--", "--", "eth0"])
+    lines.append(["settings", "set-interface", "--", "eth0", "extra"])
+    lines.append(["settings", "set-interface", "--", "eth0", "--strict"])
+    lines.append(["settings", "set-interface", "--", "auto", "--strict"])
+    lines.append(["settings", "set-interface", "--strict", "--", "auto"])
     lines.append(["settings", "set-interface", "eth0", "--strict", "--strict"])
     lines.append(["settings", "set-interface", "eth0", "extra"])
     lines.append(["settings", "set-interface", "--interface=eth0"])
@@ -1701,7 +1712,22 @@
         ClientConfiguration.parseInterfaceCommand(["settings", "show"]) == .command(.settingsShow))
       #expect(
         ClientConfiguration.parseInterfaceCommand(connectLine()) == .notInterfaceCommand)
-      #expect(ClientConfiguration.usage.contains("settings set-interface <name|auto> [--strict]"))
+      // `--` ends the options (security review F5); `--strict` may come first.
+      for line in [
+        ["settings", "set-interface", "--", "eth0"],
+        ["settings", "set-interface", "--strict", "--", "eth0"],
+        ["settings", "set-interface", "--strict", "eth0"],
+      ] {
+        let strict = line.contains("--strict")
+        #expect(
+          ClientConfiguration.parseInterfaceCommand(line)
+            == .command(.settingsSetInterface(.named(name, fallback: !strict))))
+      }
+      #expect(
+        ClientConfiguration.parseInterfaceCommand(["settings", "set-interface", "--", "auto"])
+          == .command(.settingsSetInterface(.automatic)))
+      #expect(
+        ClientConfiguration.usage.contains("settings set-interface [--strict] [--] <name|auto>"))
       #expect(ClientConfiguration.usage.contains("--interface=<name|auto> [--strict-interface]"))
     }
 
@@ -1715,14 +1741,13 @@
       #expect(harness.output.lines.all == [.error(ClientConfiguration.usage)])
     }
 
-    @Test("exit codes: interfaces 0 or 69, settings 0 or 1, root refused before any read")
+    @Test("exit codes: interfaces 0 or 1, settings 0 or 78, root refused before any read")
     func exitCodes() async {
       var harness = ProcessHarness()
       let spy = SettingsSpy()
       #expect(await harness.run(["interfaces"], interfaces: spy.environment()) == .success)
       #expect(
-        await harness.run(["interfaces"], interfaces: spy.environment(catalog: nil)) == .unavailable
-      )
+        await harness.run(["interfaces"], interfaces: spy.environment(catalog: nil)) == .failure)
       #expect(harness.output.text.contains("the interface list is unavailable"))
       #expect(await harness.run(["settings", "show"], interfaces: spy.environment()) == .success)
       #expect(
@@ -1731,7 +1756,9 @@
       let failing = ClientInterfaceEnvironment(
         readSettings: { .absent }, writeSettings: { _ in false }, catalog: { [] })
       #expect(
-        await harness.run(["settings", "set-interface", "eth0"], interfaces: failing) == .failure)
+        await harness.run(["settings", "set-interface", "eth0"], interfaces: failing)
+          == .trustDecisionNeeded)
+      #expect(ClientExitCode.configurationUnusable.rawValue == 78)
 
       harness.euid = 0
       let rootSpy = SettingsSpy(.refused)
@@ -1752,7 +1779,7 @@
         await harness.run(
           ["interfaces"], interfaces: SettingsSpy().environment(catalog: [eth0, wlan0]))
           == .success)
-      #expect(harness.output.lines.all == [.message("eth0\tethernet\tup\nwlan0\twifi\tdown")])
+      #expect(harness.output.lines.all == [.message("eth0\twiredEthernet\tup\nwlan0\twifi\tdown")])
 
       // The app's catalog applies KVMCore's name rule to whatever sysfs holds.
       let root = FileManager.default.temporaryDirectory
@@ -1858,6 +1885,8 @@
         #expect(await harness.run(connectLine(flag), interfaces: spy.environment()) == .success)
         #expect(spy.reads == 0)
         #expect(!harness.output.text.contains(refusedLine))
+        // A named preference that may fall back is not applied yet, and says so.
+        #expect(harness.output.text.contains(notAppliedLine) == (flag == "--interface=eth0"))
       }
       for (result, line) in [
         (LinuxClientSettingsReadResult.refused, refusedLine), (.unreadable, unreadableLine),
@@ -1869,10 +1898,62 @@
         #expect(harness.output.lines.all.first == .status(line))
       }
       let harness = ProcessHarness(store: store)
-      let spy = SettingsSpy(.loaded(LinuxClientSettingsRecord(interface: "eth0", strict: true)))
+      let spy = SettingsSpy(.loaded(LinuxClientSettingsRecord(interface: "eth0", strict: false)))
       #expect(await harness.run(connectLine(), interfaces: spy.environment()) == .success)
       #expect(spy.reads == 1)
+      #expect(harness.output.lines.all.first == .status(notAppliedLine))
       #expect(!harness.output.text.contains("interface settings"))
+    }
+
+    @Test("review M1: strict from the flag or the file refuses to start (69), before any display")
+    func strictFailsClosed() async {
+      let store = FakeStore([ClientServerAddress("mac")!.peerKey: serverFingerprint])
+      let flagged = ProcessHarness(store: store)
+      let unread = SettingsSpy(.absent)
+      #expect(
+        await flagged.run(
+          connectLine("--interface=eth0", "--strict-interface"), interfaces: unread.environment())
+          == .unavailable)
+      #expect(unread.reads == 0)
+      #expect(flagged.output.lines.all == [.status(strictLine)])
+      #expect(flagged.xlib.calls.all.isEmpty)
+      #expect(flagged.connector.servers.all.isEmpty)
+
+      let filed = ProcessHarness(store: store)
+      let spy = SettingsSpy(.loaded(LinuxClientSettingsRecord(interface: "eth0", strict: true)))
+      #expect(await filed.run(connectLine(), interfaces: spy.environment()) == .unavailable)
+      #expect(filed.output.lines.all == [.status(strictLine)])
+      #expect(filed.xlib.calls.all.isEmpty)
+
+      // A flag overrides a strict file: automatic or a fallback name connects.
+      let overridden = ProcessHarness(store: store)
+      #expect(
+        await overridden.run(connectLine("--interface=auto"), interfaces: spy.environment())
+          == .success)
+      #expect(spy.reads == 1)
+      // The texts are fixed and never carry the name.
+      #expect(ClientStatus.strictInterfaceUnavailable.text == strictLine)
+      #expect(ClientStatus.chosenInterfaceNotApplied.text == notAppliedLine)
+      #expect(!strictLine.contains("eth0") && !notAppliedLine.contains("eth0"))
+    }
+
+    @Test("an unknown or renamed stored kind keeps the interface and shows no kind")
+    func unknownStoredKind() async {
+      let home = SettingsHome()
+      home.write(#"{"interface":"eth0","interfaceKind":"ethernet","strict":false}"#)
+      let harness = ProcessHarness()
+      #expect(await harness.run(["settings", "show"], interfaces: home.environment()) == .success)
+      #expect(
+        harness.output.lines.all == [.message("interface=eth0\nkind=\nstrict=false\nfile=ok")])
+    }
+
+    @Test("settings show reports a missing file as file=missing")
+    func showMissing() async {
+      let home = SettingsHome()
+      let harness = ProcessHarness()
+      #expect(await harness.run(["settings", "show"], interfaces: home.environment()) == .success)
+      #expect(
+        harness.output.lines.all == [.message("interface=\nkind=\nstrict=false\nfile=missing")])
     }
 
     @Test("set-interface stores the catalog's kind and strict; auto stores no interface")
@@ -1885,10 +1966,12 @@
           ["settings", "set-interface", "eth0", "--strict"], interfaces: environment)
           == .success)
       #expect(
-        home.content == #"{"interface":"eth0","interfaceKind":"ethernet","strict":true}"# + "\n")
+        home.content == #"{"interface":"eth0","interfaceKind":"wiredEthernet","strict":true}"#
+          + "\n")
       #expect(await harness.run(["settings", "show"], interfaces: environment) == .success)
       #expect(
-        harness.output.lines.all.last == .message("interface=eth0\nkind=ethernet\nstrict=true"))
+        harness.output.lines.all.last
+          == .message("interface=eth0\nkind=wiredEthernet\nstrict=true\nfile=ok"))
 
       // A valid name the catalog does not list is stored without a kind.
       #expect(
@@ -1901,7 +1984,7 @@
           == .success)
       #expect(home.content == #"{"strict":false}"# + "\n")
       #expect(await harness.run(["settings", "show"], interfaces: environment) == .success)
-      #expect(harness.output.lines.all.last == .message("interface=\nkind=\nstrict=false"))
+      #expect(harness.output.lines.all.last == .message("interface=\nkind=\nstrict=false\nfile=ok"))
       // The success text never names the interface.
       #expect(!harness.output.lines.all.contains(.message("eth0")))
       #expect(harness.output.lines.all.contains(.message(ClientInterfaceText.saved)))
@@ -1913,7 +1996,8 @@
       home.write(#"{"interface":"eth0","strict":false}"#)
       let harness = ProcessHarness()
       #expect(await harness.run(["settings", "show"], interfaces: home.environment()) == .success)
-      #expect(harness.output.lines.all == [.message("interface=eth0\nkind=\nstrict=false")])
+      #expect(
+        harness.output.lines.all == [.message("interface=eth0\nkind=\nstrict=false\nfile=ok")])
     }
 
     @Test(
@@ -1921,7 +2005,8 @@
       arguments: [
         "{", #"{"interface":"eth0"}"#, #"{"interface":"auto","strict":false}"#,
         #"{"strict":true}"#, #"{"interface":"-x","strict":false}"#,
-        #"{"interface":"eth0","strict":false,"interfaceKind":"bogus"}"#,
+        #"{"interface":"eth0","strict":false,"interface":"lo"}"#,
+        #"{"interface":null,"strict":false}"#,
       ])
     func corruptFile(_ content: String) async {
       let home = SettingsHome()
@@ -1930,7 +2015,7 @@
       #expect(await harness.run(["settings", "show"], interfaces: home.environment()) == .success)
       #expect(
         harness.output.lines.all == [
-          .error(unreadableLine), .message("interface=\nkind=\nstrict=false"),
+          .error(unreadableLine), .message("interface=\nkind=\nstrict=false\nfile=unreadable"),
         ])
       let resolution = ClientInterfaceResolution.resolve(flag: nil) { home.store.read() }
       #expect(
@@ -1947,7 +2032,7 @@
       #expect(await harness.run(["settings", "show"], interfaces: home.environment()) == .success)
       #expect(
         harness.output.lines.all == [
-          .error(refusedLine), .message("interface=\nkind=\nstrict=false"),
+          .error(refusedLine), .message("interface=\nkind=\nstrict=false\nfile=refused"),
         ])
       let store = FakeStore([ClientServerAddress("mac")!.peerKey: serverFingerprint])
       let connect = ProcessHarness(store: store)

@@ -12,7 +12,9 @@ import Glibc
 //   writable unless sticky. Operations on the directory take `flock` on it, shared to read and
 //   exclusive to write, as the trust store does.
 // - Read: `openat` with `O_RDONLY|O_NOFOLLOW|O_NONBLOCK|O_CLOEXEC`, then `fstat`: a regular
-//   file owned by the effective user, with no group or world write bit, at most 4 KiB. Anything
+//   file owned by the effective user, with the trust store's file mask (at most 0600, no
+//   setuid, setgid or sticky bit; stricter than the ADR's "no group or world write bit"), at
+//   most 4 KiB. Anything
 //   else is `refused`. A file that passes but is not exactly the format below is `unreadable`.
 //   No file (or no directory) is `absent`. The caller turns refused and unreadable into
 //   automatic, not strict, each with its own fixed status line.
@@ -21,10 +23,11 @@ import Glibc
 //   directory. Missing directories are created 0700 (one level each, never intermediate ones);
 //   an existing directory's mode is never changed, and a directory that fails the rules fails
 //   the write.
-// - Format: one JSON object with exactly the keys `strict` (bool, required), `interface`
-//   (string; absent or empty means automatic) and `interfaceKind` (a
-//   `LinuxNetworkInterfaceKind` raw value; absent means no kind warning). Any other key or type
-//   is unreadable. Automatic is written as an absent `interface`, never as `auto`.
+// - Format: one flat JSON object with the keys `strict` (bool, required), `interface`
+//   (string; absent or empty means automatic) and `interfaceKind` (string; absent, or a kind
+//   this build does not know, means no kind warning), each at most once. Strings are printable
+//   ASCII without escapes. Any other key, a duplicate key, `null`, or any other type is
+//   unreadable. Automatic is written as an absent `interface`, never as `auto`.
 // - The interface name is not validated here: this package does not depend on KVMCore, and the
 //   app validates names with `InterfacePreference.settings(interface:strict:)` and
 //   `InterfaceName` before using or writing one.
@@ -54,8 +57,8 @@ package enum LinuxClientSettingsReadResult: Equatable, Sendable {
   case absent
   /// The file passed the checks and parsed; the caller still validates the name and `strict`.
   case loaded(LinuxClientSettingsRecord)
-  /// The file passed the checks but is not the format (bad JSON, wrong type, unknown key,
-  /// unknown kind).
+  /// The file passed the checks but is not the format (bad JSON, wrong type, `null`, an
+  /// unknown or duplicate key).
   case unreadable
   /// Unsafe owner, mode, type or size, a link, or an unsafe directory.
   case refused
@@ -109,7 +112,9 @@ package struct LinuxClientSettingsStore: Sendable {
   package static let maximumByteCount = 4096
 
   private static let directoryForbiddenBits: mode_t = 0o7077
-  private static let fileForbiddenBits: mode_t = 0o022
+  /// The trust store's file mask: at most 0600 and no setuid, setgid or sticky bit. Stricter
+  /// than the ADR's "no group or world write bit" (security review F1 on PR #395).
+  private static let fileForbiddenBits: mode_t = 0o7177
 
   /// The directory, or `nil` when neither `configDirectory`, an absolute `XDG_CONFIG_HOME`,
   /// nor an absolute `HOME` names one: reads are then `absent` and writes fail.
@@ -173,9 +178,10 @@ package struct LinuxClientSettingsStore: Sendable {
   /// Replaces the file with `record`. `false` when the directory is unsafe or any step fails;
   /// the old file is then unchanged.
   package func write(_ record: LinuxClientSettingsRecord) -> Bool {
-    guard let strict = record.strict else { return false }
-    let bytes = Self.serialize(
-      interface: record.interface, strict: strict, interfaceKind: record.interfaceKind)
+    guard let strict = record.strict,
+      let bytes = Self.serialize(
+        interface: record.interface, strict: strict, interfaceKind: record.interfaceKind)
+    else { return false }
     switch withDirectory(create: true, exclusive: true, { replace(with: bytes, in: $0) }) {
     case .opened(let written): return written
     case .missing, .unsafe: return false
@@ -222,66 +228,125 @@ package struct LinuxClientSettingsStore: Sendable {
 
   // MARK: Format
 
-  private struct DynamicKey: CodingKey {
-    var stringValue: String
-    var intValue: Int? { nil }
-    init(stringValue: String) { self.stringValue = stringValue }
-    init?(intValue: Int) { nil }
+  private enum Value: Equatable {
+    case string(String)
+    case bool(Bool)
   }
 
-  private struct FileContent: Decodable {
-    static let keys: Set<String> = ["interface", "strict", "interfaceKind"]
+  private static let keys: Set<String> = ["interface", "strict", "interfaceKind"]
+
+  /// The record in `bytes`, or `nil` unless they are exactly the format: one flat JSON object
+  /// whose values are strings of printable ASCII without escapes, `true` or `false`; each key at
+  /// most once; `null`, numbers, arrays, nested objects and unknown keys are not the format.
+  /// An `interfaceKind` this build does not know is read as no kind, so a renamed or new kind
+  /// never discards the stored interface (it only suppresses the kind warning).
+  package static func parse(_ bytes: [UInt8]) -> LinuxClientSettingsRecord? {
+    guard bytes.count <= maximumByteCount, let fields = parseObject(bytes) else { return nil }
     var interface: String?
     var strict: Bool?
-    var interfaceKind: String?
-
-    init(from decoder: any Decoder) throws {
-      let container = try decoder.container(keyedBy: DynamicKey.self)
-      guard container.allKeys.allSatisfy({ Self.keys.contains($0.stringValue) }) else {
-        throw DecodingError.dataCorrupted(
-          .init(codingPath: [], debugDescription: "unknown key"))
+    var interfaceKind: LinuxNetworkInterfaceKind?
+    for (key, value) in fields {
+      switch (key, value) {
+      case ("interface", .string(let text)): interface = text
+      case ("strict", .bool(let flag)): strict = flag
+      case ("interfaceKind", .string(let text)):
+        interfaceKind = LinuxNetworkInterfaceKind(rawValue: text)
+      default: return nil
       }
-      interface = try container.decodeIfPresent(
-        String.self, forKey: DynamicKey(stringValue: "interface"))
-      strict = try container.decodeIfPresent(Bool.self, forKey: DynamicKey(stringValue: "strict"))
-      interfaceKind = try container.decodeIfPresent(
-        String.self, forKey: DynamicKey(stringValue: "interfaceKind"))
-    }
-  }
-
-  /// The record in `bytes`, or `nil` unless they are exactly the format.
-  package static func parse(_ bytes: [UInt8]) -> LinuxClientSettingsRecord? {
-    guard bytes.count <= maximumByteCount,
-      let content = try? JSONDecoder().decode(FileContent.self, from: Data(bytes))
-    else { return nil }
-    var kind: LinuxNetworkInterfaceKind?
-    if let text = content.interfaceKind {
-      guard let value = LinuxNetworkInterfaceKind(rawValue: text) else { return nil }
-      kind = value
     }
     return LinuxClientSettingsRecord(
-      interface: content.interface, strict: content.strict, interfaceKind: kind)
+      interface: interface, strict: strict, interfaceKind: interfaceKind)
   }
 
-  /// The file content: sorted keys, automatic as an absent `interface`, a final newline.
+  /// The key–value pairs of a flat object, or `nil` (also for a duplicate or unknown key).
+  private static func parseObject(_ bytes: [UInt8]) -> [(String, Value)]? {
+    var index = 0
+    func skipSpace() {
+      while index < bytes.count, [0x20, 0x09, 0x0A, 0x0D].contains(bytes[index]) { index += 1 }
+    }
+    func consume(_ byte: UInt8) -> Bool {
+      guard index < bytes.count, bytes[index] == byte else { return false }
+      index += 1
+      return true
+    }
+    func string() -> String? {
+      guard consume(UInt8(ascii: "\"")) else { return nil }
+      let start = index
+      while index < bytes.count, bytes[index] != UInt8(ascii: "\"") {
+        // Printable ASCII only; a backslash (any escape) is not the format.
+        guard (0x20...0x7E).contains(bytes[index]), bytes[index] != UInt8(ascii: "\\") else {
+          return nil
+        }
+        index += 1
+      }
+      guard index < bytes.count else { return nil }
+      let text = String(decoding: bytes[start..<index], as: UTF8.self)
+      index += 1
+      return text
+    }
+    func literal(_ word: String) -> Bool {
+      let expected = Array(word.utf8)
+      guard bytes.count - index >= expected.count,
+        Array(bytes[index..<index + expected.count]) == expected
+      else { return false }
+      index += expected.count
+      return true
+    }
+    func value() -> Value? {
+      if index < bytes.count, bytes[index] == UInt8(ascii: "\"") {
+        return string().map(Value.string)
+      }
+      if literal("true") { return .bool(true) }
+      if literal("false") { return .bool(false) }
+      return nil
+    }
+
+    skipSpace()
+    guard consume(UInt8(ascii: "{")) else { return nil }
+    var fields: [(String, Value)] = []
+    var seen = Set<String>()
+    skipSpace()
+    if !consume(UInt8(ascii: "}")) {
+      while true {
+        skipSpace()
+        guard let key = string(), keys.contains(key), seen.insert(key).inserted else { return nil }
+        skipSpace()
+        guard consume(UInt8(ascii: ":")) else { return nil }
+        skipSpace()
+        guard let parsed = value() else { return nil }
+        fields.append((key, parsed))
+        skipSpace()
+        if consume(UInt8(ascii: ",")) { continue }
+        guard consume(UInt8(ascii: "}")) else { return nil }
+        break
+      }
+    }
+    skipSpace()
+    return index == bytes.count ? fields : nil
+  }
+
+  /// A string the format can hold: printable ASCII without `"` or `\`.
+  static func isStorable(_ text: String) -> Bool {
+    text.utf8.allSatisfy {
+      (0x20...0x7E).contains($0) && $0 != UInt8(ascii: "\"") && $0 != UInt8(ascii: "\\")
+    }
+  }
+
+  /// The file content: sorted keys, automatic as an absent `interface`, a final newline; `nil`
+  /// when the interface is not storable.
   package static func serialize(
     interface: String?, strict: Bool, interfaceKind: LinuxNetworkInterfaceKind?
-  ) -> [UInt8] {
+  ) -> [UInt8]? {
     var fields: [String] = []
     if let interface, !interface.isEmpty {
-      fields.append("\"interface\":" + jsonString(interface))
+      guard isStorable(interface) else { return nil }
+      fields.append("\"interface\":\"" + interface + "\"")
     }
     if let interfaceKind {
-      fields.append("\"interfaceKind\":" + jsonString(interfaceKind.rawValue))
+      fields.append("\"interfaceKind\":\"" + interfaceKind.rawValue + "\"")
     }
     fields.append("\"strict\":" + (strict ? "true" : "false"))
     return Array(("{" + fields.joined(separator: ",") + "}\n").utf8)
-  }
-
-  private static func jsonString(_ value: String) -> String {
-    // JSONEncoder escapes every character JSON requires; a bare string is a valid fragment.
-    let encoded = (try? JSONEncoder().encode(value)).map { String(decoding: $0, as: UTF8.self) }
-    return encoded ?? "\"\""
   }
 
   // MARK: File system

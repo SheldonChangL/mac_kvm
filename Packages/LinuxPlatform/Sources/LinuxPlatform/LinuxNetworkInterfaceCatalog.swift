@@ -11,11 +11,15 @@ import Glibc
 // - A name is listed only when the caller's name rule accepts it (the app passes KVMCore's
 //   `InterfaceName.isValid`, which also rejects `auto`); anything else is dropped, never
 //   repaired. This package does not depend on KVMCore, so the rule is injected, not copied.
-// - Output: name, kind and state only, sorted by name bytes. No index, no address.
+// - Output: name, kind and state only, sorted by name bytes. No index, no address. Whether
+//   an interface has an address is read (IPv4 through `SIOCGIFADDR`, IPv6 from
+//   `/proc/net/if_inet6`) only to tell `up` from `noAddress`; the address itself never leaves
+//   this file.
 // - Nothing here logs.
 
-/// What kind of link an interface is, from sysfs. A closed vocabulary: the settings file
-/// stores one of these raw values, and anything else there makes the file unreadable.
+/// What kind of link an interface is, from sysfs. The settings file stores one of these raw
+/// values; a value this build does not know is read as no kind. `wifi`, `wiredEthernet`,
+/// `loopback` and `other` match the Mac catalog (M4-NETIF-003); `virtual` is Linux-only.
 package enum LinuxNetworkInterfaceKind: String, CaseIterable, Equatable, Sendable {
   /// `type` is `ARPHRD_LOOPBACK` (772).
   case loopback
@@ -23,16 +27,19 @@ package enum LinuxNetworkInterfaceKind: String, CaseIterable, Equatable, Sendabl
   case wifi
   /// The device lives below `/sys/devices/virtual` (bridges, veth, tunnels, …).
   case virtual
-  /// `type` is `ARPHRD_ETHER` (1) on a physical device.
-  case ethernet
+  /// `type` is `ARPHRD_ETHER` (1) on a physical device. The Mac catalog's raw value.
+  case wiredEthernet
   /// Anything else.
   case other
 }
 
-/// Whether an interface is administratively up and running, from `SIOCGIFFLAGS`.
+/// Whether an interface is usable, from `SIOCGIFFLAGS` and its addresses. `up`, `noAddress`
+/// and `down` match the Mac catalog (M4-NETIF-003); `unknown` is Linux-only.
 package enum LinuxNetworkInterfaceState: String, Equatable, Sendable {
-  /// `IFF_UP` and `IFF_RUNNING`.
+  /// `IFF_UP` and `IFF_RUNNING`, with an IPv4 address or a non-link-local IPv6 address.
   case up
+  /// `IFF_UP` and `IFF_RUNNING`, but no address or only link-local IPv6 ones.
+  case noAddress
   /// Either flag is clear.
   case down
   /// The ioctl failed (for example, the interface vanished while listing).
@@ -66,19 +73,25 @@ package struct LinuxNetworkInterfaceCatalog: Sendable {
   private let isValidName: @Sendable (String) -> Bool
   private let index: @Sendable (String) -> UInt32
   private let flags: @Sendable (String) -> Int32?
+  private let hasAddress: @Sendable (String) -> Bool
 
   /// `isValidName` is the caller's name rule; a name it rejects is never looked up or listed.
-  /// `root`, `index` and `flags` replace sysfs, `if_nametoindex` and `SIOCGIFFLAGS` in tests.
+  /// `root`, `index`, `flags` and `hasAddress` replace sysfs, `if_nametoindex`,
+  /// `SIOCGIFFLAGS` and the address check in tests.
   package init(
     root: String = systemRoot,
     isValidName: @escaping @Sendable (String) -> Bool,
     index: @escaping @Sendable (String) -> UInt32 = { if_nametoindex($0) },
-    flags: @escaping @Sendable (String) -> Int32? = { LinuxNetworkInterfaceCatalog.liveFlags($0) }
+    flags: @escaping @Sendable (String) -> Int32? = { LinuxNetworkInterfaceCatalog.liveFlags($0) },
+    hasAddress: @escaping @Sendable (String) -> Bool = {
+      LinuxNetworkInterfaceCatalog.liveHasAddress($0)
+    }
   ) {
     self.root = root
     self.isValidName = isValidName
     self.index = index
     self.flags = flags
+    self.hasAddress = hasAddress
   }
 
   /// The interfaces sorted by name bytes, or `nil` when the directory cannot be read.
@@ -126,14 +139,15 @@ package struct LinuxNetworkInterfaceCatalog: Sendable {
     if let resolved = Self.resolvedPath(path), resolved.contains("/devices/virtual/") {
       return .virtual
     }
-    if type == Self.etherType { return .ethernet }
+    if type == Self.etherType { return .wiredEthernet }
     return .other
   }
 
   private func state(of name: String) -> LinuxNetworkInterfaceState {
     guard let value = flags(name) else { return .unknown }
     let required = Self.flagUp | Self.flagRunning
-    return value & required == required ? .up : .down
+    guard value & required == required else { return .down }
+    return hasAddress(name) ? .up : .noAddress
   }
 
   private static func exists(_ path: String) -> Bool {
@@ -177,5 +191,39 @@ package struct LinuxNetworkInterfaceCatalog: Sendable {
     }
     guard ioctl(socketDescriptor, UInt(SIOCGIFFLAGS), &request) == 0 else { return nil }
     return Int32(truncatingIfNeeded: request.ifr_ifru.ifru_flags)
+  }
+
+  /// Whether `name` has an IPv4 address (`SIOCGIFADDR`) or an IPv6 address whose scope is not
+  /// link-local (`/proc/net/if_inet6`, scope 0x20 is link). No netlink; the address is not kept.
+  package static func liveHasAddress(_ name: String) -> Bool {
+    hasIPv4Address(name) || hasNonLinkLocalIPv6Address(name, table: "/proc/net/if_inet6")
+  }
+
+  private static func hasIPv4Address(_ name: String) -> Bool {
+    let bytes = Array(name.utf8)
+    var request = ifreq()
+    guard bytes.count < MemoryLayout.size(ofValue: request.ifr_ifrn.ifrn_name) else {
+      return false
+    }
+    let socketDescriptor = socket(
+      AF_INET, Int32(SOCK_DGRAM.rawValue) | Int32(SOCK_CLOEXEC.rawValue), 0)
+    guard socketDescriptor >= 0 else { return false }
+    defer { close(socketDescriptor) }
+    withUnsafeMutableBytes(of: &request.ifr_ifrn.ifrn_name) { buffer in
+      buffer.initializeMemory(as: UInt8.self, repeating: 0)
+      buffer.copyBytes(from: bytes)
+    }
+    return ioctl(socketDescriptor, UInt(SIOCGIFADDR), &request) == 0
+  }
+
+  /// `table` has lines `address index prefix scope flags name`; scope `20` is link-local.
+  package static func hasNonLinkLocalIPv6Address(_ name: String, table: String) -> Bool {
+    guard let data = FileManager.default.contents(atPath: table) else { return false }
+    for line in String(decoding: data, as: UTF8.self).split(separator: "\n") {
+      let fields = line.split(separator: " ", omittingEmptySubsequences: true)
+      guard fields.count == 6, fields[5] == name else { continue }
+      if fields[3] != "20" { return true }
+    }
+    return false
   }
 }

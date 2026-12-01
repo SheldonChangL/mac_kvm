@@ -65,7 +65,7 @@ private final class TemporarySettings {
   }
 }
 
-private let valid = #"{"interface":"eth0","interfaceKind":"ethernet","strict":true}"#
+private let valid = #"{"interface":"eth0","interfaceKind":"wiredEthernet","strict":true}"#
 
 @Suite("M4-NETIF-005 Linux client settings file", .serialized)
 struct LinuxClientSettingsStoreTests {
@@ -81,7 +81,8 @@ struct LinuxClientSettingsStoreTests {
     #expect(
       temporary.store().read()
         == .loaded(
-          LinuxClientSettingsRecord(interface: "eth0", strict: true, interfaceKind: .ethernet)))
+          LinuxClientSettingsRecord(interface: "eth0", strict: true, interfaceKind: .wiredEthernet))
+    )
   }
 
   @Test("the write is 0600, atomic through a renamed temporary file, and reads back")
@@ -116,6 +117,27 @@ struct LinuxClientSettingsStoreTests {
     #expect(temporary.content()?.contains("auto") == false)
   }
 
+  @Test("an unknown or renamed kind is read as no kind; the interface choice is kept")
+  func unknownKind() {
+    let temporary = TemporarySettings()
+    for kind in ["ethernet", "cellular", "unknown", "modem"] {
+      temporary.write(#"{"interface":"eth0","interfaceKind":""# + kind + #"","strict":true}"#)
+      #expect(
+        temporary.store().read()
+          == .loaded(LinuxClientSettingsRecord(interface: "eth0", strict: true, interfaceKind: nil))
+      )
+    }
+  }
+
+  @Test("an interface the format cannot hold is never written")
+  func unstorableInterface() {
+    let temporary = TemporarySettings()
+    for name in ["a\"b", "a\\b", "e\u{E9}", "a\nb"] {
+      #expect(!temporary.store().write(LinuxClientSettingsRecord(interface: name, strict: false)))
+    }
+    #expect(temporary.content() == nil)
+  }
+
   @Test("a record without strict is never written")
   func writeNeedsStrict() {
     let temporary = TemporarySettings()
@@ -141,8 +163,15 @@ struct LinuxClientSettingsStoreTests {
     arguments: [
       "", "{", "null", "[]", "\"eth0\"", #"{"strict":"true"}"#, #"{"strict":1}"#,
       #"{"interface":5,"strict":false}"#, #"{"strict":false,"extra":1}"#,
-      #"{"strict":false,"interfaceKind":"modem"}"#, #"{"strict":false,"interfaceKind":7}"#,
-      "\u{FF}\u{FE}",
+      #"{"strict":false,"interfaceKind":7}"#, "\u{FF}\u{FE}",
+      // Duplicate keys and null values (review L4/F4).
+      #"{"strict":true,"interface":"eth0","interface":"lo"}"#, #"{"strict":false,"strict":true}"#,
+      #"{"interface":null,"strict":false}"#, #"{"interfaceKind":null,"strict":false}"#,
+      #"{"strict":null}"#,
+      // Escapes, control characters, non-ASCII, nesting, trailing data.
+      #"{"interface":"eth\u0030","strict":false}"#, "{\"interface\":\"e\tx\",\"strict\":false}",
+      #"{"interface":"\#u{E9}","strict":false}"#, #"{"strict":false,"interface":{}}"#,
+      #"{"strict":false} x"#, #"{"strict":false,}"#, #"{,"strict":false}"#,
     ])
   func unreadable(_ content: String) {
     let temporary = TemporarySettings()
@@ -179,14 +208,15 @@ struct LinuxClientSettingsStoreTests {
     #expect(temporary.store().read() == .refused)
   }
 
-  @Test("group or world writable files are refused; 0600 and 0644 are read")
+  @Test("files beyond 0600 or with special bits are refused; 0600 and 0400 are read")
   func writableRefused() {
     let temporary = TemporarySettings()
-    for mode: mode_t in [0o620, 0o602, 0o666, 0o660] {
+    // The trust store's mask (review F1): anything beyond 0600, and the setuid bit.
+    for mode: mode_t in [0o620, 0o602, 0o666, 0o660, 0o644, 0o640, 0o604, 0o700, 0o4600] {
       temporary.write(valid, mode: mode)
       #expect(temporary.store().read() == .refused, "mode \(String(mode, radix: 8))")
     }
-    for mode: mode_t in [0o600, 0o644, 0o400] {
+    for mode: mode_t in [0o600, 0o400] {
       temporary.write(valid, mode: mode)
       #expect(
         temporary.store().read() != .refused, "mode \(String(mode, radix: 8))")
@@ -232,9 +262,10 @@ struct LinuxClientSettingsStoreTests {
     #expect(other.read() == .refused)
   }
 
-  @Test("as root: files really chowned to another uid are refused for a non-root reader")
+  @Test(
+    "as root: files really chowned to another uid are refused (the reader is uid 0)",
+    .enabled(if: geteuid() == 0, "needs root to chown; the hook-based tests cover non-root runs"))
   func foreignOwnerChowned() throws {
-    try #require(geteuid() == 0, "needs root to chown; the hook-based tests cover non-root runs")
     let temporary = TemporarySettings()
     temporary.write(valid)
     // The reader is uid 0; the file now belongs to someone else.
