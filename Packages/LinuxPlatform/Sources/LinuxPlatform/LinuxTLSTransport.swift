@@ -202,6 +202,9 @@ package final class LinuxTLSTransport: Transport, @unchecked Sendable {
     case optionRejected
     /// Strict: `getsockopt` did not read back the index that was set.
     case verificationMismatch
+    /// Strict was asked for without an interface index: connecting would be
+    /// automatic, which strict forbids (ADR M4-NETIF-001).
+    case strictWithoutInterface
   }
 
   /// `SO_BINDTOIFINDEX` at `SOL_SOCKET` (Linux 5.0; without `CAP_NET_RAW`
@@ -211,23 +214,25 @@ package final class LinuxTLSTransport: Transport, @unchecked Sendable {
   private let request: LinuxTLSConnectionRequest
   private let group: any EventLoopGroup
   private let trustEvaluator: @Sendable (Data) -> LinuxTLSTrustDecision
-  private let interfaceReadBack: (@Sendable (Int32) -> Int32)?
+  private let forceInterfaceVerificationFailure: Bool
   private let lock = NSLock()
   private var state = State()
 
   /// `trustEvaluator` receives the 32-byte SHA-256 of the leaf DER; it must not block.
-  /// `interfaceReadBackForTesting` is for tests only: it replaces the value the
-  /// strict check read back, to stand in for a kernel that did not keep the binding.
+  /// `forceInterfaceVerificationFailureForTesting` is for tests only: it makes
+  /// the strict read-back check fail after the real `getsockopt`, to stand in
+  /// for a kernel that did not keep the binding. It can only make verification
+  /// fail, never pass.
   package init(
     request: LinuxTLSConnectionRequest,
     group: any EventLoopGroup,
     trustEvaluator: @escaping @Sendable (Data) -> LinuxTLSTrustDecision,
-    interfaceReadBackForTesting: (@Sendable (Int32) -> Int32)? = nil
+    forceInterfaceVerificationFailureForTesting: Bool = false
   ) {
     self.request = request
     self.group = group
     self.trustEvaluator = trustEvaluator
-    self.interfaceReadBack = interfaceReadBackForTesting
+    self.forceInterfaceVerificationFailure = forceInterfaceVerificationFailureForTesting
     let source = PullSource()
     incomingBytes = AsyncThrowingStream(unfolding: { try await source.transport?.nextChunk() })
     source.transport = self
@@ -278,6 +283,12 @@ package final class LinuxTLSTransport: Transport, @unchecked Sendable {
     // the kernel cannot take, before any socket exists.
     if let index = request.interfaceIndex, Self.socketIndex(index) == nil {
       let failure = Self.bindingFailure(.invalidIndex)
+      terminate(.failed(failure))
+      throw failure
+    }
+    // Strict never connects without the chosen interface.
+    if request.strictInterface, request.interfaceIndex == nil {
+      let failure = Self.bindingFailure(.strictWithoutInterface)
       terminate(.failed(failure))
       throw failure
     }
@@ -479,8 +490,10 @@ package final class LinuxTLSTransport: Transport, @unchecked Sendable {
     } catch {
       throw InterfaceBindingFailure.verificationMismatch
     }
-    readBack = interfaceReadBack.map { $0(read) } ?? read
-    guard readBack == index else { throw InterfaceBindingFailure.verificationMismatch }
+    readBack = read
+    guard read == index, !forceInterfaceVerificationFailure else {
+      throw InterfaceBindingFailure.verificationMismatch
+    }
   }
 
   private static let bindToInterfaceIndex = ChannelOptions.Types.SocketOption(
@@ -506,7 +519,8 @@ package final class LinuxTLSTransport: Transport, @unchecked Sendable {
   /// (`transport(.unavailable)`, `transport(.refused)`, `timeout(.connect)`);
   /// after it, only `timeout(.handshake)`, `security(*)`,
   /// `transport(.disconnected)` or `transport(.reset)` (or a cancellation).
-  /// Runs on the channel's event loop, which also sets `tcpEstablished`.
+  /// Runs on the channel's event loop, which is also where `tcpEstablished`
+  /// is set (connect callback and `channelActive`).
   private func failConnect(_ cause: ConnectFailureCause) {
     let tcpEstablished = lock.withLock { state.tcpEstablished }
     let failure: CoreError
@@ -622,6 +636,22 @@ package final class LinuxTLSTransport: Transport, @unchecked Sendable {
   }
 
   // MARK: Channel events
+
+  /// A socket of this connect reached the TCP connected state.
+  fileprivate func tcpConnected() {
+    lock.withLock {
+      if case .connecting = state.phase { state.tcpEstablished = true }
+    }
+  }
+
+  /// Delivers `error` to the connected channel's pipeline as if the socket
+  /// had reported it; `false` when there is no channel yet. Tests only: pins
+  /// the post-TCP error mapping, which a loopback peer cannot provoke.
+  package func injectChannelErrorForTesting(_ error: any Error) -> Bool {
+    guard let channel = lock.withLock({ state.channel }) else { return false }
+    channel.pipeline.fireErrorCaught(error)
+    return true
+  }
 
   fileprivate func handshakeCompleted() {
     resolveConnect(.ready)
@@ -954,7 +984,7 @@ package final class LinuxTLSTransport: Transport, @unchecked Sendable {
   private static func bindingFailure(_ failure: InterfaceBindingFailure) -> CoreError {
     switch failure {
     case .invalidIndex, .permissionDenied, .noSuchDevice, .optionRejected,
-      .verificationMismatch:
+      .verificationMismatch, .strictWithoutInterface:
       return networkFailure(.transport(.unavailable))
     }
   }
@@ -1011,6 +1041,14 @@ private final class InboundHandler: ChannelDuplexHandler, @unchecked Sendable {
     guard heldRead, let context, transport?.readsPaused != true else { return }
     heldRead = false
     context.read()
+  }
+
+  /// The TCP connection exists (M4-NETIF-006). NIO's connect callback sets
+  /// the same flag first today; this keeps the phase split independent of
+  /// that ordering.
+  func channelActive(context: ChannelHandlerContext) {
+    transport?.tcpConnected()
+    context.fireChannelActive()
   }
 
   func userInboundEventTriggered(context: ChannelHandlerContext, event: Any) {

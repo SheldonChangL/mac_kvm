@@ -23,5 +23,5 @@
     "kernelBehaviour": "setsockopt(SO_BINDTOIFINDEX) accepts an index no interface has; connect then fails at once with ENODEV. Bound to the up non-loopback interface, an IPv4 connect to 127.0.0.1 gets no error and times out; IPv6 ::1 fails at once with ENETUNREACH. Rebinding a bound socket succeeds with CAP_NET_RAW.",
     "interfaces": "lo plus the container's single up bridge interface and several down tunnel interfaces (names and addresses not recorded)"
   },
-  "network": "Only in-process servers on 127.0.0.1 and ::1 inside the container. No external peer, no port 24800, jetubuntu untouched."
+  "network": "Only in-process servers on 127.0.0.1 and ::1 inside the container. No external peer and no port 24800; no other machine was used."
 }

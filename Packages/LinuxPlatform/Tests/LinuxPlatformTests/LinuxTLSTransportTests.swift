@@ -219,9 +219,11 @@
     typealias InboundIn = ByteBuffer
     let record: ServerRecord
     let closeOnAccept: Bool
-    init(record: ServerRecord, closeOnAccept: Bool = false) {
+    let resetOnAccept: Bool
+    init(record: ServerRecord, closeOnAccept: Bool = false, resetOnAccept: Bool = false) {
       self.record = record
       self.closeOnAccept = closeOnAccept
+      self.resetOnAccept = resetOnAccept
     }
     func channelActive(context: ChannelHandlerContext) {
       record.didAccept()
@@ -229,7 +231,18 @@
     }
     func channelInactive(context: ChannelHandlerContext) { record.didClose() }
     func channelRead(context: ChannelHandlerContext, data: NIOAny) {
+      let first = record.bytes.isEmpty
       record.add(Data(unwrapInboundIn(data).readableBytesView))
+      // Reset only once the client's ClientHello arrived: the client has then seen its TCP
+      // connect complete. A reset right at accept can beat NIO's own connect completion, and
+      // NIO then reports a failed connect (a connect-phase code), which is correct but racy.
+      if resetOnAccept, first, let provider = context.channel as? SocketOptionProvider {
+        // SO_LINGER with a zero timeout: close sends RST instead of FIN.
+        let channel = context.channel
+        provider.setSoLinger(linger(l_onoff: 1, l_linger: 0)).whenComplete { _ in
+          channel.close(promise: nil)
+        }
+      }
     }
   }
 
@@ -243,7 +256,8 @@
       identity: TestIdentity?,
       script: ServerScript = .echo,
       maximumTLSVersion: TLSVersion? = nil,
-      closeOnAccept: Bool = false
+      closeOnAccept: Bool = false,
+      resetOnAccept: Bool = false
     ) async throws -> TestServer {
       let record = ServerRecord()
       var context: NIOSSLContext?
@@ -271,7 +285,8 @@
                 ServerHandler(script: script, record: record, injector: injector))
             } else {
               try channel.pipeline.syncOperations.addHandler(
-                SilentHandler(record: record, closeOnAccept: closeOnAccept))
+                SilentHandler(
+                  record: record, closeOnAccept: closeOnAccept, resetOnAccept: resetOnAccept))
             }
           }
         }
@@ -805,7 +820,7 @@
     timeout: Duration = .seconds(5),
     interfaceIndex: UInt32,
     strict: Bool,
-    readBack: (@Sendable (Int32) -> Int32)? = nil,
+    forceMismatch: Bool = false,
     evaluator: @escaping @Sendable (Data) -> LinuxTLSTrustDecision
   ) -> LinuxTLSTransport {
     LinuxTLSTransport(
@@ -814,7 +829,7 @@
         strictInterface: strict),
       group: group,
       trustEvaluator: evaluator,
-      interfaceReadBackForTesting: readBack)
+      forceInterfaceVerificationFailureForTesting: forceMismatch)
   }
 
   /// Waits until every socket the transport created is closed, so none leaks.
@@ -881,13 +896,29 @@
       await server.stop()
     }
 
-    @Test(
-      "bound to a non-loopback interface, a loopback server fails with a counted code",
-      arguments: [true, false])
-    func nonLoopbackFails(interfaceUp: Bool) async throws {
+    @Test("bound to an up non-loopback interface, a loopback server fails with a counted code")
+    func nonLoopbackUpFails() async throws {
       // An up interface (eth0) gives no route to 127.0.0.1 through it, so the SYN goes nowhere
-      // and the deadline ends the attempt; a down one fails at once. Neither is assumed fast.
-      let other = try #require(nonLoopbackInterface(up: interfaceUp))
+      // and the deadline ends the attempt. Not assumed fast.
+      let other = try #require(nonLoopbackInterface(up: true))
+      try await expectBoundLoopbackFailure(through: other)
+    }
+
+    // Only where a down non-loopback interface exists. Docker Desktop's LinuxKit kernel has
+    // tunnel modules loaded, so its containers carry down devices such as tunl0; a GitHub
+    // runner's container has only lo and eth0. Creating one needs CAP_NET_ADMIN, which the
+    // suite does not ask for (no --cap-add). The up case above runs everywhere.
+    @Test(
+      "bound to a down non-loopback interface, a loopback server fails with a counted code",
+      .enabled(if: nonLoopbackInterface(up: false) != nil))
+    func nonLoopbackDownFails() async throws {
+      let other = try #require(nonLoopbackInterface(up: false))
+      try await expectBoundLoopbackFailure(through: other)
+    }
+
+    private func expectBoundLoopbackFailure(through other: (index: UInt32, name: String))
+      async throws
+    {
       let identity = try Openssl.selfSigned()
       let server = try await TestServer.start(group: group, identity: identity)
       let probe = EvaluatorProbe { _ in .accept }
@@ -977,13 +1008,14 @@
       let server = try await TestServer.start(group: group, identity: nil)
       let transport = makeBoundTransport(
         port: server.port, group: group, interfaceIndex: index, strict: true,
-        readBack: { $0 + 1 }, evaluator: { _ in .accept })
+        forceMismatch: true, evaluator: { _ in .accept })
 
       let error = await connectError(transport)
       #expect(error?.code == .transport(.unavailable))
       let attempts = transport.interfaceBindingAttempts
       #expect(!attempts.isEmpty)
-      #expect(attempts.allSatisfy { $0.applied && $0.readBack == Int32(index) + 1 })
+      // The real getsockopt value is recorded; the hook can only force the check to fail.
+      #expect(attempts.allSatisfy { $0.applied && $0.readBack == Int32(index) })
       try await expectAllSocketsClosed(transport)
       try await Task.sleep(for: .milliseconds(200))
       #expect(server.record.acceptedCount == 0)
@@ -998,10 +1030,92 @@
       let server = try await TestServer.start(group: group, identity: identity)
       let transport = makeBoundTransport(
         port: server.port, group: group, interfaceIndex: index, strict: false,
-        readBack: { $0 + 1 }, evaluator: pinning(identity.leafPin))
+        forceMismatch: true, evaluator: pinning(identity.leafPin))
 
       try await transport.connect()
       await transport.disconnect()
+      await server.stop()
+    }
+
+    @Test("strict without an interface index is refused before any socket is created")
+    func strictWithoutIndexRejected() async throws {
+      let server = try await TestServer.start(group: group, identity: nil)
+      let transport = LinuxTLSTransport(
+        request: LinuxTLSConnectionRequest(
+          host: "127.0.0.1", port: server.port, connectTimeout: .seconds(5),
+          interfaceIndex: nil, strictInterface: true),
+        group: group,
+        trustEvaluator: { _ in .accept })
+
+      let error = await connectError(transport)
+      #expect(error?.code == .transport(.unavailable))
+      #expect(error?.retryDisposition == .backoff)
+      #expect(transport.interfaceBindingAttempts.isEmpty)
+      try await Task.sleep(for: .milliseconds(200))
+      #expect(server.record.acceptedCount == 0)
+      await server.stop()
+    }
+
+    /// Connects to a silent server, waits for the TCP connection, then delivers `error` to
+    /// the client's pipeline as the socket would, and returns what `connect()` threw.
+    private func postTCPFailure(_ error: any Error) async throws -> CoreError? {
+      let server = try await TestServer.start(group: group, identity: nil)
+      defer { Task { await server.stop() } }
+      let transport = makeTransport(
+        port: server.port, group: group, timeout: .seconds(30), evaluator: { _ in .accept })
+      let task = Task { await connectError(transport) }
+      await waitUntil { server.record.acceptedCount == 1 }
+      var injected = false
+      for _ in 0..<200 where !injected {
+        injected = transport.injectChannelErrorForTesting(error)
+        if !injected { try await Task.sleep(for: .milliseconds(10)) }
+      }
+      try #require(injected)
+      return await task.value
+    }
+
+    @Test(
+      "after TCP, errors that map to connect-phase codes are remapped",
+      arguments: [
+        (EHOSTUNREACH, CoreErrorCode.transport(.disconnected)),
+        (ENETUNREACH, .transport(.disconnected)),
+        (ECONNREFUSED, .transport(.disconnected)),
+        (ETIMEDOUT, .timeout(.handshake)),
+        (ECONNRESET, .transport(.reset)),
+      ])
+    func postTCPErrorsRemapped(errno: Int32, expected: CoreErrorCode) async throws {
+      let error = try await postTCPFailure(IOError(errnoCode: errno, reason: "test"))
+      let code = try #require(error?.code)
+      #expect(code == expected)
+      #expect(!Self.connectPhaseCodes.contains(code))
+      #expect(error?.retryDisposition == .backoff)
+    }
+
+    @Test("after TCP, a channel connect timeout is a handshake timeout")
+    func postTCPChannelTimeoutRemapped() async throws {
+      let error = try await postTCPFailure(ChannelError.connectTimeout(.seconds(1)))
+      #expect(error?.code == .timeout(.handshake))
+      #expect(error?.retryDisposition == .backoff)
+    }
+
+    @Test("a peer that resets (SO_LINGER 0) during the handshake never yields a connect-phase code")
+    func resetAfterAccept() async throws {
+      let server = try await TestServer.start(group: group, identity: nil, resetOnAccept: true)
+      let transport = makeTransport(
+        port: server.port, group: group, timeout: .seconds(5), evaluator: { _ in .accept })
+
+      let error = await connectError(transport)
+      let code = try #require(error?.code)
+      #expect(!Self.connectPhaseCodes.contains(code))
+      switch code {
+      case .security:
+        #expect(error?.retryDisposition == .userActionRequired)
+      case .timeout(.handshake), .transport(.disconnected), .transport(.reset):
+        #expect(error?.retryDisposition == .backoff)
+      default:
+        Issue.record("a post-TCP failure surfaced as \(code)")
+      }
+      #expect(server.record.acceptedCount == 1)
       await server.stop()
     }
 
