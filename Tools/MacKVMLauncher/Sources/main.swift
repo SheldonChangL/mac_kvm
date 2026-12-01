@@ -13,6 +13,9 @@ struct LauncherSettings: Codable, Equatable {
   var clientName = "user-HP-ProBook"
   var edge = "right"
   var port = 24800
+  private(set) var interfaceName = ""
+  private(set) var interfaceKind: InterfaceEntry.Kind?
+  var allowInterfaceFallback = false
   var loopbackOnly = false
   var identityLabel = "MacKVM E2E dev BA52FA10-ED49-48E9-B3C8-B63240AC44FD"
   /// Empty = the MacKVM binary inside this app bundle.
@@ -21,12 +24,27 @@ struct LauncherSettings: Codable, Equatable {
   var clientRestartCommand = "pkill -x barrierc"
   var autoStartServer = false
 
+  private enum CodingKeys: String, CodingKey {
+    case role, clientName, edge, port, interfaceKind, allowInterfaceFallback, loopbackOnly
+    case identityLabel, serverBinary, clientSSHHost, clientRestartCommand, autoStartServer
+    case interfaceName = "interface"
+  }
+
+  private enum LegacyCodingKeys: String, CodingKey { case interfaceName }
+
   init() {}
 
   // Missing keys keep their defaults, so older or partial files still load.
   init(from decoder: Decoder) throws {
     let c = try decoder.container(keyedBy: CodingKeys.self)
     let d = LauncherSettings()
+    let legacy = try decoder.container(keyedBy: LegacyCodingKeys.self)
+    interfaceName = try c.decodeIfPresent(String.self, forKey: .interfaceName)
+      ?? legacy.decodeIfPresent(String.self, forKey: .interfaceName) ?? ""
+    if let kind = try c.decodeIfPresent(String.self, forKey: .interfaceKind) {
+      interfaceKind = InterfaceEntry.Kind(rawValue: kind)?.known
+    }
+    allowInterfaceFallback = try c.decodeIfPresent(Bool.self, forKey: .allowInterfaceFallback) ?? false
     role = try c.decodeIfPresent(String.self, forKey: .role) ?? d.role
     clientName = try c.decodeIfPresent(String.self, forKey: .clientName) ?? d.clientName
     edge = try c.decodeIfPresent(String.self, forKey: .edge) ?? d.edge
@@ -42,9 +60,28 @@ struct LauncherSettings: Codable, Equatable {
 
   var arguments: [String] {
     var a = ["serve", "--client", clientName, "--edge", edge, "--port", String(port)]
+    if !interfaceName.isEmpty {
+      a.append("--interface=\(interfaceName)")
+      if allowInterfaceFallback { a.append("--allow-interface-fallback") }
+    }
     if loopbackOnly { a.append("--loopback-only") }
     if !identityLabel.isEmpty { a += ["--identity-label", identityLabel] }
     return a
+  }
+
+  mutating func selectInterface(_ entry: InterfaceEntry?) {
+    let name = entry?.name ?? ""
+    if name != interfaceName { interfaceKind = nil }
+    interfaceName = name
+    interfaceKind = entry?.kind.known ?? interfaceKind
+    if name.isEmpty { allowInterfaceFallback = false }
+  }
+
+  func interfaceKindChanged(_ entry: InterfaceEntry?) -> Bool {
+    guard let original = interfaceKind, let current = entry?.kind.known else {
+      return false
+    }
+    return current != original
   }
 
   func validationError() -> String? {
@@ -53,6 +90,12 @@ struct LauncherSettings: Codable, Equatable {
       || clientName.unicodeScalars.contains(where: { !ok.contains($0) })
     {
       return "Client 名稱只能用英數字、- 和 _（1–64 字）"
+    }
+    if !interfaceName.isEmpty {
+      if !InterfaceEntry.isValidName(interfaceName) {
+        return "網路介面名稱無效"
+      }
+      if loopbackOnly { return "指定網路介面與只接受本機連線不能同時使用" }
     }
     if !(1...65535).contains(port) { return "連接埠要在 1–65535" }
     return nil
@@ -66,9 +109,12 @@ enum ConfigFiles {
   /// A hand-written settings file the app offers to apply when it differs.
   static let external = home.appendingPathComponent(".config/mackvm/config.json")
 
-  static func load(_ url: URL) -> LauncherSettings? {
-    guard let data = try? Data(contentsOf: url) else { return nil }
-    return try? JSONDecoder().decode(LauncherSettings.self, from: data)
+  static func load(_ url: URL) throws -> LauncherSettings? {
+    do {
+      return try JSONDecoder().decode(LauncherSettings.self, from: Data(contentsOf: url))
+    } catch let error as CocoaError where error.code == .fileReadNoSuchFile {
+      return nil
+    }
   }
 
   static func save(_ s: LauncherSettings, to url: URL) throws {
@@ -80,43 +126,216 @@ enum ConfigFiles {
   }
 }
 
+struct InterfaceEntry: Decodable, Identifiable, Sendable {
+  enum Kind: String, Codable, Sendable {
+    case wifi, wiredEthernet, cellular, loopback, other, unknown
+
+    var known: Self? { self == .unknown ? nil : self }
+  }
+
+  enum State: String, Decodable, Sendable { case up, noAddress, down }
+
+  let name: String
+  let kind: Kind
+  let state: State
+  var id: String { name }
+
+  // The standalone launcher follows KVMCore.InterfaceName's contract.
+  static func isValidName(_ name: String) -> Bool {
+    name != "auto" && name.range(of: #"\A[A-Za-z0-9][A-Za-z0-9._-]{0,14}\z"#,
+      options: .regularExpression) != nil
+  }
+}
+struct InterfaceDocument: Decodable, Sendable {
+  let schemaVersion: Int
+  let interfaces: [InterfaceEntry]
+
+  static func read(from binary: URL) throws -> [InterfaceEntry] {
+    let process = Process()
+    let pipe = Pipe()
+    process.executableURL = binary
+    process.arguments = ["interfaces", "--json"]
+    process.standardOutput = pipe
+    process.standardError = FileHandle.nullDevice
+    try process.run()
+    let data = pipe.fileHandleForReading.readDataToEndOfFile()
+    process.waitUntilExit()
+    guard process.terminationReason == .exit, process.terminationStatus == 0 else {
+      throw CocoaError(.fileReadUnknown)
+    }
+    let document = try JSONDecoder().decode(Self.self, from: data)
+    guard document.schemaVersion == 1,
+      Set(document.interfaces.map(\.name)).count == document.interfaces.count,
+      document.interfaces.allSatisfy({ InterfaceEntry.isValidName($0.name) })
+    else { throw CocoaError(.fileReadCorruptFile) }
+    return document.interfaces
+  }
+}
+
+enum LauncherInterfaceStatus: String {
+  case unknown = "status unknown"
+  case listening = "listening on the chosen interface"
+  case strictNotListening = "strict: the chosen interface is unavailable; not listening"
+  case waitingBeforeFallback = "the chosen interface is unavailable; waiting before fallback"
+  case fallbackListening = "fallback: listening on all interfaces"
+  case clientConnectedDuringFallback = "a client connected during fallback"
+  case restored = "the chosen interface is back; listening on it again"
+  case liveOnOtherInterface = "the live session did not arrive on the chosen interface"
+  case unconfirmedNotListening = "the chosen interface is unavailable; not listening"
+
+  var warning: Bool {
+    switch self {
+    case .unknown, .listening, .restored: false
+    default: true
+    }
+  }
+
+  var displayText: String {
+    self == .clientConnectedDuringFallback ? Self.liveOnOtherInterface.rawValue : rawValue
+  }
+}
+
+struct ServerOutput {
+  private var fragment = Data()
+  private(set) var interfaceStatus = LauncherInterfaceStatus.unknown
+
+  mutating func append(_ data: Data) -> [String] {
+    fragment.append(data)
+    guard let end = fragment.lastIndex(of: 0x0A) else { return [] }
+    let lines = fragment[..<end].split(separator: 0x0A).map { String(decoding: $0, as: UTF8.self) }
+    fragment.removeSubrange(...end)
+    for line in lines {
+      let message = Self.message(from: line)
+      if let status = LauncherInterfaceStatus(rawValue: message) { interfaceStatus = status }
+    }
+    return lines
+  }
+
+  static func message(from line: String) -> String {
+    guard line.hasPrefix("["), let separator = line.range(of: "] ") else { return line }
+    return String(line[separator.upperBound...])
+  }
+}
+
+enum LauncherServerExit {
+  static func failure(status: Int32, reason: Process.TerminationReason) -> String? {
+    if reason == .exit, status == 0 { return nil }
+    if reason == .exit, status == 77 {
+      return "分享失敗（代碼 77）：請在系統設定開啟「輔助使用」和「輸入監控」。"
+    }
+    if reason == .uncaughtSignal { return "分享異常中止（訊號 \(status)）" }
+    return "分享失敗（代碼 \(status)）"
+  }
+}
+
 // MARK: - Process control
 
 @MainActor
 final class ServerController: ObservableObject {
   @Published var settings: LauncherSettings
   @Published var log: [String] = []
-  @Published var running = false
   @Published var pendingExternal: LauncherSettings?
   @Published var notice: String?
+  @Published private(set) var savedConfigUnreadable = false
+  @Published private(set) var serverFailure: String?
+  @Published private(set) var isStopping = false
 
+  @Published private(set) var interfaces: [InterfaceEntry]?
+  @Published private(set) var interfaceError: String?
+  @Published private(set) var interfaceStatus = LauncherInterfaceStatus.unknown
+  @Published private var activeSettings: LauncherSettings?
+  private var catalogRequest: UUID?
+  private var serverOutput = ServerOutput()
   private var process: Process?
+  private var restartSettings: LauncherSettings?
+
+  func refreshInterfaces() async {
+    let request = UUID()
+    catalogRequest = request
+    let url = binaryURL
+    let result = await Task.detached { try InterfaceDocument.read(from: url) }.result
+    guard !Task.isCancelled, request == catalogRequest, url == binaryURL else { return }
+    switch result {
+    case .success(let entries):
+      interfaces = entries
+      interfaceError = nil
+    case .failure:
+      interfaces = nil
+      interfaceError = "無法讀取網路介面。請確認 Server 程式後重新整理。"
+    }
+  }
+
+  func invalidateInterfaces() {
+    catalogRequest = nil
+    interfaces = nil
+    interfaceError = nil
+  }
+
+  var running: Bool { activeSettings != nil }
+  var usesNamedInterface: Bool { activeSettings?.interfaceName.isEmpty == false }
+  var interfaceWarning: Bool { usesNamedInterface && interfaceStatus.warning }
+  var canReturnToChosen: Bool { usesNamedInterface && interfaceStatus == .liveOnOtherInterface }
+  var shareStatus: String {
+    if isStopping { return "正在停止分享…" }
+    if running { return "分享中" }
+    return serverFailure == nil ? "未分享" : "分享失敗"
+  }
+
+  var hasPendingServerChanges: Bool {
+    guard let activeSettings else { return false }
+    return activeSettings.arguments != settings.arguments || activeSettings.serverBinary != settings.serverBinary
+  }
+
+  var selectedInterface: InterfaceEntry? {
+    interfaces?.first { $0.name == settings.interfaceName }
+  }
+
+  func selectInterface(named name: String) {
+    let selected = interfaces?.first { $0.name == name }
+    guard name.isEmpty || selected != nil else { return }
+    settings.selectInterface(selected)
+    save()
+  }
 
   /// The newest server line, without its timestamp, for the status strip.
   var lastStatus: String {
     guard let line = log.last(where: { !$0.contains("DIAG") }) else { return "按「開始分享」啟動 server" }
-    if line.hasPrefix("["), let end = line.firstIndex(of: "]") {
-      return String(line[line.index(after: end)...]).trimmingCharacters(in: .whitespaces)
-    }
-    return line
+    return ServerOutput.message(from: line)
   }
 
   init() {
-    settings = ConfigFiles.load(ConfigFiles.saved) ?? LauncherSettings()
-    if let ext = ConfigFiles.load(ConfigFiles.external), ext != settings {
-      pendingExternal = ext
+    settings = LauncherSettings()
+    do {
+      if let saved = try ConfigFiles.load(ConfigFiles.saved) { settings = saved }
+    } catch {
+      savedConfigUnreadable = true
     }
-    if settings.autoStartServer, pendingExternal == nil { start() }
+    do {
+      if let external = try ConfigFiles.load(ConfigFiles.external), external != settings {
+        pendingExternal = external
+      }
+    } catch {
+      notice = "無法讀取外部設定檔。"
+    }
+    if settings.autoStartServer, pendingExternal == nil, !savedConfigUnreadable { start() }
   }
 
   var binaryURL: URL {
-    if !settings.serverBinary.isEmpty { return URL(fileURLWithPath: settings.serverBinary) }
-    return Bundle.main.bundleURL.appendingPathComponent("Contents/Resources/MacKVM")
+    Self.binaryURL(for: settings)
   }
 
-  func save() {
+  private static func binaryURL(for settings: LauncherSettings) -> URL {
+    if settings.serverBinary.isEmpty {
+      return Bundle.main.bundleURL.appendingPathComponent("Contents/Resources/MacKVM")
+    }
+    return URL(fileURLWithPath: settings.serverBinary)
+  }
+
+  func save(replacingUnreadable: Bool = false) {
+    guard !savedConfigUnreadable || replacingUnreadable else { return }
     do {
       try ConfigFiles.save(settings, to: ConfigFiles.saved)
+      savedConfigUnreadable = false
       notice = "已儲存到 \(ConfigFiles.saved.path)"
     } catch { notice = "儲存失敗：\(error.localizedDescription)" }
   }
@@ -125,16 +344,16 @@ final class ServerController: ObservableObject {
     guard let ext = pendingExternal else { return }
     settings = ext
     pendingExternal = nil
-    save()
+    save(replacingUnreadable: true)
   }
 
   func importFile() {
     let panel = NSOpenPanel()
     panel.allowedContentTypes = [.json]
     guard panel.runModal() == .OK, let url = panel.url else { return }
-    if let s = ConfigFiles.load(url) {
+    if let s = try? ConfigFiles.load(url) {
       settings = s
-      save()
+      save(replacingUnreadable: true)
     } else {
       notice = "這個檔案不是有效的設定檔"
     }
@@ -151,13 +370,18 @@ final class ServerController: ObservableObject {
   }
 
   func start() {
-    guard !running else { return }
-    if let err = settings.validationError() {
+    guard !running, !savedConfigUnreadable else { return }
+    launch(settings, saveSettings: true)
+  }
+
+  private func launch(_ requestedSettings: LauncherSettings, saveSettings: Bool) {
+    if let err = requestedSettings.validationError() {
       notice = err
       return
     }
-    guard FileManager.default.isExecutableFile(atPath: binaryURL.path) else {
-      notice = "找不到 server 執行檔：\(binaryURL.path)"
+    let executable = Self.binaryURL(for: requestedSettings)
+    guard FileManager.default.isExecutableFile(atPath: executable.path) else {
+      notice = "找不到 server 執行檔：\(executable.path)"
       return
     }
     // The server runs as a child of this app, so macOS checks this app's
@@ -170,36 +394,57 @@ final class ServerController: ObservableObject {
       openPrivacyPane(ax ? "Privacy_ListenEvent" : "Privacy_Accessibility")
       return
     }
-    save()
+    if saveSettings { save() }
+    interfaceStatus = .unknown
+    serverOutput = ServerOutput()
+    serverFailure = nil
     let p = Process()
-    p.executableURL = binaryURL
-    p.arguments = settings.arguments
+    p.executableURL = executable
+    p.arguments = requestedSettings.arguments
     let pipe = Pipe()
     p.standardOutput = pipe
     p.standardError = pipe
-    pipe.fileHandleForReading.readabilityHandler = { [weak self] h in
-      let data = h.availableData
-      guard !data.isEmpty, let text = String(data: data, encoding: .utf8) else { return }
-      Task { @MainActor in self?.append(text) }
-    }
-    p.terminationHandler = { [weak self] proc in
-      Task { @MainActor in
-        self?.running = false
-        self?.process = nil
-        self?.append("— server 已結束（代碼 \(proc.terminationStatus)）\n")
-        if proc.terminationStatus == 77 {
-          self?.notice = "缺少「輔助使用」或「輸入監控」權限：請在系統設定打開 MacKVM 後重新開始分享。"
-        }
-      }
-    }
     do {
       try p.run()
-      process = p
-      running = true
-      append("— 啟動：MacKVM \(settings.arguments.joined(separator: " "))\n")
     } catch {
-      notice = "啟動失敗：\(error.localizedDescription)"
+      serverFailure = "啟動失敗：\(error.localizedDescription)"
+      return
     }
+    process = p
+    activeSettings = requestedSettings
+    append("— 啟動：MacKVM serve\n")
+    let reader = pipe.fileHandleForReading
+    // One reader delivers complete lines in order, including the last state before exit.
+    Task.detached { [weak self] in
+      do {
+        while let data = try reader.read(upToCount: 4096), !data.isEmpty {
+          await self?.appendServerOutput(data)
+        }
+      } catch {
+        await self?.append("— 無法讀取伺服器輸出\n")
+      }
+      p.waitUntilExit()
+      await self?.serverDidExit(p)
+    }
+  }
+
+  private func serverDidExit(_ finished: Process) {
+    guard process === finished else { return }
+    let restart = restartSettings
+    restartSettings = nil
+    process = nil
+    activeSettings = nil
+    isStopping = false
+    interfaceStatus = .unknown
+    let failure = LauncherServerExit.failure(status: finished.terminationStatus,
+      reason: finished.terminationReason)
+    serverFailure = failure
+    if let failure {
+      append("— \(failure)\n")
+      return
+    }
+    append("— 已停止分享\n")
+    if let restart { launch(restart, saveSettings: false) }
   }
 
   func openPrivacyPane(_ anchor: String) {
@@ -208,8 +453,30 @@ final class ServerController: ObservableObject {
     }
   }
 
+  func returnToChosenInterface() {
+    guard canReturnToChosen, let activeSettings else { return }
+    requestStop(restartWith: activeSettings)
+  }
+
+  func restartToApply() {
+    guard hasPendingServerChanges else { return }
+    if let error = settings.validationError() {
+      notice = error
+      return
+    }
+    save()
+    requestStop(restartWith: settings)
+  }
+
   func stop() {
-    guard let p = process, p.isRunning else { return }
+    requestStop()
+  }
+
+  private func requestStop(restartWith settings: LauncherSettings? = nil) {
+    if settings == nil { restartSettings = nil }
+    guard !isStopping, let p = process, p.isRunning else { return }
+    restartSettings = settings
+    isStopping = true
     p.interrupt()  // SIGINT, same as Ctrl-C: the server releases keys and restores the cursor.
     DispatchQueue.main.asyncAfter(deadline: .now() + 3) { if p.isRunning { p.terminate() } }
   }
@@ -238,9 +505,17 @@ final class ServerController: ObservableObject {
   }
 
   private func append(_ text: String) {
-    for line in text.split(separator: "\n", omittingEmptySubsequences: true) {
-      log.append(String(line))
-    }
+    appendLines(text.split(separator: "\n").map(String.init))
+  }
+
+  private func appendServerOutput(_ data: Data) {
+    appendLines(serverOutput.append(data))
+    if interfaceStatus != serverOutput.interfaceStatus { interfaceStatus = serverOutput.interfaceStatus }
+  }
+
+  private func appendLines(_ lines: [String]) {
+    guard !lines.isEmpty else { return }
+    log.append(contentsOf: lines)
     if log.count > 2000 { log.removeFirst(log.count - 2000) }
   }
 }
@@ -277,6 +552,13 @@ struct ContentView: View {
   var body: some View {
     VStack(spacing: 0) {
       if let ext = c.pendingExternal { ExternalBanner(ext: ext) }
+      if c.savedConfigUnreadable {
+        Label("無法讀取已儲存的設定。請匯入有效的設定檔後再開始分享。", systemImage: "exclamationmark.triangle")
+          .font(.callout)
+          .foregroundStyle(.orange)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .padding(12)
+      }
       DeskPlan()
         .padding(.horizontal, 28).padding(.top, 22).padding(.bottom, 18)
       ControlStrip(showLog: $showLog)
@@ -463,14 +745,38 @@ struct ControlStrip: View {
       }
       .buttonStyle(.plain)
       .keyboardShortcut(.return, modifiers: .command)
+      .disabled(c.isStopping || c.savedConfigUnreadable)
 
       VStack(alignment: .leading, spacing: 2) {
         HStack(spacing: 6) {
-          Circle().fill(c.running ? Palette.live : Palette.graphite.opacity(0.5))
+          Circle().fill(c.serverFailure != nil ? Color.red : c.running ? Palette.live : Palette.graphite.opacity(0.5))
             .frame(width: 7, height: 7)
-          Text(c.running ? "分享中" : "未分享").font(.subheadline.weight(.medium))
+          Text(c.shareStatus).font(.subheadline.weight(.medium))
         }
-        Text(c.lastStatus).font(.caption).foregroundStyle(Palette.graphite).lineLimit(1)
+        if let failure = c.serverFailure {
+          Text(failure).font(.caption).foregroundStyle(.red)
+        } else if c.usesNamedInterface {
+          if c.interfaceWarning {
+            Label(c.interfaceStatus.displayText, systemImage: "exclamationmark.triangle")
+              .font(.caption)
+              .foregroundStyle(.orange)
+              .padding(6)
+              .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 6))
+          } else {
+            Text(c.interfaceStatus.displayText).font(.caption).foregroundStyle(Palette.graphite)
+          }
+        }
+        if c.canReturnToChosen {
+          Button("中斷並回到指定介面") { c.returnToChosenInterface() }
+            .disabled(c.isStopping)
+        }
+        if c.hasPendingServerChanges {
+          Button("重新啟動以套用設定") { c.restartToApply() }
+            .disabled(c.isStopping)
+        }
+        if c.serverFailure == nil {
+          Text(c.lastStatus).font(.caption).foregroundStyle(Palette.graphite).lineLimit(1)
+        }
       }
       Spacer()
       Picker("", selection: $showLog) {
@@ -522,11 +828,44 @@ struct ConnectionSheet: View {
       Field(label: "Linux 的螢幕名稱", hint: "要跟 Linux 端 barrierc 的 --name 一樣") {
         TextField("", text: $c.settings.clientName).textFieldStyle(.roundedBorder)
       }
+      .disabled(c.running)
       Field(label: "連接埠") {
         TextField("", value: $c.settings.port, format: .number.grouping(.never))
           .textFieldStyle(.roundedBorder).frame(width: 100)
       }
+      .disabled(c.running)
+      Field(label: "網路介面") {
+        Picker("網路介面", selection: Binding(
+          get: { c.settings.interfaceName }, set: { c.selectInterface(named: $0) }
+        )) {
+          Text("Automatic（自動）").tag("")
+          ForEach(c.interfaces ?? []) { entry in
+            Text("\(entry.name) · \(entry.kind.rawValue) · \(entry.state.rawValue)").tag(entry.name)
+          }
+          if !c.settings.interfaceName.isEmpty && c.selectedInterface == nil {
+            Text("已儲存的介面（未列出）").tag(c.settings.interfaceName)
+          }
+        }
+        if c.interfaces != nil, !c.settings.interfaceName.isEmpty, c.selectedInterface?.state != .up {
+          Text("已選的介面目前無法使用或沒有可用 IP。")
+            .font(.caption).foregroundStyle(.orange)
+        }
+        Button("重新整理介面") { Task { await c.refreshInterfaces() } }
+        if let error = c.interfaceError { Text(error).foregroundStyle(.red) }
+        if c.settings.interfaceKindChanged(c.selectedInterface) {
+          Text("介面種類已改變；名稱不代表固定裝置，請確認選擇。").foregroundStyle(.orange)
+        }
+        Toggle("允許退回所有網路介面", isOn: Binding(
+          get: { c.settings.allowInterfaceFallback },
+          set: { c.settings.allowInterfaceFallback = $0; c.save() }
+        ))
+          .disabled(c.settings.interfaceName.isEmpty)
+        Text("開啟後，指定介面無法使用時可能在其他網路上接受連線。")
+          .font(.caption).foregroundStyle(.orange)
+      }
+      .disabled(c.isStopping || c.savedConfigUnreadable)
       Toggle("開啟 App 時自動開始分享", isOn: $c.settings.autoStartServer)
+        .disabled(c.running)
       DisclosureGroup("進階", isExpanded: $advanced) {
         VStack(alignment: .leading, spacing: 10) {
           Toggle("只接受本機連線", isOn: $c.settings.loopbackOnly)
@@ -540,8 +879,10 @@ struct ConnectionSheet: View {
         .padding(.top, 8)
       }
       .font(.callout)
+      .disabled(c.running)
     }
-    .disabled(c.running)
+    .task { await c.refreshInterfaces() }
+    .onChange(of: c.binaryURL) { c.invalidateInterfaces() }
     .onSubmit { c.save() }
   }
 }
@@ -659,6 +1000,9 @@ struct ExternalBanner: View {
     row("clientName", a.clientName, b.clientName)
     row("edge", a.edge, b.edge)
     row("port", "\(a.port)", "\(b.port)")
+    row("interface", a.interfaceName, b.interfaceName)
+    row("interfaceKind", a.interfaceKind?.rawValue ?? "", b.interfaceKind?.rawValue ?? "")
+    row("allowInterfaceFallback", "\(a.allowInterfaceFallback)", "\(b.allowInterfaceFallback)")
     row("loopbackOnly", "\(a.loopbackOnly)", "\(b.loopbackOnly)")
     row("identityLabel", a.identityLabel, b.identityLabel)
     row("serverBinary", a.serverBinary, b.serverBinary)
@@ -676,9 +1020,18 @@ struct MenuBarContent: View {
   @Environment(\.openWindow) private var openWindow
 
   var body: some View {
-    Text(c.running ? "分享中 → \(c.settings.clientName)" : "未分享")
+    Text(c.shareStatus)
+    if let failure = c.serverFailure { Text(failure) }
+    if c.usesNamedInterface { Text(c.interfaceStatus.displayText) }
+    if c.canReturnToChosen {
+      Button("中斷並回到指定介面") { c.returnToChosenInterface() }.disabled(c.isStopping)
+    }
+    if c.hasPendingServerChanges {
+      Button("重新啟動以套用設定") { c.restartToApply() }.disabled(c.isStopping)
+    }
     Divider()
     Button(c.running ? "停止分享" : "開始分享") { c.running ? c.stop() : c.start() }
+      .disabled(c.isStopping || c.savedConfigUnreadable)
     Button("重啟 Linux client") { c.restartClient() }
     Divider()
     Button("開啟 MacKVM 視窗…") { showMainWindow() }
@@ -739,7 +1092,14 @@ struct MacKVMLauncherApp: App {
     MenuBarExtra {
       MenuBarContent().environmentObject(controller)
     } label: {
-      Image(systemName: controller.running ? "rectangle.connected.to.line.below" : "rectangle.on.rectangle")
+      Image(systemName: menuBarSymbol)
+        .accessibilityLabel(controller.shareStatus)
     }
+  }
+
+  private var menuBarSymbol: String {
+    if controller.serverFailure != nil { return "exclamationmark.triangle" }
+    if controller.interfaceWarning { return "exclamationmark.network" }
+    return controller.running ? "rectangle.connected.to.line.below" : "rectangle.on.rectangle"
   }
 }
