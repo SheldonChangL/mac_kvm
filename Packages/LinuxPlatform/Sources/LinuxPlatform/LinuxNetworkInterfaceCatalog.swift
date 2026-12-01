@@ -12,7 +12,7 @@ import Glibc
 //   `InterfaceName.isValid`, which also rejects `auto`); anything else is dropped, never
 //   repaired. This package does not depend on KVMCore, so the rule is injected, not copied.
 // - Output: name, kind and state only, sorted by name bytes. No index, no address. Whether
-//   an interface has an address is read (IPv4 through `SIOCGIFADDR`, IPv6 from
+//   an interface has an address is read (IPv4 through `SIOCGIFCONF`, IPv6 from
 //   `/proc/net/if_inet6`) only to tell `up` from `noAddress`; the address itself never leaves
 //   this file.
 // - Nothing here logs.
@@ -36,9 +36,9 @@ package enum LinuxNetworkInterfaceKind: String, CaseIterable, Equatable, Sendabl
 /// Whether an interface is usable, from `SIOCGIFFLAGS` and its addresses. `up`, `noAddress`
 /// and `down` match the Mac catalog (M4-NETIF-003); `unknown` is Linux-only.
 package enum LinuxNetworkInterfaceState: String, Equatable, Sendable {
-  /// `IFF_UP` and `IFF_RUNNING`, with an IPv4 address or a non-link-local IPv6 address.
+  /// `IFF_UP` and `IFF_RUNNING`, with a usable address (see `hasAddress`).
   case up
-  /// `IFF_UP` and `IFF_RUNNING`, but no address or only link-local IPv6 ones.
+  /// `IFF_UP` and `IFF_RUNNING`, but no address, or only link-local, tentative or DAD-failed ones.
   case noAddress
   /// Either flag is clear.
   case down
@@ -193,37 +193,80 @@ package struct LinuxNetworkInterfaceCatalog: Sendable {
     return Int32(truncatingIfNeeded: request.ifr_ifru.ifru_flags)
   }
 
-  /// Whether `name` has an IPv4 address (`SIOCGIFADDR`) or an IPv6 address whose scope is not
-  /// link-local (`/proc/net/if_inet6`, scope 0x20 is link). No netlink; the address is not kept.
+  /// The live address check: `hasAddress(_:ipv4:ipv6Table:)` over `SIOCGIFCONF` and
+  /// `/proc/net/if_inet6`. No netlink; addresses are not kept or returned to callers.
   package static func liveHasAddress(_ name: String) -> Bool {
-    hasIPv4Address(name) || hasNonLinkLocalIPv6Address(name, table: "/proc/net/if_inet6")
+    hasAddress(name, ipv4: liveIPv4Addresses(), ipv6Table: "/proc/net/if_inet6")
   }
 
-  private static func hasIPv4Address(_ name: String) -> Bool {
-    let bytes = Array(name.utf8)
-    var request = ifreq()
-    guard bytes.count < MemoryLayout.size(ofValue: request.ifr_ifrn.ifrn_name) else {
-      return false
-    }
-    let socketDescriptor = socket(
-      AF_INET, Int32(SOCK_DGRAM.rawValue) | Int32(SOCK_CLOEXEC.rawValue), 0)
-    guard socketDescriptor >= 0 else { return false }
-    defer { close(socketDescriptor) }
-    withUnsafeMutableBytes(of: &request.ifr_ifrn.ifrn_name) { buffer in
-      buffer.initializeMemory(as: UInt8.self, repeating: 0)
-      buffer.copyBytes(from: bytes)
-    }
-    return ioctl(socketDescriptor, UInt(SIOCGIFADDR), &request) == 0
+  /// Whether `name` has a usable address, as the Mac catalog (M4-NETIF-003) decides: an IPv4
+  /// address outside 169.254/16, or an IPv6 address that is not link-local (scope `20` or
+  /// fe80::/10), not tentative (`IFA_F_TENTATIVE` 0x40) and not failed duplicate detection
+  /// (`IFA_F_DADFAILED` 0x08). Deprecated addresses still count. Only link-local addresses
+  /// means `noAddress`.
+  package static func hasAddress(
+    _ name: String, ipv4: [(name: String, address: UInt32)], ipv6Table: String
+  ) -> Bool {
+    hasRoutableIPv4Address(name, in: ipv4) || hasUsableIPv6Address(name, table: ipv6Table)
   }
 
-  /// `table` has lines `address index prefix scope flags name`; scope `20` is link-local.
-  package static func hasNonLinkLocalIPv6Address(_ name: String, table: String) -> Bool {
+  /// `address` in host byte order; 169.254/16 is link-local.
+  package static func isRoutableIPv4(_ address: UInt32) -> Bool {
+    address & 0xFFFF_0000 != 0xA9FE_0000
+  }
+
+  /// `entries` are `SIOCGIFCONF` results: a label such as `eth0:1` belongs to `eth0`.
+  package static func hasRoutableIPv4Address(
+    _ name: String, in entries: [(name: String, address: UInt32)]
+  ) -> Bool {
+    entries.contains { entry in
+      (entry.name == name || entry.name.hasPrefix(name + ":")) && isRoutableIPv4(entry.address)
+    }
+  }
+
+  private static let ipv6UnusableFlags: UInt32 = 0x40 | 0x08  // IFA_F_TENTATIVE | IFA_F_DADFAILED
+
+  /// `table` has lines `address index prefix scope flags name`, all hex but the name.
+  package static func hasUsableIPv6Address(_ name: String, table: String) -> Bool {
     guard let data = FileManager.default.contents(atPath: table) else { return false }
     for line in String(decoding: data, as: UTF8.self).split(separator: "\n") {
       let fields = line.split(separator: " ", omittingEmptySubsequences: true)
-      guard fields.count == 6, fields[5] == name else { continue }
-      if fields[3] != "20" { return true }
+      guard fields.count == 6, fields[5] == name, fields[0].utf8.count == 32,
+        let prefix = UInt16(fields[0].prefix(4), radix: 16),
+        let flags = UInt32(fields[4], radix: 16)
+      else { continue }
+      let linkLocal = fields[3] == "20" || prefix & 0xFFC0 == 0xFE80
+      if !linkLocal && flags & ipv6UnusableFlags == 0 { return true }
     }
     return false
+  }
+
+  /// Every IPv4 address and label from `SIOCGIFCONF` on an `AF_INET` socket, in host byte order.
+  package static func liveIPv4Addresses() -> [(name: String, address: UInt32)] {
+    let socketDescriptor = socket(
+      AF_INET, Int32(SOCK_DGRAM.rawValue) | Int32(SOCK_CLOEXEC.rawValue), 0)
+    guard socketDescriptor >= 0 else { return [] }
+    defer { close(socketDescriptor) }
+    var requests = [ifreq](repeating: ifreq(), count: 256)
+    return requests.withUnsafeMutableBufferPointer { buffer in
+      var configuration = ifconf()
+      configuration.ifc_len = Int32(buffer.count * MemoryLayout<ifreq>.stride)
+      configuration.ifc_ifcu.ifcu_req = buffer.baseAddress
+      guard ioctl(socketDescriptor, UInt(SIOCGIFCONF), &configuration) == 0 else { return [] }
+      let count = min(Int(configuration.ifc_len) / MemoryLayout<ifreq>.stride, buffer.count)
+      var result: [(name: String, address: UInt32)] = []
+      for position in 0..<count {
+        var request = buffer[position]
+        let name = withUnsafeBytes(of: &request.ifr_ifrn.ifrn_name) { raw in
+          String(decoding: raw.prefix { $0 != 0 }, as: UTF8.self)
+        }
+        let address = withUnsafeBytes(of: &request.ifr_ifru.ifru_addr) { raw -> UInt32? in
+          guard raw.load(as: sockaddr.self).sa_family == sa_family_t(AF_INET) else { return nil }
+          return UInt32(bigEndian: raw.load(as: sockaddr_in.self).sin_addr.s_addr)
+        }
+        if let address { result.append((name, address)) }
+      }
+      return result
+    }
   }
 }

@@ -66,8 +66,8 @@ implementation serves the CLI and the unit alike.
 
 | State | Rule |
 | --- | --- |
-| `up` | `IFF_UP` and `IFF_RUNNING` (`SIOCGIFFLAGS`), and an IPv4 address (`SIOCGIFADDR`) or a non-link-local IPv6 address (`/proc/net/if_inet6`, scope other than `20`) |
-| `noAddress` | `IFF_UP` and `IFF_RUNNING`, but no address or only link-local IPv6 ones |
+| `up` | `IFF_UP` and `IFF_RUNNING` (`SIOCGIFFLAGS`), and a usable address: an IPv4 address outside 169.254/16 (any label of the interface, from `SIOCGIFCONF`), or an IPv6 address from `/proc/net/if_inet6` that is not link-local (scope `20` or fe80::/10), not tentative (`IFA_F_TENTATIVE` 0x40) and not DAD-failed (`IFA_F_DADFAILED` 0x08); deprecated addresses still count |
+| `noAddress` | `IFF_UP` and `IFF_RUNNING`, but no address, or only link-local (169.254/16, fe80::/10), tentative or DAD-failed ones, as the Mac catalog |
 | `down` | either flag is clear |
 | `unknown` | the flags ioctl failed |
 
