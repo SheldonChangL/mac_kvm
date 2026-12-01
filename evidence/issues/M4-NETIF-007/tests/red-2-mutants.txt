@@ -1,0 +1,26 @@
+MUTANT ignore-preference: ✘ Test run with 16 tests in 3 suites failed after 1020.382 seconds with 52 issues.
+✘ Test "RED: 3 connect failures on the chosen interface, then automatic, connected; the status file shows the fallback" failed after 20.002 seconds
+✘ Test "RED: EPERM (Linux before 5.7) shows its own status, in the status file too, then falls back" failed after 20.007 seconds
+✘ Test "RED: a TLS stall, a disconnect or a reset after TCP never counts" with 3 test cases failed after 60.024 seconds
+✘ Test "RED: a new ReconnectManager generation (a wake) returns to the chosen interface with a fresh counter" failed after 20.006 seconds
+✘ Test "RED: after the fallback session ends, the next attempt uses the chosen interface with a fresh counter" failed after 20.005 seconds
+✘ Test "RED: an unknown identity on the chosen interface still exits 78, with no fallback" failed after 20.006 seconds
+✘ Test "RED: preferred eth0 with a loopback TLS server: 3 failures, fallback, connected" failed after 20.039 seconds
+✘ Test "RED: strict never falls back: counted failures, a missing interface, EPERM" failed after 20.010 seconds
+✘ Test "RED: the counting table over every frozen code, through the runtime" with 41 test cases failed after 820.267 seconds
+✘ Test "a missing interface connects automatically for that attempt only, and never counts" failed after 20.007 seconds
+MUTANT no-generation-reset: ✘ Test run with 16 tests in 3 suites failed after 20.812 seconds with 2 issues.
+✘ Test "RED: a new ReconnectManager generation (a wake) returns to the chosen interface with a fresh counter" failed after 20.016 seconds
+MUTANT no-session-end-report: ✘ Test run with 16 tests in 3 suites failed after 41.071 seconds with 5 issues.
+✘ Test "RED: a new ReconnectManager generation (a wake) returns to the chosen interface with a fresh counter" failed after 20.051 seconds
+✘ Test "RED: after the fallback session ends, the next attempt uses the chosen interface with a fresh counter" failed after 20.028 seconds
+✘ Test "a missing interface connects automatically for that attempt only, and never counts" failed after 0.039 seconds
+MUTANT count-every-failure: ✘ Test run with 16 tests in 3 suites failed after 60.972 seconds with 41 issues.
+✘ Test "RED: a TLS stall, a disconnect or a reset after TCP never counts" with 3 test cases failed after 60.046 seconds
+✘ Test "RED: the counting table over every frozen code, through the runtime" with 41 test cases failed after 0.654 seconds
+MUTANT strict-wait-connects: ✘ Test run with 16 tests in 3 suites failed after 20.929 seconds with 1 issue.
+✘ Test "RED: strict never falls back: counted failures, a missing interface, EPERM" failed after 20.025 seconds
+MUTANT eperm-silent: ✘ Test run with 16 tests in 3 suites failed after 1.640 seconds with 4 issues.
+✘ Test "RED: EPERM (Linux before 5.7) shows its own status, in the status file too, then falls back" failed after 0.020 seconds
+✘ Test "RED: strict never falls back: counted failures, a missing interface, EPERM" failed after 0.049 seconds
+

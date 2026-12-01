@@ -24,6 +24,13 @@ import NIOCore
 // - Termination (SIGINT, SIGTERM, SIGHUP), display loss and stops end through `finish(...)`: the
 //   monitors stop first, `connect()` is refused from then on (h.3), the current generation's
 //   cleanup runs, and the backends are stopped. Display loss exits 69 (h.8).
+// - Interface choice (M4-NETIF-007, ADR M4-NETIF-001 "Client semantics (Linux)"): every attempt
+//   resolves the chosen name again (`LinuxInterfaceResolver`: `if_nametoindex`, `SIOCGIFFLAGS`,
+//   no netlink) and asks KVMCore's `ClientInterfacePolicy` how to connect. The policy is told
+//   of every new `ReconnectManager` generation (`connect()`), and of each attempt's outcome
+//   with its token, a session end before the next attempt is planned. A strict attempt whose
+//   interface is missing fails as an ordinary `backoff` failure without connecting. Each
+//   attempt with a chosen interface prints one fixed line; none names the interface.
 
 // MARK: - Backends
 
@@ -36,11 +43,30 @@ protocol ClientLifecycle: LifecycleBackend {
 
 extension LinuxLifecycleMonitor: ClientLifecycle {}
 
+/// The local interface one attempt binds to (M4-NETIF-007): the kernel index resolved for this
+/// attempt, and whether the transport verifies the binding with `getsockopt` (strict).
+struct ClientInterfaceBinding: Equatable, Sendable {
+  let index: UInt32
+  let strict: Bool
+}
+
 /// Makes one single-use transport per connection attempt. Its TLS handshake must call
 /// `evaluator` with the presented leaf fingerprint and fail closed unless it answers `.accept`.
+/// With an interface binding, every socket of the transport is bound to that interface.
 protocol ClientConnector: Sendable {
+  func makeTransport(
+    interface: ClientInterfaceBinding?,
+    evaluator: @escaping @Sendable (Data) -> LinuxTLSTrustDecision
+  ) -> any Transport
+}
+
+extension ClientConnector {
+  /// A transport that lets the kernel choose the interface.
   func makeTransport(evaluator: @escaping @Sendable (Data) -> LinuxTLSTrustDecision)
     -> any Transport
+  {
+    makeTransport(interface: nil, evaluator: evaluator)
+  }
 }
 
 /// The backends of one runtime, opened by `ClientBootstrap` in production.
@@ -111,6 +137,23 @@ struct ClientRuntimeSettings: Sendable {
   /// Upper bound of the shutdown before the process exits anyway.
   var shutdownTimeout: Duration = .seconds(5)
   var backoff: ReconnectBackoff = .standard
+  /// The resolved interface preference (M4-NETIF-005 precedence); automatic is today's
+  /// behaviour.
+  var interface: InterfacePreference = .automatic
+  /// The run-time state of the chosen interface, asked once per attempt.
+  var resolveInterface: @Sendable (InterfaceName) -> LinuxInterfaceResolution = {
+    LinuxInterfaceResolver().resolve($0.rawValue)
+  }
+}
+
+/// How one attempt connects, and the fixed line it prints (M4-NETIF-007).
+private struct ClientAttemptRoute {
+  let token: ClientAttemptToken
+  /// `nil`: the kernel chooses the interface.
+  let binding: ClientInterfaceBinding?
+  let status: ClientStatus?
+  /// Strict and the chosen interface is missing: fail without connecting.
+  let waitWithoutConnecting: Bool
 }
 
 /// How a runtime ended, before it is mapped to an exit code.
@@ -142,6 +185,8 @@ final class ClientRuntime: @unchecked Sendable {
   private let terminations = ClientTerminations()
   private var freshGeneration = true
   private var refusing = false
+  /// Guarded by `lock`.
+  private var interfacePolicy: ClientInterfacePolicy
   private var lastFailure: (error: CoreError, observation: ClientTrustObservation?)?
   private var finishTask: Task<ClientExitCode, Never>?
   private var pumps: [Task<Void, Never>] = []
@@ -171,6 +216,7 @@ final class ClientRuntime: @unchecked Sendable {
     self.localScreen = localScreen
     self.clipboardLimit = limit
     self.slot = slot
+    interfacePolicy = ClientInterfacePolicy(preference: settings.interface)
     self.effects = effects
     let failSafe = FailSafeCoordinator(safety: effects)
     coordinator = ClientCoordinator.make(
@@ -238,9 +284,20 @@ final class ClientRuntime: @unchecked Sendable {
     promptGate.interrupt()
   }
 
-  /// Starts a reconnect generation unless the runtime is terminating (h.3).
+  /// The interface preference this runtime connects with.
+  var interfacePreference: InterfacePreference { settings.interface }
+
+  /// Starts a reconnect generation unless the runtime is terminating (h.3). The running
+  /// generation is retired first, so none of its attempts plans or reports after the
+  /// interface policy starts the new generation with the chosen interface and a fresh counter.
   func connect() async {
     guard !lock.withLock({ refusing }) else { return }
+    await manager.disconnect()
+    let refused = lock.withLock { () -> Bool in
+      if !refusing { interfacePolicy.beginGeneration() }
+      return refusing
+    }
+    guard !refused else { return }
     await manager.connect()
   }
 
@@ -312,20 +369,111 @@ final class ClientRuntime: @unchecked Sendable {
   {
     guard await prepareGeneration() else { throw Self.cancelled }
     slot.open()
+    guard let route = planRoute() else {
+      await endOwnGeneration(.cancelled)
+      throw Self.cancelled
+    }
+    if let status = route.status { output.status(status) }
+    if route.waitWithoutConnecting {
+      // Strict never connects without the chosen interface: an ordinary failed attempt
+      // under the existing backoff, which the policy never counts.
+      let error = Self.interfaceWaiting
+      await endOwnGeneration(.transportFailure(error))
+      throw error
+    }
     let observation = ClientTrustObservation()
+    let session = ClientOnceGate()
+    let token = route.token
     do throws(CoreError) {
-      try await connectSession(observation: observation, established: established)
+      try await connectSession(
+        observation: observation, interface: route.binding,
+        established: { [weak self] in
+          _ = session.claim()
+          self?.reportInterface { $0.sessionEstablished(token: token) }
+          await established()
+        })
     } catch {
-      // A failure caused by a cleanup claimed elsewhere is not this connection's verdict.
+      // Before the next attempt is planned: a session end, however it ended, returns to the
+      // chosen interface.
+      if session.claimed { reportInterface { $0.sessionEnded(token: token) } }
+      // A failure caused by a cleanup claimed elsewhere is not this connection's verdict, and
+      // never counts.
       if slot.superseded { throw Self.cancelled }
+      // A failure before any session counts if its code is a connect-phase one.
+      if !session.claimed { reportInterface { $0.attemptFailed(error.code, token: token) } }
       record(error, observation: observation)
       if error.code.domain != .cancellation { output.status(.connectionEnded(error.code)) }
       throw error
     }
+    if session.claimed { reportInterface { $0.sessionEnded(token: token) } }
+  }
+
+  /// The failure of a strict attempt whose chosen interface is missing.
+  static let interfaceWaiting = CoreError(
+    code: .transport(.unavailable), severity: .warning, retryDisposition: .backoff,
+    cleanupDisposition: .notRequired)
+
+  /// Resolves the chosen interface and plans this attempt with the policy; `nil` when the
+  /// attempt was cancelled (its generation retired) before it planned.
+  private func planRoute() -> ClientAttemptRoute? {
+    let preference = settings.interface
+    let resolution = preference.name.map(settings.resolveInterface)
+    let index: UInt32?
+    switch resolution {
+    case .available(let value)?, .bindingNotPermitted(let value)?: index = value
+    case .missing?, nil: index = nil
+    }
+    let plan = lock.withLock { () -> ClientInterfacePlan? in
+      guard !Task.isCancelled else { return nil }
+      return interfacePolicy.nextAttempt(chosenInterfaceAvailable: index != nil)
+    }
+    guard let plan else { return nil }
+    switch plan.attempt {
+    case .automatic:
+      return ClientAttemptRoute(
+        token: plan.token, binding: nil, status: nil, waitWithoutConnecting: false)
+    case .chosenInterface:
+      guard let index else {
+        // Unreachable: the policy chose the interface only because it resolved. Fail closed.
+        return ClientAttemptRoute(
+          token: plan.token, binding: nil, status: .interfaceStrictWaiting,
+          waitWithoutConnecting: true)
+      }
+      let status: ClientStatus
+      if case .bindingNotPermitted? = resolution {
+        status = .interfaceBindingNotPermitted
+      } else {
+        status = .interfaceChosen
+      }
+      return ClientAttemptRoute(
+        token: plan.token,
+        binding: ClientInterfaceBinding(index: index, strict: preference.isStrict),
+        status: status, waitWithoutConnecting: false)
+    case .automaticInterfaceMissing:
+      return ClientAttemptRoute(
+        token: plan.token, binding: nil, status: .interfaceMissing, waitWithoutConnecting: false)
+    case .automaticAfterFailures:
+      return ClientAttemptRoute(
+        token: plan.token, binding: nil, status: .interfaceFallback, waitWithoutConnecting: false)
+    case .strictWaitingForInterface:
+      return ClientAttemptRoute(
+        token: plan.token, binding: nil, status: .interfaceStrictWaiting,
+        waitWithoutConnecting: true)
+    }
+  }
+
+  /// Reports an outcome to the interface policy unless this attempt's generation was retired;
+  /// a retired attempt's token is stale anyway.
+  private func reportInterface(_ report: (inout ClientInterfacePolicy) -> Void) {
+    lock.withLock {
+      guard !Task.isCancelled else { return }
+      report(&interfacePolicy)
+    }
   }
 
   private func connectSession(
-    observation: ClientTrustObservation, established: @escaping @Sendable () async -> Void
+    observation: ClientTrustObservation, interface: ClientInterfaceBinding?,
+    established: @escaping @Sendable () async -> Void
   ) async throws(CoreError) {
     let stored: Data?
     switch await trustStore.loadTrustedFingerprint(for: settings.server.peerKey) {
@@ -341,7 +489,9 @@ final class ClientRuntime: @unchecked Sendable {
         originX: geometry.originX, originY: geometry.originY, width: geometry.width,
         height: geometry.height, cursorX: geometry.cursorX, cursorY: geometry.cursorY),
       let session = BarrierClientProtocolSession(
-        transport: connector.makeTransport { observation.evaluate(stored: stored, presented: $0) },
+        transport: connector.makeTransport(interface: interface) {
+          observation.evaluate(stored: stored, presented: $0)
+        },
         screenName: settings.screenName, localScreen: localScreen, screen: screen,
         clock: settings.clock, handshakeTimeout: settings.handshakeTimeout)
     else {
@@ -748,17 +898,20 @@ final class ClientTerminations: @unchecked Sendable {
   }
 }
 
-/// Lets exactly one of two racing completions resume a continuation.
+/// Lets exactly one of two racing completions resume a continuation; also records whether an
+/// attempt established its session.
 private final class ClientOnceGate: @unchecked Sendable {
   private let lock = NSLock()
-  private var claimed = false
+  private var taken = false
 
   func claim() -> Bool {
     lock.withLock {
-      defer { claimed = true }
-      return !claimed
+      defer { taken = true }
+      return !taken
     }
   }
+
+  var claimed: Bool { lock.withLock { taken } }
 }
 
 /// The error that ended a session's event stream.
@@ -795,19 +948,25 @@ private final class ClientFailureRelay: @unchecked Sendable {
 
 // MARK: - Commands
 
-/// `LinuxTLSTransport` over one shared single-thread event loop group (plan b.16).
+/// `LinuxTLSTransport` over one shared single-thread event loop group (plan b.16). With an
+/// interface binding, every socket gets `SO_BINDTOIFINDEX`, read back in strict mode
+/// (M4-NETIF-006).
 struct ClientTLSConnector: ClientConnector {
   static let connectTimeout: Duration = .seconds(10)
 
   let server: ClientServerAddress
   let group: any EventLoopGroup
+  /// Bounds the TCP connect and the handshake together; tests shorten it.
+  var connectTimeout: Duration = Self.connectTimeout
 
-  func makeTransport(evaluator: @escaping @Sendable (Data) -> LinuxTLSTrustDecision)
-    -> any Transport
-  {
+  func makeTransport(
+    interface: ClientInterfaceBinding?,
+    evaluator: @escaping @Sendable (Data) -> LinuxTLSTrustDecision
+  ) -> any Transport {
     LinuxTLSTransport(
       request: LinuxTLSConnectionRequest(
-        host: server.host, port: server.port, connectTimeout: Self.connectTimeout),
+        host: server.host, port: server.port, connectTimeout: connectTimeout,
+        interfaceIndex: interface?.index, strictInterface: interface?.strict ?? false),
       group: group, trustEvaluator: evaluator)
   }
 }
@@ -830,11 +989,19 @@ struct ClientProcess: Sendable {
     ClientRuntimeSettings(
       server: options.server, screenName: options.screenName, interactive: interactive)
   }
+  /// The run-time state of the chosen interface (M4-NETIF-007); tests replace it.
+  var resolveInterface: @Sendable (InterfaceName) -> LinuxInterfaceResolution = {
+    LinuxInterfaceResolver().resolve($0.rawValue)
+  }
 }
 
 /// The command dispatch of `mackvm-client`.
 enum ClientMain {
-  static func run(_ arguments: [String], process: ClientProcess) async -> ClientExitCode {
+  /// `interface` is the preference `ClientCommandLine` resolved (flag > settings file >
+  /// automatic); without one, `connect` uses its flag or automatic.
+  static func run(
+    _ arguments: [String], process: ClientProcess, interface: InterfacePreference? = nil
+  ) async -> ClientExitCode {
     guard let command = ClientConfiguration.parse(arguments) else {
       process.output.error(ClientConfiguration.usage)
       return .usage
@@ -847,7 +1014,8 @@ enum ClientMain {
     }
     switch command {
     case .connect(let options):
-      return await connect(options, process: process)
+      return await connect(
+        options, interface: interface ?? options.interface ?? .automatic, process: process)
     case .fingerprintShow(let server):
       return await show(server, process: process)
     case .fingerprintTrust(let server, let digest):
@@ -864,9 +1032,9 @@ enum ClientMain {
     }
   }
 
-  private static func connect(_ options: ClientConnectOptions, process: ClientProcess) async
-    -> ClientExitCode
-  {
+  private static func connect(
+    _ options: ClientConnectOptions, interface: InterfacePreference, process: ClientProcess
+  ) async -> ClientExitCode {
     var variables = process.variables
     if let display = options.displayName {
       variables[LinuxDisplayEnvironment.displayVariable] = display
@@ -890,8 +1058,11 @@ enum ClientMain {
       return .unavailable
     }
     let interactive = !options.nonInteractive && process.stdinIsTerminal
+    var settings = process.settings(options, interactive)
+    settings.interface = interface
+    settings.resolveInterface = process.resolveInterface
     let runtime = ClientRuntime(
-      settings: process.settings(options, interactive), backends: backends,
+      settings: settings, backends: backends,
       connector: process.connector(options.server), trustStore: process.trustStore,
       output: process.output, prompt: process.prompt)
     lost.set { [weak runtime] in runtime?.displayLost() }

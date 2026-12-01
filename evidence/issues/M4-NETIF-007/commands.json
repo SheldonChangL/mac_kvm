@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "issue": "M4-NETIF-007",
+  "githubIssue": 385,
+  "baseCommit": "3990a5e",
+  "implementationCommitNote": "All runs below are on the working tree that is committed as the first commit of the PR branch (the source, tests and docs are unchanged after these runs; only evidence files were added).",
+  "status": "author_verified",
+  "authorship": {
+    "implementationAuthor": "Claude Code (Opus)",
+    "securityReviewer": "pending: the Tier S fresh-context security review is recorded separately as security-review.md by the reviewer, not by the implementer"
+  },
+  "note": "Linux runs use the native arm64 swift:6.2.3-jammy image in one dev container with the worktree mounted, no --cap-add, no --security-opt. make verify-linux forces --platform linux/amd64, so its script steps were mirrored natively (tests/verify-linux-native.sh). Outputs reduced to result lines.",
+  "commands": [
+    {
+      "name": "red-compile",
+      "phase": "red",
+      "command": "docker exec <dev container> swift build --build-tests --scratch-path /scratch (new tests, sources on origin/main)",
+      "exitCode": 1,
+      "expectedFailure": true,
+      "result": "Tests do not compile: no LinuxInterfaceResolver, LinuxInterfaceResolution, LinuxClientStatusFile, LinuxClientStatusRecord, ClientInterfaceBinding, ClientStatusFileOutput or the interface ClientStatus cases. See tests/red-1-compile.txt."
+    },
+    {
+      "name": "red-behaviour-mutants",
+      "phase": "red",
+      "command": "docker exec <dev container> bash tests/mutants.sh (six mutants of ClientRuntime.swift, each built and run against the M4-NETIF-007 suites)",
+      "exitCode": 0,
+      "expectedFailure": true,
+      "result": "Every mutant fails the new suites. ignore-preference (the origin/main behaviour: the runtime never binds) fails 10 tests incl. all 41 counting-table cases; no-generation-reset fails the new-generation test; no-session-end-report fails 3; count-every-failure fails the post-TCP and counting-table tests; strict-wait-connects fails the strict test; eperm-silent fails the EPERM and strict tests. See tests/red-2-mutants.txt."
+    },
+    {
+      "name": "linux-build",
+      "phase": "green",
+      "command": "tests/verify-linux-native.sh: swift build --build-tests --scratch-path /scratch",
+      "exitCode": 0,
+      "result": "Build complete; no warnings or errors from the changed files."
+    },
+    {
+      "name": "linux-root-package-tests",
+      "phase": "green",
+      "command": "swift test --skip-build --scratch-path /scratch --xunit-output ... (as root)",
+      "exitCode": 0,
+      "result": "685 tests in 68 suites passed. tests/linux-root-xunit-swift-testing.xml: 685 test cases, 0 failures."
+    },
+    {
+      "name": "linux-kvmcontracts-tests",
+      "phase": "green",
+      "command": "swift test --package-path Packages/KVMContracts --scratch-path /scratch/contracts",
+      "exitCode": 0,
+      "result": "118 tests in 2 suites passed."
+    },
+    {
+      "name": "linux-barriercompatibility-tests",
+      "phase": "green",
+      "command": "swift test --package-path Packages/BarrierCompatibility --scratch-path /scratch/barrier",
+      "exitCode": 0,
+      "result": "374 tests in 15 suites passed."
+    },
+    {
+      "name": "linux-x11-xvfb",
+      "phase": "green",
+      "command": "MACKVM_X11_TESTS=1 xvfb-run -a ... swift test --skip-build --filter LinuxPlatformTests --xunit-output ...",
+      "exitCode": 0,
+      "result": "237 tests in 25 suites passed; 237 test cases under Xvfb (minimum 15). tests/linux-x11-xunit-swift-testing.xml, 0 failures."
+    },
+    {
+      "name": "linux-nonroot-new-suites",
+      "phase": "green",
+      "command": "tests/verify-linux-nonroot.sh: as uid 1500, MacKVMPackageTests.xctest --testing-library swift-testing --filter <the 8 new and changed suites>",
+      "exitCode": 0,
+      "result": "55 tests in 8 suites passed as non-root. tests/linux-nonroot-xunit-swift-testing.xml, 0 failures."
+    },
+    {
+      "name": "linux-address-family-filter",
+      "phase": "green",
+      "command": "tests/verify-linux-nonroot.sh: restrict-address-families (seccomp: socket() only for AF_UNIX, AF_INET, AF_INET6) then the resolver suite, as uid 1500",
+      "exitCode": 0,
+      "result": "Under the filter socket(AF_NETLINK) and getifaddrs fail with EAFNOSUPPORT; if_nametoindex, SIOCGIFFLAGS and SO_BINDTOIFINDEX work for lo and the non-loopback interface; LinuxInterfaceResolverTests 8 tests passed. An emulation of the unit's filter, not a real systemd user unit."
+    },
+    {
+      "name": "macos-swift-test",
+      "phase": "green",
+      "command": "swift test (macOS host)",
+      "exitCode": 0,
+      "result": "389 tests in 33 suites passed (XCTest: 0 tests)."
+    },
+    {
+      "name": "swift-format-lint",
+      "phase": "green",
+      "command": "swift format lint --recursive --strict Package.swift Apps Packages Tests reference",
+      "exitCode": 0,
+      "result": "No findings (after swift format on the changed files; the first make verify failed only on line lengths)."
+    },
+    {
+      "name": "make-verify",
+      "phase": "green",
+      "command": "make verify REPORT=<scratch>",
+      "exitCode": 0,
+      "result": "24 of 24 gates passed, incl. code-quality (swift format lint and swift test -warnings-as-errors), architecture-check, docs-check and manifest-validation."
+    },
+    {
+      "name": "make-verify-first-attempt",
+      "phase": "green",
+      "command": "make verify (before swift format)",
+      "exitCode": 2,
+      "result": "code-quality failed on swift-format LineLength/AddLines findings in the new code only; fixed with swift format format -i on the changed files."
+    },
+    {
+      "name": "backlog-validate",
+      "phase": "green",
+      "command": "python3 Tools/Backlog/validate_package.py",
+      "exitCode": 0,
+      "result": "PACKAGE OK: 228 issues, 5 milestones, 17 epics"
+    },
+    {
+      "name": "architecture-check",
+      "phase": "green",
+      "command": "make architecture-check",
+      "exitCode": 0,
+      "result": "architecture check OK"
+    }
+  ]
+}
