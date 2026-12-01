@@ -66,7 +66,7 @@ Exact Files 以外若必須修改，停止並提出 follow-up，不得偷偷擴�
 - LinuxNetworkInterfaceCatalog（getifaddrs，只在 unit 外的 CLI 使用）；不合名稱規則或名為 `auto` 者不輸出
 - LinuxClientSettingsStore：`${XDG_CONFIG_HOME:-~/.config}/mackvm/client-settings.json`，O_EXCL|O_NOFOLLOW 0600 暫存檔 + fsync + rename + 目錄 fsync；讀取 O_NOFOLLOW|O_NONBLOCK + fstat 檢查
 - 優先序 flag > file > automatic，整組取用；refused 與 unreadable 各有固定狀態行，皆 → automatic（非 strict）
-- `settings set-interface <name|auto> [--strict]`、`interfaces`、`connect --interface=<name> [--strict-interface]`（`status` 屬 007）
+- `settings set-interface <name|auto> [--strict]`（同時儲存當下 catalog 回報的 kind）、`settings show`（固定欄位：name、kind、strict）、`interfaces`、`connect --interface=<name> [--strict-interface]`（`status` 屬 007）
 - 只建立或修改「Exact Files」列出的檔案；其他檔案如需變更，先停止並提出 follow-up。
 - 遵守 E14 與所有 Architecture Guardrails。
 
@@ -97,6 +97,7 @@ Exact Files 以外若必須修改，停止並提出 follow-up，不得偷偷擴�
 - [ ] RED：寫入不放寬目錄權限，暫存檔以 O_EXCL|O_NOFOLLOW 建立；automatic 存成空或不存在的欄位，不存 `auto`。
 - [ ] RED：`--interface auto --strict-interface`、`settings set-interface auto --strict`、`--strict-interface` 單獨、`--interface <name>` 兩個 token 皆 exit 64。
 - [ ] RED：flag 存在時不讀 file 的任一欄位；壞檔與被拒檔分別產生兩條不同的固定狀態行。
+- [ ] RED：set-interface 儲存 kind；舊檔沒有 kind 時 `settings show` 輸出空 kind，不報錯。
 - [ ] Fresh-context security review（檔案處理）已記錄於 evidence。
 
 ## Automated Tests

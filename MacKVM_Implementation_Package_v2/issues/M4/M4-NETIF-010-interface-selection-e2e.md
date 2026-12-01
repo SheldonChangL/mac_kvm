@@ -54,6 +54,7 @@ Owner-hardware E2E: interface selection and fallback
 ## Exact Files
 
 - `Tests/SystemTests/Plans/M4-NETIF-010-interface-selection-e2e.md`
+- `Tests/SystemTests/Scripts/M4-NETIF-010-interface-selection-e2e.sh`
 - `evidence/e2e/M4-NETIF-010/README.md`
 - `evidence/e2e/M4-NETIF-010/result.json`
 

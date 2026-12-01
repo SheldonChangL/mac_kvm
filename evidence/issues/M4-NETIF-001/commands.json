@@ -100,7 +100,43 @@
       "endedAt": "2026-12-01T00:08:31Z",
       "exitCode": 0,
       "result": "Ran 189 tests; OK."
+    },
+    {
+      "round": 3,
+      "command": "make docs-check",
+      "phase": "green",
+      "startedAt": "2026-12-01T00:13:39Z",
+      "endedAt": "2026-12-01T00:13:39Z",
+      "exitCode": 0,
+      "result": "docs check OK"
+    },
+    {
+      "round": 3,
+      "command": "python3 Tools/Backlog/validate_package.py",
+      "phase": "green",
+      "startedAt": "2026-12-01T00:13:39Z",
+      "endedAt": "2026-12-01T00:13:40Z",
+      "exitCode": 0,
+      "result": "PACKAGE OK: 228 issues, 5 milestones, 17 epics"
+    },
+    {
+      "round": 3,
+      "command": "python3 -m unittest Tests/Contracts/test_m4_netif_001_interface_selection.py",
+      "phase": "green",
+      "startedAt": "2026-12-01T00:13:40Z",
+      "endedAt": "2026-12-01T00:13:40Z",
+      "exitCode": 0,
+      "result": "Ran 12 tests; OK."
+    },
+    {
+      "round": 3,
+      "command": "python3 -m unittest discover -s Tests/Contracts -p 'test_*.py'",
+      "phase": "green",
+      "startedAt": "2026-12-01T00:13:42Z",
+      "endedAt": "2026-12-01T00:14:53Z",
+      "exitCode": 0,
+      "result": "Ran 189 tests; OK."
     }
   ],
-  "revision": "Revised after the Tier C and security reviews of PR #389 (head 353a442) and the owner's revised decisions; the round-2 commands were run on the revised tree. make verify was not rerun in round 2."
+  "revision": "Round 2 addressed the PR #389 reviews at 353a442; round 3 addressed the re-review notes at 54719c9 (listener-failure grace period, allowLocalEndpointReuse proof, interface kind persistence, 010 script path, status wording). make verify was run in round 1 only."
 }

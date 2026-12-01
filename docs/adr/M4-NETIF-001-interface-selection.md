@@ -165,9 +165,16 @@ of being counted silently.
   the path monitor reports the chosen interface absent, down or unsatisfied, continuously
   for at least 10 seconds. Then the server starts an `.anyInterface` listener on the same
   port. During the 10 seconds it does not listen. A listener `.failed` or `.waiting` is
-  never a trigger by itself: the supervisor consults the path, treats a confirmed absence
-  as above and every other listener failure as fatal, exactly as today. Unknown failures
-  never widen exposure.
+  never a trigger by itself; it is classified as below. Unknown failures never widen
+  exposure.
+- Listener failure classification, in both modes. A scoped listener can fail before the
+  path monitor reports the interface gone (a cable pull). After a listener failure that is
+  not `EADDRINUSE`, the supervisor stops that listener, does not listen, and waits a grace
+  period of at most 2 seconds for a path update. If the path then shows the chosen
+  interface absent, down or unsatisfied, the failure is an interface loss: strict goes to
+  its wait, opt-in fallback starts its 10-second hysteresis (counted from the failure). If
+  the path still shows the interface available when the grace period ends, the failure is
+  fatal, exactly as today.
 - Restore: as soon as the path monitor reports the chosen interface available again, the
   server swaps back to the interface-scoped listener on the same port, with no delay.
   Connections that the fallback listener accepted but that are not live are closed. The
@@ -239,14 +246,19 @@ of being counted silently.
 ## Persistence and precedence
 
 - Mac: the launcher's `config.json` gains `interface` (string; empty or absent means
-  automatic) and `allowInterfaceFallback` (bool; absent means false). The launcher
+  automatic), `allowInterfaceFallback` (bool; absent means false) and `interfaceKind`
+  (the kind the catalog reported when the name was chosen; absent means no kind warning).
+  The launcher
   validates `interface` with the name rule and passes `--interface=<name>` and, when
   opted in, `--allow-interface-fallback`. An invalid stored name stops the launcher from
   starting the server and shows an error; it never turns into automatic silently.
   `MacKVM serve` stays stateless.
 - Linux: `${XDG_CONFIG_HOME:-~/.config}/mackvm/client-settings.json`, in the existing 0700
   `mackvm` directory that also holds the trusted-server pins. It is written only by
-  `mackvm-client settings set-interface <name|auto> [--strict]` (M4-NETIF-005):
+  `mackvm-client settings set-interface <name|auto> [--strict]` (M4-NETIF-005), which
+  also stores the kind the catalog reports for the name at that moment (absent means no
+  kind warning). `mackvm-client settings show` prints the stored name, kind and strict
+  flag as fixed fields for the GUI:
   - write: a 0600 temporary file created with `O_CREAT|O_EXCL|O_NOFOLLOW` in the same
     directory, `fsync`, `rename`, then `fsync` of the directory; the directory mode is
     never loosened;
@@ -286,7 +298,7 @@ M4-NETIF-007 tests; the meanings are:
 | Server | the live session did not arrive on the chosen interface |
 | Client | connecting through the chosen interface |
 | Client | the chosen interface is missing; connecting automatically for this attempt |
-| Client | the chosen interface failed 3 times; connecting automatically until the current session ends |
+| Client | the chosen interface failed 3 times; connecting automatically until a session established this way ends |
 | Client | strict: waiting for the chosen interface |
 | Client | interface settings refused: unsafe file |
 | Client | interface settings unreadable; using automatic selection |
@@ -308,8 +320,9 @@ never the JSON.
   (M4-NETIF-003: stable schema, deterministic order, name, kind and state only, no
   addresses), each shown with its kind. An "Allow fallback to all interfaces" option with a
   warning next to it, off by default.
-- If the chosen name's current kind differs from the kind saved with it, the launcher
-  warns (it does not block): names are not stable identities.
+- If the chosen name's current kind differs from the stored `interfaceKind`, the launcher
+  warns (it does not block): names are not stable identities. The zenity dialog applies
+  the same rule with the kind stored in the settings file.
 - The launcher recognizes state only by an exact match of the fixed status lines and keeps
   the last state category; an unrecognized state shows "status unknown", never "normal".
   Fallback and "not listening" switch the menu-bar symbol to a variant and show a banner
@@ -323,7 +336,8 @@ never the JSON.
 
 - `Apps/Linux/settings/mackvm-client-settings` (bash and zenity) and a `.desktop` entry: a
   status header from `mackvm-client status`, a radiolist of "Automatic" plus the entries
-  from `mackvm-client interfaces` with their kinds, a strict option, then
+  from `mackvm-client interfaces` with their kinds, a warning when the stored kind
+  differs from the current one, a strict option, then
   `settings set-interface`, then a confirmation and
   `systemctl --user try-restart mackvm-client.service`.
 - The script holds no network or protocol logic; it calls the client's commands at
@@ -440,7 +454,8 @@ review as Tier S.
 | Risk | Where | Check |
 |---|---|---|
 | `NWListener` may not honour `requiredInterface` for inbound connections, or `NWPathMonitor.availableInterfaces` may list interfaces that are up but unrouted | M4-NETIF-004 | Negative inbound tests first: scoped to a non-loopback interface, a loopback connection fails; scoped to `lo0`, a connection through a physical interface fails. If `requiredInterface` does not filter, stop and amend this ADR (see Security) |
-| Rebinding the same port on a swap may hit `EADDRINUSE` from the server's own sockets (a live accepted connection, or TIME_WAIT after a session), which this ADR makes fatal | M4-NETIF-004 | RED tests: swap with a live accepted connection, and swap right after a session ends; set `allowLocalEndpointReuse` or prove it unnecessary |
+| Rebinding the same port on a swap may hit `EADDRINUSE` from the server's own sockets (a live accepted connection, or TIME_WAIT after a session), which this ADR makes fatal | M4-NETIF-004 | RED tests: swap with a live accepted connection, and swap right after a session ends. Prefer proving `allowLocalEndpointReuse` unnecessary; if it must be set, it may imply `SO_REUSEPORT`, so the "port taken → fatal" test runs with reuse on, a test shows another process cannot bind the same port, and the security review records the socket options actually set |
+| A scoped listener may fail before the path monitor reports the interface gone, so a strict server would exit on a cable pull | M4-NETIF-002, M4-NETIF-004 | RED test: the listener failure arrives before the path update, and the server waits instead of exiting |
 | Cancelling a listener might end connections it accepted, breaking "keep the live session" | M4-NETIF-004 | A test that restores while a live session exists and checks the session survives |
 | Telling a port in use from an interface loss in `NWListener` states | M4-NETIF-004 | A RED test that binds the port first and expects a fatal exit, not a fallback |
 | The Docker Desktop kernel used for `make verify-linux` may be older than 5.7 | M4-NETIF-006 | Record the kernel version, and that no `--cap-add` was used |

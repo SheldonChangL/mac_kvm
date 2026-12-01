@@ -93,6 +93,7 @@ Exact Files 以外若必須修改，停止並提出 follow-up，不得偷偷擴�
 - [ ] RED：automatic attempt（名稱不存在或 fallback 中）不改變 counter；第 3 次計數失敗後切 automatic；建立的 session 結束後下一次 attempt 回到指定介面且 counter 歸零；新 generation 同樣歸零。
 - [ ] RED：server policy：listener failure 而 path 仍可用 → fatal，不 fallback；path 消失 9.9 秒 → 不 fallback；10 秒 → fallback；path 恢復 → 立即 restore；live session 存在時 restore 仍發生並標記該 session。
 - [ ] RED：strict（server 預設、client opt-in）在所有輸入序列下永不 fallback。
+- [ ] RED：listener failure 先於 path update 到達：≤ 2 秒 grace period 內 path 顯示介面消失 → strict 等待／fallback 開始 hysteresis（自 failure 起算）；grace period 結束時 path 仍可用 → fatal。
 
 ## Automated Tests
 

@@ -60,7 +60,7 @@ Exact Files 以外若必須修改，停止並提出 follow-up，不得偷偷擴�
 ## Scope
 
 - Interface picker（Automatic + `MacKVM interfaces --json`，顯示 kind）與 off-by-default 的 fallback opt-in（旁附警語）
-- config.json 持久化 `interface`／`allowInterfaceFallback`；舊檔 → automatic；以 `--interface=<name>` 單一 token 傳遞
+- config.json 持久化 `interface`／`allowInterfaceFallback`／`interfaceKind`；舊檔 → automatic；以 `--interface=<name>` 單一 token 傳遞
 - 完整比對固定狀態行判斷狀態；fallback／not listening 持續顯示 menu-bar variant + banner；live session 不在指定介面時持續警示並提供「中斷並回到所選介面」（restart serve）
 - 設定變更在下次 start 生效，server 執行中時提供「restart to apply」；不新增個人預設值
 - 只建立或修改「Exact Files」列出的檔案；其他檔案如需變更，先停止並提出 follow-up。
@@ -91,7 +91,7 @@ Exact Files 以外若必須修改，停止並提出 follow-up，不得偷偷擴�
 - [ ] Production logs 與狀態行不包含 interface name、interface index、address、typed text 或 clipboard payload。
 - [ ] 名稱與 `MacKVM interfaces --json` 每個 entry 都以同一 regex 驗證；儲存的名稱無效時拒絕啟動並顯示錯誤，不悄悄改成 automatic。
 - [ ] 無法辨識的狀態顯示「status unknown」，不顯示為正常；一般 log 行不會覆蓋 fallback 狀態。
-- [ ] 所選名稱目前的 kind 與儲存時不同時顯示警告（不阻擋）。
+- [ ] 選定介面時儲存 `interfaceKind`；目前 kind 與 `interfaceKind` 不同時顯示警告（不阻擋）；缺少 `interfaceKind` 時不警告。
 - [ ] config 檔無法 decode 時顯示可見警告，不悄悄丟棄已存的介面設定。
 - [ ] 含介面名稱的 argv log 不寫入檔案或 evidence。
 - [ ] Manual/實機 evidence 已由非執行 Agent 的 reviewer 驗證。

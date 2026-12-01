@@ -9031,6 +9031,7 @@
         "Packages/MacPlatform/Tests/MacPlatformTests/ServerInterfaceOptionsTests.swift",
         "Apps/macOS/MacKVM/ServerConfiguration.swift",
         "Apps/macOS/MacKVM/ServerRuntime.swift",
+        "Apps/macOS/MacKVM/MacKVMApplication.swift",
         "docs/components/M4-NETIF-004-server-listener-supervisor.md",
         "evidence/issues/M4-NETIF-004/security-review.md"
       ],
@@ -9062,7 +9063,7 @@
         "LinuxNetworkInterfaceCatalog（getifaddrs，只在 unit 外的 CLI 使用）；不合名稱規則或名為 `auto` 者不輸出",
         "LinuxClientSettingsStore：`${XDG_CONFIG_HOME:-~/.config}/mackvm/client-settings.json`，O_EXCL|O_NOFOLLOW 0600 暫存檔 + fsync + rename + 目錄 fsync；讀取 O_NOFOLLOW|O_NONBLOCK + fstat 檢查",
         "優先序 flag > file > automatic，整組取用；refused 與 unreadable 各有固定狀態行，皆 → automatic（非 strict）",
-        "`settings set-interface <name|auto> [--strict]`、`interfaces`、`connect --interface=<name> [--strict-interface]`（`status` 屬 007）"
+        "`settings set-interface <name|auto> [--strict]`（同時儲存當下 catalog 回報的 kind）、`settings show`（固定欄位：name、kind、strict）、`interfaces`、`connect --interface=<name> [--strict-interface]`（`status` 屬 007）"
       ],
       "contract_refs": [],
       "source_refs": [
@@ -9202,7 +9203,7 @@
       "goal": "MacKVMLauncher interface picker, fallback opt-in, indicators, disconnect and return",
       "focus": [
         "Interface picker（Automatic + `MacKVM interfaces --json`，顯示 kind）與 off-by-default 的 fallback opt-in（旁附警語）",
-        "config.json 持久化 `interface`／`allowInterfaceFallback`；舊檔 → automatic；以 `--interface=<name>` 單一 token 傳遞",
+        "config.json 持久化 `interface`／`allowInterfaceFallback`／`interfaceKind`；舊檔 → automatic；以 `--interface=<name>` 單一 token 傳遞",
         "完整比對固定狀態行判斷狀態；fallback／not listening 持續顯示 menu-bar variant + banner；live session 不在指定介面時持續警示並提供「中斷並回到所選介面」（restart serve）",
         "設定變更在下次 start 生效，server 執行中時提供「restart to apply」；不新增個人預設值"
       ],
@@ -9352,6 +9353,7 @@
       "size": "M",
       "exact_files": [
         "Tests/SystemTests/Plans/M4-NETIF-010-interface-selection-e2e.md",
+        "Tests/SystemTests/Scripts/M4-NETIF-010-interface-selection-e2e.sh",
         "evidence/e2e/M4-NETIF-010/README.md",
         "evidence/e2e/M4-NETIF-010/result.json"
       ],

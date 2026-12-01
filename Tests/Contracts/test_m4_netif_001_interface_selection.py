@@ -43,6 +43,8 @@ INVARIANTS = (
     "never tear down a live session",
     "at least 10 seconds (hysteresis). Restore has no delay.",
     "The only trigger is path evidence",
+    "waits a grace period of at most 2 seconds for a path update",
+    "`interfaceKind`",
     "Unknown failures never widen exposure.",
     "Restore cannot be held off",
     "A live session is the one session whose handshake completed",

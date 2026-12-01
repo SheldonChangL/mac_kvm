@@ -53,6 +53,7 @@ Mac listener interface scope + supervisor fallback/restore + serve --interface
 - `Packages/MacPlatform/Tests/MacPlatformTests/ServerInterfaceOptionsTests.swift`
 - `Apps/macOS/MacKVM/ServerConfiguration.swift`
 - `Apps/macOS/MacKVM/ServerRuntime.swift`
+- `Apps/macOS/MacKVM/MacKVMApplication.swift`
 - `docs/components/M4-NETIF-004-server-listener-supervisor.md`
 - `evidence/issues/M4-NETIF-004/security-review.md`
 
@@ -96,11 +97,13 @@ Exact Files 以外若必須修改，停止並提出 follow-up，不得偷偷擴�
 - [ ] Production logs 與狀態行不包含 interface name、interface index、address、typed text 或 clipboard payload。
 - [ ] Fresh-context security review 已記錄於 evidence。
 - [ ] RED：先佔用 port → fatal exit，不 fallback。
+- [ ] RED（fake path、fake clock）：拔線時 listener failure 先於 path update 到達 → strict server 進入等待而不是 exit；grace period（≤ 2 秒）後 path 仍可用 → fatal。
 - [ ] RED：fake listener 注入通用 `.failed(ECONNABORTED)` 且 path 可用 → 不啟動 `.anyInterface` listener（fatal，與今天相同）。
 - [ ] RED：strict 序列：介面不在 → 不 listen；出現 → listen；消失 → 停止 listen；全程不啟動 `.anyInterface`。
 - [ ] RED（fake clock）：opt-in fallback 在 path 消失 10 秒後才發生；flap 不洩漏 listener、不同時跑兩個 listener。
 - [ ] RED：fallback 中保持一條未完成 handshake 的連線，path 恢復後仍 restore，該連線被關閉。
-- [ ] RED：restore 時 live session 存活並被標記；swap 時有 live accepted connection、以及 session 剛結束時 swap，都不出現 EADDRINUSE（設 `allowLocalEndpointReuse` 或證明不需要）。
+- [ ] RED：restore 時 live session 存活並被標記；swap 時有 live accepted connection、以及 session 剛結束時 swap，都不出現 EADDRINUSE。
+- [ ] 優先證明 `allowLocalEndpointReuse` 不需要；若必須設定：「先佔 port → fatal」RED test 在 reuse 開啟下執行、另加「server 運作中另一個 process 無法綁同一 port」test，並在 security-review evidence 記錄實際設定的 socket options。
 - [ ] 負向 inbound test：scope 到非 loopback 介面時 loopback 連線失敗；scope 到 `lo0` 時經實體介面連線失敗。若 requiredInterface 不過濾 inbound，停止並修訂 ADR，不得自行改用 requiredLocalEndpoint。
 - [ ] fallback listener 維持 `includePeerToPeer = false`，不新增任何廣告。
 - [ ] 新增固定狀態行：strict not listening、waiting before fallback、fallback listening、a client connected during fallback、back on chosen interface、live session not on chosen interface；皆不含名稱／位址。

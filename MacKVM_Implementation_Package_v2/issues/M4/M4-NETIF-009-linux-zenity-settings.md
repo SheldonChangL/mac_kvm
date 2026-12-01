@@ -95,6 +95,7 @@ Exact Files 以外若必須修改，停止並提出 follow-up，不得偷偷擴�
 - [ ] script 使用 `set -euo pipefail`，以 `while IFS= read -r` 讀取 interfaces 輸出；不用 bash 解析 status JSON。
 - [ ] hostile-name tests：`$(id)`、反引號 `id`、`;`、換行、`<b>x</b>`、`--strict`、`--version`、`auto`、16 bytes 以上、非 UTF-8 bytes、空字串，皆被丟棄且不執行任何指令。
 - [ ] `.desktop` 的 Exec= 為絕對路徑、無 field code，通過 `desktop-file-validate`。
+- [ ] 以 `mackvm-client settings show` 取得儲存的 kind；與目前 kind 不同時在 header 顯示警告（不阻擋），規則與 008 相同；儲存的 kind 為空時不警告。
 - [ ] unit 名稱寫死為 `mackvm-client.service`；確認 22.04 的 zenity 3.42 哪些 dialog 支援 `--no-markup` 並記錄。
 - [ ] Manual/實機 evidence 已由非執行 Agent 的 reviewer 驗證。
 
