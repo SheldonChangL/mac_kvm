@@ -220,9 +220,10 @@ M4-NETIF-001,"ADR: network interface selection, fallback and settings UI",M4,E00
 M4-NETIF-002,KVMCore InterfacePreference + InterfaceFallbackPolicy,M4,E02,P1,S,high,B,M4-NETIF-001,issues/M4/M4-NETIF-002-interface-preference.md
 M4-NETIF-003,Mac interface catalog + MacKVM interfaces [--json],M4,E09,P1,S,medium,B,M4-NETIF-002,issues/M4/M4-NETIF-003-mac-interface-catalog.md
 M4-NETIF-004,Mac listener interface scope + supervisor fallback/restore + serve --interface,M4,E09,P1,M,critical,S,"M4-NETIF-002,M4-NETIF-003",issues/M4/M4-NETIF-004-mac-listener-interface-scope.md
-M4-NETIF-005,"Linux interface catalog, mackvm-client interfaces|settings|status, connect --interface, settings file",M4,E14,P1,M,high,B,M4-NETIF-002,issues/M4/M4-NETIF-005-linux-interface-settings.md
-M4-NETIF-006,LinuxTLSTransport optional interfaceIndex → SO_BINDTOIFINDEX,M4,E14,P1,S,critical,S,M4-NETIF-001,issues/M4/M4-NETIF-006-linux-bind-to-interface.md
-M4-NETIF-007,"Linux runtime: policy-driven attempts, fallback, status file; unit gains AF_NETLINK",M4,E14,P1,M,critical,S,"M4-NETIF-002,M4-NETIF-005,M4-NETIF-006",issues/M4/M4-NETIF-007-linux-runtime-fallback.md
-M4-NETIF-008,"MacKVMLauncher interface picker, strict option, fallback indicator",M4,E15,P1,S,medium,A/H,"M4-NETIF-003,M4-NETIF-004",issues/M4/M4-NETIF-008-launcher-interface-picker.md
+M4-NETIF-005,"Linux interface catalog, mackvm-client interfaces and settings, connect --interface, settings file",M4,E14,P1,M,high,S,M4-NETIF-002,issues/M4/M4-NETIF-005-linux-interface-settings.md
+M4-NETIF-006,"LinuxTLSTransport optional interfaceIndex → SO_BINDTOIFINDEX, TCP/TLS phase split",M4,E14,P1,M,critical,S,M4-NETIF-001,issues/M4/M4-NETIF-006-linux-bind-to-interface.md
+M4-NETIF-007,"Linux runtime: policy-driven attempts, fallback, status file, in-unit resolution without AF_NETLINK",M4,E14,P1,M,critical,S,"M4-NETIF-002,M4-NETIF-005,M4-NETIF-006",issues/M4/M4-NETIF-007-linux-runtime-fallback.md
+M4-NETIF-008,"MacKVMLauncher interface picker, fallback opt-in, indicators, disconnect and return",M4,E15,P1,M,medium,A/H,"M4-NETIF-003,M4-NETIF-004",issues/M4/M4-NETIF-008-launcher-interface-picker.md
 M4-NETIF-009,Linux zenity settings GUI + .desktop + packaging,M4,E15,P1,M,medium,A/H,"M4-NETIF-005,M4-NETIF-007",issues/M4/M4-NETIF-009-linux-zenity-settings.md
-M4-NETIF-010,Owner-hardware E2E: interface selection and fallback,M4,E14,P1,M,high,H,"M4-NETIF-001,M4-NETIF-002,M4-NETIF-003,M4-NETIF-004,M4-NETIF-005,M4-NETIF-006,M4-NETIF-007,M4-NETIF-008,M4-NETIF-009",issues/M4/M4-NETIF-010-interface-selection-e2e.md
+M4-NETIF-011,Evidence tools accept M4-NETIF issue IDs,M4,E01,P1,S,medium,B,M4-NETIF-001,issues/M4/M4-NETIF-011-evidence-id-pattern.md
+M4-NETIF-010,Owner-hardware E2E: interface selection and fallback,M4,E14,P1,M,high,H,"M4-NETIF-001,M4-NETIF-002,M4-NETIF-003,M4-NETIF-004,M4-NETIF-005,M4-NETIF-006,M4-NETIF-007,M4-NETIF-008,M4-NETIF-009,M4-NETIF-011",issues/M4/M4-NETIF-010-interface-selection-e2e.md

@@ -1,6 +1,6 @@
 ---
 id: "M4-NETIF-007"
-title: "Linux runtime: policy-driven attempts, fallback, status file; unit gains AF_NETLINK"
+title: "Linux runtime: policy-driven attempts, fallback, status file, in-unit resolution without AF_NETLINK"
 milestone: "M4 - Cross-platform Beta（macOS / Windows / Linux）"
 epic: "E14 - Linux Platform"
 priority: "P1"
@@ -25,13 +25,13 @@ labels:
   - "reliability"
 ---
 
-# M4-NETIF-007 — Linux runtime: policy-driven attempts, fallback, status file; unit gains AF_NETLINK
+# M4-NETIF-007 — Linux runtime: policy-driven attempts, fallback, status file, in-unit resolution without AF_NETLINK
 
 > 依 [`docs/adr/M4-NETIF-001-interface-selection.md`](../../../docs/adr/M4-NETIF-001-interface-selection.md)（GitHub Issue #379）；本 Issue 為 GitHub Issue #385。
 
 ## Outcome
 
-Linux runtime: policy-driven attempts, fallback, status file; unit gains AF_NETLINK
+Linux runtime: policy-driven attempts, fallback, status file, in-unit resolution without AF_NETLINK
 
 ## Model Routing
 
@@ -48,10 +48,13 @@ Linux runtime: policy-driven attempts, fallback, status file; unit gains AF_NETL
 
 - `Apps/Linux/MacKVMClient/ClientRuntime.swift`
 - `Apps/Linux/MacKVMClient/ClientReport.swift`
+- `Apps/Linux/MacKVMClient/ClientConfiguration.swift`
+- `Apps/Linux/MacKVMClient/main.swift`
 - `Packages/LinuxPlatform/Sources/LinuxPlatform/LinuxClientStatusFile.swift`
+- `Packages/LinuxPlatform/Sources/LinuxPlatform/LinuxInterfaceResolver.swift`
 - `Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxClientStatusFileTests.swift`
+- `Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxInterfaceResolverTests.swift`
 - `Tests/Integration/LinuxClientRuntimeTests.swift`
-- `Apps/Linux/systemd/mackvm-client.service`
 - `docs/platform/linux/M4-NETIF-007-linux-runtime-fallback.md`
 - `evidence/issues/M4-NETIF-007/security-review.md`
 
@@ -63,10 +66,10 @@ Exact Files 以外若必須修改，停止並提出 follow-up，不得偷偷擴�
 
 ## Scope
 
-- ClientRuntime 每次 attempt 依 policy 決定介面；新 ClientStatus cases（固定文字）
-- `$XDG_RUNTIME_DIR/mackvm-client/status`（0700／0600、atomic）
-- unit 的 RestrictAddressFamilies 加入 AF_NETLINK
-- RED：指定介面 + loopback server → 3 次失敗 → fallback → connected；trust-unknown 仍 exit 78 不 fallback；下個 generation 重試指定介面；strict 永不 fallback
+- ClientRuntime 每次 attempt 依 policy 決定介面；unit 內以 if_nametoindex + SIOCGIFFLAGS 或 sysfs 解析；unit 的 RestrictAddressFamilies 不變（不加 AF_NETLINK）
+- 新 ClientStatus cases（固定文字）；`$XDG_RUNTIME_DIR/mackvm-client/status`（不含名稱；目錄與檔案 owner／mode 檢查、O_EXCL|O_NOFOLLOW、atomic）
+- `mackvm-client status`：驗證 status file 後輸出固定文字
+- 記錄 LinuxSystemProbes.network 在 unit 下的實際行為（修改屬另案）
 - 只建立或修改「Exact Files」列出的檔案；其他檔案如需變更，先停止並提出 follow-up。
 - 遵守 E14 與所有 Architecture Guardrails。
 
@@ -93,6 +96,12 @@ Exact Files 以外若必須修改，停止並提出 follow-up，不得偷偷擴�
 - [ ] 行為與 `docs/adr/M4-NETIF-001-interface-selection.md` 一致；偏離時先修訂 ADR。
 - [ ] Architecture checker、lint、build、unit tests 全部通過且沒有新增 warning。
 - [ ] Production logs 與狀態行不包含 interface name、interface index、address、typed text 或 clipboard payload。
+- [ ] RED：指定介面 + loopback server 不可達 → 3 次失敗 → fallback → connected。
+- [ ] RED：fallback 期間建立的 session 結束後，下一次 attempt 使用指定介面且 counter 歸零；新 ReconnectManager generation 亦同。
+- [ ] RED：trust-unknown 仍 exit 78、無 fallback；TLS stall 不計數；strict 永不 fallback。
+- [ ] RED：所有 CoreErrorCode 的計數表 test（exhaustive switch，無 default）。
+- [ ] RED：XDG_RUNTIME_DIR 為相對路徑、他人擁有或 mode 錯誤 → 不寫 status file；status file 內容不含介面名稱。
+- [ ] 在真實 user unit 下驗證 if_nametoindex 與 up/down 解析可用，且 unit 未加入 AF_NETLINK。
 - [ ] Fresh-context security review 已記錄於 evidence。
 
 ## Automated Tests

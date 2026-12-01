@@ -60,7 +60,7 @@ Exact Files 以外若必須修改，停止並提出 follow-up，不得偷偷擴�
 
 - MacNetworkInterfaceCatalog：getifaddrs 列表 + NWPathMonitor name → NWInterface，藏在 protocol 後
 - `MacKVM interfaces [--json]`：穩定 schema、決定性排序、只含 name／kind／state，不含 address
-- 不合名稱規則的介面不輸出；fake probe 的 RED tests
+- 不合名稱規則或名為 `auto` 的介面不輸出
 - 只建立或修改「Exact Files」列出的檔案；其他檔案如需變更，先停止並提出 follow-up。
 - 遵守 E09 與所有 Architecture Guardrails。
 
@@ -87,6 +87,8 @@ Exact Files 以外若必須修改，停止並提出 follow-up，不得偷偷擴�
 - [ ] 行為與 `docs/adr/M4-NETIF-001-interface-selection.md` 一致；偏離時先修訂 ADR。
 - [ ] Architecture checker、lint、build、unit tests 全部通過且沒有新增 warning。
 - [ ] Production logs 與狀態行不包含 interface name、interface index、address、typed text 或 clipboard payload。
+- [ ] RED（fake probe）：輸出依 name 排序、schema 固定、不含任何 address 欄位；hostile 名稱（`-x`、`auto`、16 bytes）被丟棄。
+- [ ] JSON encoding 與名稱過濾位於 MacPlatform 並由 MacPlatformTests 覆蓋；app target 只做 wiring。
 
 ## Automated Tests
 

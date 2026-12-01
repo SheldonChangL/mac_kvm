@@ -1,12 +1,12 @@
 ---
 id: "M4-NETIF-005"
-title: "Linux interface catalog, mackvm-client interfaces|settings|status, connect --interface, settings file"
+title: "Linux interface catalog, mackvm-client interfaces and settings, connect --interface, settings file"
 milestone: "M4 - Cross-platform Beta（macOS / Windows / Linux）"
 epic: "E14 - Linux Platform"
 priority: "P1"
 size: "M"
 risk: "high"
-execution_tier: "B"
+execution_tier: "S"
 low_model_autonomous_merge: false
 depends_on:
   - "M4-NETIF-002"
@@ -19,21 +19,21 @@ labels:
   - "epic:E14"
   - "priority:P1"
   - "risk:high"
-  - "tier:B"
-  - "linux"
+  - "tier:S"
+  - "security"
 ---
 
-# M4-NETIF-005 — Linux interface catalog, mackvm-client interfaces|settings|status, connect --interface, settings file
+# M4-NETIF-005 — Linux interface catalog, mackvm-client interfaces and settings, connect --interface, settings file
 
 > 依 [`docs/adr/M4-NETIF-001-interface-selection.md`](../../../docs/adr/M4-NETIF-001-interface-selection.md)（GitHub Issue #379）；本 Issue 為 GitHub Issue #383。
 
 ## Outcome
 
-Linux interface catalog, mackvm-client interfaces|settings|status, connect --interface, settings file
+Linux interface catalog, mackvm-client interfaces and settings, connect --interface, settings file
 
 ## Model Routing
 
-- **B**：可由輕量模型實作，但必須由較強模型或工程師完整 review。
+- **S**：Security-critical；必須安全 review，不得由低階模型自主 merge。
 
 **規則：** 任何模型都不得自主 merge；C/S/H 任務尤其需要指定 reviewer 或實機驗證。
 
@@ -49,8 +49,11 @@ Linux interface catalog, mackvm-client interfaces|settings|status, connect --int
 - `Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxNetworkInterfaceCatalogTests.swift`
 - `Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxClientSettingsStoreTests.swift`
 - `Apps/Linux/MacKVMClient/ClientConfiguration.swift`
+- `Apps/Linux/MacKVMClient/ClientReport.swift`
 - `Apps/Linux/MacKVMClient/main.swift`
+- `Tests/Integration/LinuxClientRuntimeTests.swift`
 - `docs/platform/linux/M4-NETIF-005-linux-interface-settings.md`
+- `evidence/issues/M4-NETIF-005/security-review.md`
 
 Exact Files 以外若必須修改，停止並提出 follow-up，不得偷偷擴大 PR。
 
@@ -60,10 +63,10 @@ Exact Files 以外若必須修改，停止並提出 follow-up，不得偷偷擴�
 
 ## Scope
 
-- LinuxNetworkInterfaceCatalog；不合名稱規則者不輸出
-- LinuxClientSettingsStore：`${XDG_CONFIG_HOME:-~/.config}/mackvm/client-settings.json`，0600、atomic，拒絕 symlink／他人擁有／group-world writable
-- 優先序 flag > file > automatic；壞檔 → automatic（非 strict）+ 狀態行
-- `settings set-interface <name|auto> [--strict]`、`interfaces`、`status`、`connect --interface [--strict-interface]`；檔案處理需 security look
+- LinuxNetworkInterfaceCatalog（getifaddrs，只在 unit 外的 CLI 使用）；不合名稱規則或名為 `auto` 者不輸出
+- LinuxClientSettingsStore：`${XDG_CONFIG_HOME:-~/.config}/mackvm/client-settings.json`，O_EXCL|O_NOFOLLOW 0600 暫存檔 + fsync + rename + 目錄 fsync；讀取 O_NOFOLLOW|O_NONBLOCK + fstat 檢查
+- 優先序 flag > file > automatic，整組取用；refused 與 unreadable 各有固定狀態行，皆 → automatic（非 strict）
+- `settings set-interface <name|auto> [--strict]`、`interfaces`、`connect --interface=<name> [--strict-interface]`（`status` 屬 007）
 - 只建立或修改「Exact Files」列出的檔案；其他檔案如需變更，先停止並提出 follow-up。
 - 遵守 E14 與所有 Architecture Guardrails。
 
@@ -90,6 +93,11 @@ Exact Files 以外若必須修改，停止並提出 follow-up，不得偷偷擴�
 - [ ] 行為與 `docs/adr/M4-NETIF-001-interface-selection.md` 一致；偏離時先修訂 ADR。
 - [ ] Architecture checker、lint、build、unit tests 全部通過且沒有新增 warning。
 - [ ] Production logs 與狀態行不包含 interface name、interface index、address、typed text 或 clipboard payload。
+- [ ] RED：拒讀 symlink、FIFO、他人擁有、group／world writable、> 4 KiB 的檔案，以及 owner／mode 不對的 `mackvm` 目錄；`~/.config` 本身是 symlink 時仍可讀。
+- [ ] RED：寫入不放寬目錄權限，暫存檔以 O_EXCL|O_NOFOLLOW 建立；automatic 存成空或不存在的欄位，不存 `auto`。
+- [ ] RED：`--interface auto --strict-interface`、`settings set-interface auto --strict`、`--strict-interface` 單獨、`--interface <name>` 兩個 token 皆 exit 64。
+- [ ] RED：flag 存在時不讀 file 的任一欄位；壞檔與被拒檔分別產生兩條不同的固定狀態行。
+- [ ] Fresh-context security review（檔案處理）已記錄於 evidence。
 
 ## Automated Tests
 

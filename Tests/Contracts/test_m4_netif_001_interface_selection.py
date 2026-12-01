@@ -14,7 +14,8 @@ INDEX = PACKAGE_ROOT / "issues_index.csv"
 EXECUTION_ORDER = PACKAGE_ROOT / "EXECUTION_ORDER.md"
 NOTE = "docs/adr/M4-NETIF-001-interface-selection.md"
 
-SERIES = tuple(f"M4-NETIF-{number:03d}" for number in range(1, 11))
+SERIES = tuple(f"M4-NETIF-{number:03d}" for number in range(1, 12))
+UNIT = REPOSITORY_ROOT / "Apps/Linux/systemd/mackvm-client.service"
 
 # The issue map the ADR freezes: tier and direct dependencies.
 ISSUE_MAP = {
@@ -22,49 +23,74 @@ ISSUE_MAP = {
     "M4-NETIF-002": ("B", ("M4-NETIF-001",)),
     "M4-NETIF-003": ("B", ("M4-NETIF-002",)),
     "M4-NETIF-004": ("S", ("M4-NETIF-002", "M4-NETIF-003")),
-    "M4-NETIF-005": ("B", ("M4-NETIF-002",)),
+    "M4-NETIF-005": ("S", ("M4-NETIF-002",)),
     "M4-NETIF-006": ("S", ("M4-NETIF-001",)),
     "M4-NETIF-007": ("S", ("M4-NETIF-002", "M4-NETIF-005", "M4-NETIF-006")),
     "M4-NETIF-008": ("A/H", ("M4-NETIF-003", "M4-NETIF-004")),
     "M4-NETIF-009": ("A/H", ("M4-NETIF-005", "M4-NETIF-007")),
-    "M4-NETIF-010": ("H", SERIES[:9]),
+    "M4-NETIF-011": ("B", ("M4-NETIF-001",)),
+    "M4-NETIF-010": ("H", SERIES[:9] + ("M4-NETIF-011",)),
 }
 
 # Owner decisions and the invariants later PRs must not drift from.
 INVARIANTS = (
     "Accepted on 2026-12-01",
     "GitHub Issue #379",
-    "Fallback to automatic selection is on by default",
-    "strict mode, \"never fall back\"",
+    "revised the same day after the Tier C and security reviews of PR #389",
+    "On the Mac server a chosen interface is strict by default",
+    "Fallback to all interfaces is opt-in, with a warning",
+    "On the Linux client fallback to automatic selection is on by default",
     "never tear down a live session",
+    "at least 10 seconds (hysteresis). Restore has no delay.",
+    "The only trigger is path evidence",
+    "Unknown failures never widen exposure.",
+    "Restore cannot be held off",
+    "A live session is the one session whose handshake completed",
+    "disconnect and return to the chosen interface",
+    "A settings change applies by restarting the server or the client",
+    "The Mac GUI extends `Tools/MacKVMLauncher` in place",
     "Linux GUI: a zenity dialog",
-    "1–15 bytes of `[A-Za-z0-9._-]`",
+    "The work is a new M4-NETIF series",
+    "`[A-Za-z0-9][A-Za-z0-9._-]{0,14}`",
+    "`auto` is reserved",
+    "`--interface=<name>`",
     "NWParameters.requiredInterface",
     "Port in use stays fatal",
     "`--interface` with `--loopback-only` is a usage error: exit 64",
-    "no session is live",
+    "`allowLocalEndpointReuse`",
     "`SO_BINDTOIFINDEX` (`SOL_SOCKET`, option 62)",
+    "The index must be greater than 0",
     "Linux 5.0 or later",
     "5.7 or later",
     "the threshold is 3",
     "Trust and TLS failures never count",
     "A trust failure still exits 78 with no fallback",
-    "a new reconnect generation prefers the chosen interface again",
-    "flag > settings file > automatic",
-    "file mode 0600",
-    "`systemctl --user try-restart mackvm-client`",
+    "at the first attempt after an established session ends, and at the start of every new `ReconnectManager` generation",
+    "A TCP connection that the peer accepts and then leaves silent therefore ends in `timeout(.handshake)`",
+    "An automatic attempt never changes the counter",
+    "flag > settings file > automatic, taken as one unit",
+    "`O_CREAT|O_EXCL|O_NOFOLLOW`",
+    "`systemctl --user try-restart mackvm-client.service`",
     "never carry an interface name, an interface index or an address",
-    "`AF_NETLINK` is added to `RestrictAddressFamilies`",
+    "`AF_NETLINK` is not added to the client's systemd unit",
     "No new listening sockets",
     "Hostile interface names",
+    "The server does not authenticate the client",
     "Exposure widening on server fallback",
-    "Strict mode is the mitigation",
+    "Strict mode is the mitigation, and on the server it is the default",
+    "is not interface isolation under the macOS weak host model",
     "TLS pinning and the allowlist are unchanged",
 )
 COUNTED = ("`transport(.unavailable)`", "`transport(.refused)`", "`timeout(.connect)`")
 NEVER_COUNTED = ("every `security` code", "every `cancellation`", "every `protocol` code",
-                 "`timeout(.handshake)`")
-REJECTED = ("Swift with GTK3", "Python with GTK", "A localhost web UI", "A tray icon")
+                 "`timeout(.handshake)`", "`transport(.disconnected)`", "`transport(.reset)`")
+KNOWN_ISSUES = ("`serverBinary`", "`clientSSHHost` beginning with `-`", "still say 217 issues")
+NAME_RULE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,14}")
+NAMES_ACCEPTED = ("en0", "eth0", "lo0", "wlan0.1", "a")
+NAMES_REJECTED = ("", ".", "..", "-x", "--strict", "--loopback-only", "--version", "_x",
+                  "en0;id", "$(id)", "a" * 16)
+REJECTED = ("Swift with GTK3", "Python with GTK", "A localhost web UI", "A tray icon",
+            "`AF_NETLINK` in the unit")
 SECTIONS = (
     "## Context",
     "## Preference model",
@@ -75,6 +101,7 @@ SECTIONS = (
     "## GUI",
     "### Rejected alternatives",
     "## Security considerations",
+    "## Known issues outside this series",
     "## Issue map",
     "## Risks to check early",
     "## Rollback",
@@ -146,7 +173,7 @@ class M4Netif001InterfaceSelectionTests(unittest.TestCase):
         counted_start = text.index("Counted failures")
         never_start = text.index("Never counted")
         counted = text[counted_start:never_start]
-        never = text[never_start:text.index("- Threshold:", never_start)]
+        never = text[never_start:text.index("- Missing name:", never_start)]
         for code in COUNTED:
             self.assertIn(code, counted)
             self.assertNotIn(code, never)
@@ -185,13 +212,34 @@ class M4Netif001InterfaceSelectionTests(unittest.TestCase):
                 self.assertIn(NOTE, issue["source_refs"])
                 self.assertFalse(issue["low_model_autonomous_merge"])
 
-    def test_series_comes_after_every_issue_it_does_not_depend_on(self):
+    def test_series_orders_follow_their_dependencies(self):
         issues = manifest_issues()
-        orders = [issues[issue_id]["topological_order"] for issue_id in SERIES]
-        self.assertEqual(orders, sorted(orders))
+        orders = [issue["topological_order"] for issue in issues.values()]
         self.assertEqual(len(set(orders)), len(orders))
-        others = [issue["topological_order"] for issue_id, issue in issues.items() if issue_id not in SERIES]
-        self.assertLess(max(others), min(orders))
+        for issue_id in SERIES:
+            issue = issues[issue_id]
+            for dependency in issue["depends_on"]:
+                with self.subTest(issue=issue_id, dependency=dependency):
+                    self.assertLess(issues[dependency]["topological_order"], issue["topological_order"])
+
+    def test_name_rule_rejects_option_like_and_hostile_names(self):
+        self.assertIn(f"`{NAME_RULE.pattern}`", adr_text())
+        for name in NAMES_ACCEPTED:
+            self.assertIsNotNone(NAME_RULE.fullmatch(name), name)
+        for name in NAMES_REJECTED:
+            self.assertIsNone(NAME_RULE.fullmatch(name), name)
+
+    def test_unit_keeps_its_address_families(self):
+        families = re.search(r"(?m)^RestrictAddressFamilies=(.*)$", UNIT.read_text(encoding="utf-8"))
+        self.assertIsNotNone(families)
+        self.assertNotIn("AF_NETLINK", families.group(1))
+        self.assertIn("`AF_UNIX AF_INET AF_INET6`", adr_text())
+
+    def test_known_issues_are_recorded_with_owners(self):
+        text = adr_text()
+        section = text[text.index("## Known issues outside this series"):text.index("## Issue map")]
+        for item in KNOWN_ISSUES:
+            self.assertIn(item, section)
 
     def test_no_addresses_in_adr_or_series_issue_files(self):
         issues = manifest_issues()

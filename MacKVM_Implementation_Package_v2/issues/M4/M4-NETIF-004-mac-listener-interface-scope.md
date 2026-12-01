@@ -47,8 +47,10 @@ Mac listener interface scope + supervisor fallback/restore + serve --interface
 
 - `Packages/MacPlatform/Sources/MacPlatform/MacTLSServerListener.swift`
 - `Packages/MacPlatform/Sources/MacPlatform/ServerListenerSupervisor.swift`
+- `Packages/MacPlatform/Sources/MacPlatform/ServerInterfaceOptions.swift`
 - `Packages/MacPlatform/Tests/MacPlatformTests/MacTLSServerListenerTests.swift`
 - `Packages/MacPlatform/Tests/MacPlatformTests/ServerListenerSupervisorTests.swift`
+- `Packages/MacPlatform/Tests/MacPlatformTests/ServerInterfaceOptionsTests.swift`
 - `Apps/macOS/MacKVM/ServerConfiguration.swift`
 - `Apps/macOS/MacKVM/ServerRuntime.swift`
 - `docs/components/M4-NETIF-004-server-listener-supervisor.md`
@@ -62,10 +64,10 @@ Exact Files 以外若必須修改，停止並提出 follow-up，不得偷偷擴�
 
 ## Scope
 
-- MacTLSServerListenerScope.interface(NWInterface) 以 requiredInterface 實作
-- ServerListenerSupervisor：同一 port fallback 到 anyInterface；session 不 live 時才 restore
-- port in use（EADDRINUSE）仍 fatal，須與 interface loss 區分
-- `serve --interface <name> [--strict-interface]`；與 --loopback-only 併用 exit 64；狀態行固定文字、無名稱／位址
+- MacTLSServerListenerScope.interface(NWInterface) 以 requiredInterface 實作（確認 Equatable／Sendable）
+- ServerListenerSupervisor：預設 strict（不在時不 listen、等待）；`--allow-interface-fallback` 時 path evidence 持續 ≥ 10 秒才 fallback；restore 不延遲、保留並標記 live session、關閉非 live 連線
+- port in use（EADDRINUSE）仍 fatal；其他 listener failure 不擴大暴露面
+- `serve --interface=<name> [--allow-interface-fallback]`；與 --loopback-only 併用或 modifier 單獨出現 exit 64；狀態行固定文字
 - 只建立或修改「Exact Files」列出的檔案；其他檔案如需變更，先停止並提出 follow-up。
 - 遵守 E09 與所有 Architecture Guardrails。
 
@@ -93,6 +95,16 @@ Exact Files 以外若必須修改，停止並提出 follow-up，不得偷偷擴�
 - [ ] Architecture checker、lint、build、unit tests 全部通過且沒有新增 warning。
 - [ ] Production logs 與狀態行不包含 interface name、interface index、address、typed text 或 clipboard payload。
 - [ ] Fresh-context security review 已記錄於 evidence。
+- [ ] RED：先佔用 port → fatal exit，不 fallback。
+- [ ] RED：fake listener 注入通用 `.failed(ECONNABORTED)` 且 path 可用 → 不啟動 `.anyInterface` listener（fatal，與今天相同）。
+- [ ] RED：strict 序列：介面不在 → 不 listen；出現 → listen；消失 → 停止 listen；全程不啟動 `.anyInterface`。
+- [ ] RED（fake clock）：opt-in fallback 在 path 消失 10 秒後才發生；flap 不洩漏 listener、不同時跑兩個 listener。
+- [ ] RED：fallback 中保持一條未完成 handshake 的連線，path 恢復後仍 restore，該連線被關閉。
+- [ ] RED：restore 時 live session 存活並被標記；swap 時有 live accepted connection、以及 session 剛結束時 swap，都不出現 EADDRINUSE（設 `allowLocalEndpointReuse` 或證明不需要）。
+- [ ] 負向 inbound test：scope 到非 loopback 介面時 loopback 連線失敗；scope 到 `lo0` 時經實體介面連線失敗。若 requiredInterface 不過濾 inbound，停止並修訂 ADR，不得自行改用 requiredLocalEndpoint。
+- [ ] fallback listener 維持 `includePeerToPeer = false`，不新增任何廣告。
+- [ ] 新增固定狀態行：strict not listening、waiting before fallback、fallback listening、a client connected during fallback、back on chosen interface、live session not on chosen interface；皆不含名稱／位址。
+- [ ] 參數解析（exit 64 規則）以 MacPlatform 內的純函式實作並有 unit tests。
 
 ## Automated Tests
 

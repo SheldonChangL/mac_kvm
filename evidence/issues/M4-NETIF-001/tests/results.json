@@ -46,6 +46,44 @@
       "testsRun": 186,
       "failures": 0,
       "errors": 0
+    },
+    {
+      "phase": "green",
+      "round": 2,
+      "command": "python3 -m unittest Tests/Contracts/test_m4_netif_001_interface_selection.py -v",
+      "startedAt": "2026-12-01T00:07:21Z",
+      "endedAt": "2026-12-01T00:07:21Z",
+      "exitCode": 0,
+      "status": "passed",
+      "testsRun": 12,
+      "failures": 0,
+      "errors": 0,
+      "tests": [
+        "test_adr_freezes_owner_decisions_and_invariants",
+        "test_adr_has_every_required_section",
+        "test_adr_issue_map_matches_the_frozen_map",
+        "test_counted_and_never_counted_failures_are_disjoint",
+        "test_dependency_graph_stays_acyclic",
+        "test_known_issues_are_recorded_with_owners",
+        "test_name_rule_rejects_option_like_and_hostile_names",
+        "test_no_addresses_in_adr_or_series_issue_files",
+        "test_rejected_gui_alternatives_carry_reasons",
+        "test_series_agrees_in_every_backlog_record",
+        "test_series_orders_follow_their_dependencies",
+        "test_unit_keeps_its_address_families"
+      ]
+    },
+    {
+      "phase": "green",
+      "round": 2,
+      "command": "python3 -m unittest discover -s Tests/Contracts -p 'test_*.py'",
+      "startedAt": "2026-12-01T00:07:24Z",
+      "endedAt": "2026-12-01T00:08:31Z",
+      "exitCode": 0,
+      "status": "passed",
+      "testsRun": 189,
+      "failures": 0,
+      "errors": 0
     }
   ]
 }

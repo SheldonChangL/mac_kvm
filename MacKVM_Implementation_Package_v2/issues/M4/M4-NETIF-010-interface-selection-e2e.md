@@ -18,6 +18,7 @@ depends_on:
   - "M4-NETIF-007"
   - "M4-NETIF-008"
   - "M4-NETIF-009"
+  - "M4-NETIF-011"
 contract_refs:
   []
 source_refs:
@@ -47,7 +48,7 @@ Owner-hardware E2E: interface selection and fallback
 
 ## Preconditions
 
-- 所有 dependencies 已完成：M4-NETIF-001, M4-NETIF-002, M4-NETIF-003, M4-NETIF-004, M4-NETIF-005, M4-NETIF-006, M4-NETIF-007, M4-NETIF-008, M4-NETIF-009。
+- 所有 dependencies 已完成：M4-NETIF-001, M4-NETIF-002, M4-NETIF-003, M4-NETIF-004, M4-NETIF-005, M4-NETIF-006, M4-NETIF-007, M4-NETIF-008, M4-NETIF-009, M4-NETIF-011。
 - `docs/adr/M4-NETIF-001-interface-selection.md` 已 merge。
 
 ## Exact Files
@@ -65,8 +66,8 @@ Exact Files 以外若必須修改，停止並提出 follow-up，不得偷偷擴�
 ## Scope
 
 - Mac（Ethernet + Wi-Fi）與 Ubuntu x86_64 client：兩端各選每個介面
-- 閒置與連線中拔除指定連結；兩端 GUI 觀察 fallback；插回驗證 restore 規則
-- strict mode；config 中錯誤名稱；systemd 下的 enumeration
+- 閒置與連線中拔除指定連結；server strict 預設與 opt-in fallback（10 秒 hysteresis）；client fallback 與 strict；插回驗證 restore 與 return point
+- config 中錯誤名稱；systemd 下的解析（unit 無 AF_NETLINK）
 - 只建立或修改「Exact Files」列出的檔案；其他檔案如需變更，先停止並提出 follow-up。
 - 遵守 E14 與所有 Architecture Guardrails。
 
@@ -93,6 +94,10 @@ Exact Files 以外若必須修改，停止並提出 follow-up，不得偷偷擴�
 - [ ] 行為與 `docs/adr/M4-NETIF-001-interface-selection.md` 一致；偏離時先修訂 ADR。
 - [ ] Architecture checker、lint、build、unit tests 全部通過且沒有新增 warning。
 - [ ] Production logs 與狀態行不包含 interface name、interface index、address、typed text 或 clipboard payload。
+- [ ] server strict + 有線：從 Wi-Fi 對端連 port 被拒或逾時，結果寫進 result.json。
+- [ ] opt-in fallback 中由第二台機器先佔 slot：GUI 持續警示；restore 後該 session 保留並標記，「中斷並回到所選介面」可用。
+- [ ] fallback 中未認證或未完成 handshake 的連線不阻擋 restore。
+- [ ] evidence 遮蔽含 MAC 的介面名稱（如 `enx` 加 12 個 hex），不含 address、host name、user name。
 - [ ] Manual/實機 evidence 已由非執行 Agent 的 reviewer 驗證。
 
 ## Automated Tests
@@ -106,6 +111,7 @@ Exact Files 以外若必須修改，停止並提出 follow-up，不得偷偷擴�
 
 ```bash
 make verify-linux ISSUE=M4-NETIF-010
+make e2e ISSUE=M4-NETIF-010
 python3 Tools/Backlog/validate_package.py
 make architecture-check
 ```

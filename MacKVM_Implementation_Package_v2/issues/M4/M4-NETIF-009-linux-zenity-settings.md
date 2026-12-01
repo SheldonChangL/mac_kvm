@@ -62,10 +62,10 @@ Exact Files 以外若必須修改，停止並提出 follow-up，不得偷偷擴�
 
 ## Scope
 
-- `Apps/Linux/settings/mackvm-client-settings`（bash + zenity）與 .desktop：狀態 header、radiolist、strict、set-interface、確認後 `systemctl --user try-restart mackvm-client`
-- 名稱以獨立參數傳遞、不 eval、停用 markup
+- `Apps/Linux/settings/mackvm-client-settings`（bash + zenity）與 .desktop：`mackvm-client status` header、radiolist（含 kind）、strict、set-interface、確認後 `systemctl --user try-restart mackvm-client.service`
+- script 端再驗證名稱、array 傳參、`--` 之後傳名稱、無 eval／sh -c、`--no-markup`、絕對路徑 `~/.local/bin/mackvm-client`
 - 加入 dist-linux artifact 與 runtime deps（zenity）
-- 以 stub zenity／systemctl／mackvm-client 的 headless tests，含 hostile interface names
+- 以 stub zenity／systemctl／mackvm-client 的 headless tests
 - 只建立或修改「Exact Files」列出的檔案；其他檔案如需變更，先停止並提出 follow-up。
 - 遵守 E15 與所有 Architecture Guardrails。
 
@@ -92,6 +92,10 @@ Exact Files 以外若必須修改，停止並提出 follow-up，不得偷偷擴�
 - [ ] 行為與 `docs/adr/M4-NETIF-001-interface-selection.md` 一致；偏離時先修訂 ADR。
 - [ ] Architecture checker、lint、build、unit tests 全部通過且沒有新增 warning。
 - [ ] Production logs 與狀態行不包含 interface name、interface index、address、typed text 或 clipboard payload。
+- [ ] script 使用 `set -euo pipefail`，以 `while IFS= read -r` 讀取 interfaces 輸出；不用 bash 解析 status JSON。
+- [ ] hostile-name tests：`$(id)`、反引號 `id`、`;`、換行、`<b>x</b>`、`--strict`、`--version`、`auto`、16 bytes 以上、非 UTF-8 bytes、空字串，皆被丟棄且不執行任何指令。
+- [ ] `.desktop` 的 Exec= 為絕對路徑、無 field code，通過 `desktop-file-validate`。
+- [ ] unit 名稱寫死為 `mackvm-client.service`；確認 22.04 的 zenity 3.42 哪些 dialog 支援 `--no-markup` 並記錄。
 - [ ] Manual/實機 evidence 已由非執行 Agent 的 reviewer 驗證。
 
 ## Automated Tests

@@ -1,10 +1,10 @@
 ---
 id: "M4-NETIF-006"
-title: "LinuxTLSTransport optional interfaceIndex → SO_BINDTOIFINDEX"
+title: "LinuxTLSTransport optional interfaceIndex → SO_BINDTOIFINDEX, TCP/TLS phase split"
 milestone: "M4 - Cross-platform Beta（macOS / Windows / Linux）"
 epic: "E14 - Linux Platform"
 priority: "P1"
-size: "S"
+size: "M"
 risk: "critical"
 execution_tier: "S"
 low_model_autonomous_merge: false
@@ -23,13 +23,13 @@ labels:
   - "security"
 ---
 
-# M4-NETIF-006 — LinuxTLSTransport optional interfaceIndex → SO_BINDTOIFINDEX
+# M4-NETIF-006 — LinuxTLSTransport optional interfaceIndex → SO_BINDTOIFINDEX, TCP/TLS phase split
 
 > 依 [`docs/adr/M4-NETIF-001-interface-selection.md`](../../../docs/adr/M4-NETIF-001-interface-selection.md)（GitHub Issue #379）；本 Issue 為 GitHub Issue #384。
 
 ## Outcome
 
-LinuxTLSTransport optional interfaceIndex → SO_BINDTOIFINDEX
+LinuxTLSTransport optional interfaceIndex → SO_BINDTOIFINDEX, TCP/TLS phase split
 
 ## Model Routing
 
@@ -57,9 +57,9 @@ Exact Files 以外若必須修改，停止並提出 follow-up，不得偷偷擴�
 
 ## Scope
 
-- 可選 interfaceIndex，以 NIO socket option 在 SOL_SOCKET 設 SO_BINDTOIFINDEX（Glibc 缺時本地定義 62）
-- EPERM／ENODEV／invalid index → transport(.unavailable)，不洩漏 channel
-- Container RED tests：綁 lo + loopback server 可連；綁非 loopback 介面 + loopback server 快速失敗
+- 可選 interfaceIndex（> 0），以 NIO socket option 在 SOL_SOCKET 對每個 socket（IPv4／IPv6）設 SO_BINDTOIFINDEX（Glibc 缺時本地定義 62）；strict 用 getsockopt 驗證
+- TCP／TLS phase 切分：TCP 建立後的失敗只回 timeout(.handshake)、security(*)、transport(.disconnected) 或 transport(.reset)；保留既有 retry disposition
+- index 0、EPERM、ENODEV、invalid index → transport(.unavailable)，不洩漏 channel；錯誤不含 errno 文字或介面名稱
 - 記錄 kernel version 與未使用 --cap-add
 - 只建立或修改「Exact Files」列出的檔案；其他檔案如需變更，先停止並提出 follow-up。
 - 遵守 E14 與所有 Architecture Guardrails。
@@ -87,6 +87,10 @@ Exact Files 以外若必須修改，停止並提出 follow-up，不得偷偷擴�
 - [ ] 行為與 `docs/adr/M4-NETIF-001-interface-selection.md` 一致；偏離時先修訂 ADR。
 - [ ] Architecture checker、lint、build、unit tests 全部通過且沒有新增 warning。
 - [ ] Production logs 與狀態行不包含 interface name、interface index、address、typed text 或 clipboard payload。
+- [ ] RED：server 接受 TCP 但不回應 TLS → timeout(.handshake)，不是 timeout(.connect)（不計數）。
+- [ ] RED：index 0 → transport(.unavailable)，socket 沒有被以 unbound 狀態連線。
+- [ ] RED：綁 lo + loopback server 可連；綁不存在的 index → ENODEV 快速失敗；綁非 loopback 介面 + loopback server → 在 timeout 內以 counted code 失敗（不假設快速失敗）。
+- [ ] RED：dual-stack 目標時每個 channel 都套用 socket option；strict 下 getsockopt 驗證不符時 attempt 失敗。
 - [ ] Fresh-context security review 已記錄於 evidence。
 
 ## Automated Tests

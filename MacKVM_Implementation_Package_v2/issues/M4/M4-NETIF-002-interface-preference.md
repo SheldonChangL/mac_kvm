@@ -58,10 +58,10 @@ Exact Files 以外若必須修改，停止並提出 follow-up，不得偷偷擴�
 
 ## Scope
 
-- InterfacePreference（.automatic / .named + strict），名稱 1–15 bytes `[A-Za-z0-9._-]`
-- InterfaceFallbackPolicy：missing → automatic；3 次計數失敗 → 本 reconnect generation 改 automatic；成功歸零
-- security／cancellation／protocol／handshake 永不計數；新 generation 回到指定介面
-- Server restore 在 session live 時阻擋；strict 永不 fallback
+- InterfacePreference（.automatic / .named(name, fallback:)）；名稱 `[A-Za-z0-9][A-Za-z0-9._-]{0,14}`；`auto` 保留
+- Client policy：只有使用指定介面的 attempt 的 connect-phase 失敗計數；3 次 → automatic；session 結束後與每個新 ReconnectManager generation 回到指定介面並歸零
+- Server policy：fallback 只由 path evidence 持續 ≥ 10 秒觸發；restore 不延遲；live session 定義；strict 永不 fallback
+- 錯誤分類用不含 `default` 的 exhaustive switch
 - 只建立或修改「Exact Files」列出的檔案；其他檔案如需變更，先停止並提出 follow-up。
 - 遵守 E02 與所有 Architecture Guardrails。
 
@@ -88,6 +88,11 @@ Exact Files 以外若必須修改，停止並提出 follow-up，不得偷偷擴�
 - [ ] 行為與 `docs/adr/M4-NETIF-001-interface-selection.md` 一致；偏離時先修訂 ADR。
 - [ ] Architecture checker、lint、build、unit tests 全部通過且沒有新增 warning。
 - [ ] Production logs 與狀態行不包含 interface name、interface index、address、typed text 或 clipboard payload。
+- [ ] RED：名稱規則拒絕 `-x`、`.`、`..`、`--strict`、`--loopback-only`、16 bytes、空字串；接受 `en0`、`eth0`、`lo0`、`wlan0.1`。
+- [ ] RED：counted 只含 transport(.unavailable)、transport(.refused)、timeout(.connect)；security／cancellation／protocol／timeout(.handshake)／transport(.disconnected)／transport(.reset) 不改變 counter。
+- [ ] RED：automatic attempt（名稱不存在或 fallback 中）不改變 counter；第 3 次計數失敗後切 automatic；建立的 session 結束後下一次 attempt 回到指定介面且 counter 歸零；新 generation 同樣歸零。
+- [ ] RED：server policy：listener failure 而 path 仍可用 → fatal，不 fallback；path 消失 9.9 秒 → 不 fallback；10 秒 → fallback；path 恢復 → 立即 restore；live session 存在時 restore 仍發生並標記該 session。
+- [ ] RED：strict（server 預設、client opt-in）在所有輸入序列下永不 fallback。
 
 ## Automated Tests
 

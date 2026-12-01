@@ -58,6 +58,7 @@ ADR: network interface selection, fallback and settings UI
 - `MacKVM_Implementation_Package_v2/issues/M4/M4-NETIF-007-linux-runtime-fallback.md`
 - `MacKVM_Implementation_Package_v2/issues/M4/M4-NETIF-008-launcher-interface-picker.md`
 - `MacKVM_Implementation_Package_v2/issues/M4/M4-NETIF-009-linux-zenity-settings.md`
+- `MacKVM_Implementation_Package_v2/issues/M4/M4-NETIF-011-evidence-id-pattern.md`
 - `MacKVM_Implementation_Package_v2/issues/M4/M4-NETIF-010-interface-selection-e2e.md`
 - `evidence/issues/M4-NETIF-001/commands.json`
 - `evidence/issues/M4-NETIF-001/environment.json`
@@ -71,10 +72,10 @@ Exact Files 以外若必須修改，停止並提出 follow-up，不得偷偷擴�
 
 ## Scope
 
-- 凍結 InterfacePreference（automatic / named + strict）與名稱規則
-- Server fallback／restore、port in use 仍 fatal、與 --loopback-only 互斥
-- Client SO_BINDTOIFINDEX、計數／不計數失敗、門檻 3、strict
-- 持久化、優先序、狀態字彙、GUI 選擇與安全考量
+- 凍結 InterfacePreference（automatic / named + fallback）與名稱規則（首字元英數、`auto` 保留、`--interface=<name>` 單一 token）
+- Server：具名介面預設 strict、fallback opt-in、10 秒 hysteresis、只由 path evidence 觸發、restore 不延遲且保留 live session、port in use 仍 fatal、與 --loopback-only 互斥
+- Client：SO_BINDTOIFINDEX、TCP／TLS phase 切分、計數／不計數失敗、門檻 3、return point、strict
+- 持久化、優先序、狀態字彙、GUI 選擇、安全考量（不加 AF_NETLINK）、known issues 與 issue map
 - 只建立或修改「Exact Files」列出的檔案；其他檔案如需變更，先停止並提出 follow-up。
 - 遵守 E00 與所有 Architecture Guardrails。
 
@@ -99,8 +100,9 @@ Exact Files 以外若必須修改，停止並提出 follow-up，不得偷偷擴�
 - [ ] 所有 Focus 項目均有可定位的 implementation、test 或簽核證據。
 - [ ] ADR/spec 明確列出 Selected、Rejected、Consequences、Security/Compatibility impact 與 Rollback。
 - [ ] 所有 open questions 都有 owner 與阻擋條件；不得以「之後再決定」通過。
-- [ ] Security reviewer 已檢查 server fallback 的暴露面擴大、strict mode 與 unit 的 AF_NETLINK。
+- [ ] Security reviewer 已檢查 server fallback 的暴露面擴大、server 預設 strict、client strict mode，以及 unit 不加 AF_NETLINK。
 - [ ] make docs-check 與 backlog validator 通過。
+- [ ] Tier C 與 security fresh-context review 的所有 finding 均已在 ADR 或對應 Issue 處理，或列為有 owner 的 known issue。
 
 ## Automated Tests
 
