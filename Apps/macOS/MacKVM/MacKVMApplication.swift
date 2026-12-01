@@ -95,7 +95,7 @@ struct MacKVMApplication {
     else { exit(1) }
     // The tap goes first, so nothing new is captured while the session
     // drains; local input never depends on the network.
-    let stop: @Sendable (InputLifecycleTrigger) -> Void = { trigger in
+    let stopWithStatus: @Sendable (InputLifecycleTrigger, Int32) -> Void = { trigger, status in
       lifecycle.terminate()
       if Thread.isMainThread {
         runtime.effects.showCursor()
@@ -106,15 +106,20 @@ struct MacKVMApplication {
         await runtime.shutdown(trigger)
         report("stopped; input is local")
         flushReports()
-        exit(0)
+        exit(status)
       }
     }
+    let stop: @Sendable (InputLifecycleTrigger) -> Void = { stopWithStatus($0, 0) }
     let fail: @Sendable (String) -> Void = { reason in
       report("stopping: \(reason)")
       stop(.termination)
     }
     input.attach(lifecycle, onFailure: fail)
-    runtime.onFailure(fail)
+    // A supervised listener that finds the port in use exits 69 (M4-NETIF-004).
+    runtime.onFailure { reason, status in
+      report("stopping: \(reason)")
+      stopWithStatus(.termination, status)
+    }
     do {
       try lifecycle.start()
     } catch {

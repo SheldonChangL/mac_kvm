@@ -1,0 +1,160 @@
+MacTLSServerListenerTests.swift:202:69: error: type 'MacTLSServerListenerScope' has no member 'interface'
+MacTLSServerListenerTests.swift:203:53: error: type 'MacTLSServerListenerScope?' has no member 'interface'
+MacTLSServerListenerTests.swift:204:39: error: type 'MacTLSServerListenerScope' has no member 'interface'
+MacTLSServerListenerTests.swift:204:63: error: cannot infer contextual base in reference to member 'anyInterface'
+MacTLSServerListenerTests.swift:205:39: error: type 'MacTLSServerListenerScope' has no member 'interface'
+MacTLSServerListenerTests.swift:205:63: error: cannot infer contextual base in reference to member 'loopback'
+MacTLSServerListenerTests.swift:211:71: error: type 'MacTLSServerListenerScope' has no member 'interface'
+MacTLSServerListenerTests.swift:213:28: error: type 'MacTLSServerListener' has no member 'applyScope'
+MacTLSServerListenerTests.swift:22:23: error: incorrect argument label in call (have 'port:scope:protocolParameters:', expected 'port:scope:identity:')
+MacTLSServerListenerTests.swift:22:70: error: closure passed to parameter of type 'MacServerIdentity' that does not accept a closure
+MacTLSServerListenerTests.swift:232:34: error: type 'MacTLSServerListener' has no member 'failure'
+MacTLSServerListenerTests.swift:232:48: error: cannot infer contextual base in reference to member 'posix'
+MacTLSServerListenerTests.swift:232:55: error: cannot infer contextual base in reference to member 'EADDRINUSE'
+MacTLSServerListenerTests.swift:234:36: error: type 'MacTLSServerListener' has no member 'failure'
+MacTLSServerListenerTests.swift:234:50: error: cannot infer contextual base in reference to member 'posix'
+MacTLSServerListenerTests.swift:236:34: error: type 'MacTLSServerListener' has no member 'failure'
+MacTLSServerListenerTests.swift:236:48: error: cannot infer contextual base in reference to member 'dns'
+MacTLSServerListenerTests.swift:237:34: error: type 'MacTLSServerListener' has no member 'failure'
+MacTLSServerListenerTests.swift:237:48: error: cannot infer contextual base in reference to member 'tls'
+MacTLSServerListenerTests.swift:246:60: error: type 'MacTLSServerListenerScope' has no member 'interface'
+MacTLSServerListenerTests.swift:249:36: error: cannot infer contextual base in reference to member 'addressInUse'
+MacTLSServerListenerTests.swift:261:20: error: value of type 'MacTLSServerListener' has no member 'failure'
+MacTLSServerListenerTests.swift:261:32: error: cannot infer contextual base in reference to member 'addressInUse'
+MacTLSServerListenerTests.swift:262:19: error: value of type 'MacTLSServerListener' has no member 'failure'
+MacTLSServerListenerTests.swift:264:17: error: value of type 'MacTLSServerListener' has no member 'stopped'
+MacTLSServerListenerTests.swift:265:18: error: value of type 'MacTLSServerListener' has no member 'stopped'
+MacTLSServerListenerTests.swift:286:54: error: type 'MacTLSServerListenerScope' has no member 'interface'
+MacTLSServerListenerTests.swift:308:54: error: type 'MacTLSServerListenerScope' has no member 'interface'
+MacTLSServerListenerTests.swift:332:20: error: value of type 'MacTLSServerListener' has no member 'stopped'
+MacTLSServerListenerTests.swift:334:22: error: value of type 'MacTLSServerListener' has no member 'failure'
+MacTLSServerListenerTests.swift:337:20: error: value of type 'MacTLSServerListener' has no member 'stopped'
+MacTLSServerListenerTests.swift:338:59: error: value of type 'MacTLSServerListener' has no member 'stopped'
+MacTLSServerListenerTests.swift:345:52: error: type 'MacTLSServerListenerScope' has no member 'interface'
+MacTLSServerListenerTests.swift:361:22: error: value of type 'MacTLSServerListener' has no member 'failure'
+MacTLSServerListenerTests.swift:364:20: error: value of type 'MacTLSServerListener' has no member 'stopped'
+MacTLSServerListenerTests.swift:365:54: error: type 'MacTLSServerListenerScope' has no member 'interface'
+MacTLSServerListenerTests.swift:394:20: error: value of type 'MacTLSServerListener' has no member 'stopped'
+MacTLSServerListenerTests.swift:395:54: error: type 'MacTLSServerListenerScope' has no member 'interface'
+MacTLSServerListenerTests.swift:410:22: error: value of type 'MacTLSServerListener' has no member 'failure'
+MacTLSServerListenerTests.swift:411:20: error: value of type 'MacTLSServerListener' has no member 'stopped'
+ServerInterfaceOptionsTests.swift:22:14: error: cannot find type 'ServerInterfaceSelection' in scope
+ServerInterfaceOptionsTests.swift:24:17: error: cannot find 'ServerInterfaceOptions' in scope
+ServerInterfaceOptionsTests.swift:35:33: error: cannot infer contextual base in reference to member 'automatic'
+ServerInterfaceOptionsTests.swift:37:49: error: cannot infer contextual base in reference to member 'success'
+ServerInterfaceOptionsTests.swift:37:58: error: cannot infer contextual base in reference to member 'automatic'
+ServerInterfaceOptionsTests.swift:42:46: error: cannot infer contextual base in reference to member 'success'
+ServerInterfaceOptionsTests.swift:42:55: error: cannot infer contextual base in reference to member 'named'
+ServerInterfaceOptionsTests.swift:45:13: error: cannot infer contextual base in reference to member 'success'
+ServerInterfaceOptionsTests.swift:45:22: error: cannot infer contextual base in reference to member 'named'
+ServerInterfaceOptionsTests.swift:48:13: error: cannot infer contextual base in reference to member 'success'
+ServerInterfaceOptionsTests.swift:48:22: error: cannot infer contextual base in reference to member 'named'
+ServerInterfaceOptionsTests.swift:53:47: error: cannot infer contextual base in reference to member 'success'
+ServerInterfaceOptionsTests.swift:53:56: error: cannot infer contextual base in reference to member 'automatic'
+ServerInterfaceOptionsTests.swift:59:53: error: cannot infer contextual base in reference to member 'success'
+ServerInterfaceOptionsTests.swift:59:62: error: cannot infer contextual base in reference to member 'named'
+ServerInterfaceOptionsTests.swift:60:54: error: cannot infer contextual base in reference to member 'failure'
+ServerInterfaceOptionsTests.swift:60:63: error: cannot infer contextual base in reference to member 'invalidName'
+ServerInterfaceOptionsTests.swift:67:50: error: cannot infer contextual base in reference to member 'failure'
+ServerInterfaceOptionsTests.swift:67:59: error: cannot infer contextual base in reference to member 'invalidName'
+ServerInterfaceOptionsTests.swift:72:49: error: cannot infer contextual base in reference to member 'failure'
+ServerInterfaceOptionsTests.swift:72:58: error: cannot infer contextual base in reference to member 'separateInterfaceValue'
+ServerInterfaceOptionsTests.swift:73:42: error: cannot infer contextual base in reference to member 'failure'
+ServerInterfaceOptionsTests.swift:73:51: error: cannot infer contextual base in reference to member 'separateInterfaceValue'
+ServerInterfaceOptionsTests.swift:78:65: error: cannot infer contextual base in reference to member 'failure'
+ServerInterfaceOptionsTests.swift:78:74: error: cannot infer contextual base in reference to member 'repeatedInterface'
+ServerInterfaceOptionsTests.swift:79:66: error: cannot infer contextual base in reference to member 'failure'
+ServerInterfaceOptionsTests.swift:79:75: error: cannot infer contextual base in reference to member 'repeatedInterface'
+ServerInterfaceOptionsTests.swift:84:57: error: cannot infer contextual base in reference to member 'failure'
+ServerInterfaceOptionsTests.swift:84:66: error: cannot infer contextual base in reference to member 'fallbackWithoutInterface'
+ServerInterfaceOptionsTests.swift:87:13: error: cannot infer contextual base in reference to member 'failure'
+ServerInterfaceOptionsTests.swift:87:22: error: cannot infer contextual base in reference to member 'fallbackWithoutInterface'
+ServerInterfaceOptionsTests.swift:93:60: error: cannot infer contextual base in reference to member 'failure'
+ServerInterfaceOptionsTests.swift:93:69: error: cannot infer contextual base in reference to member 'interfaceWithLoopbackOnly'
+ServerInterfaceOptionsTests.swift:95:61: error: cannot infer contextual base in reference to member 'failure'
+ServerInterfaceOptionsTests.swift:95:70: error: cannot infer contextual base in reference to member 'interfaceWithLoopbackOnly'
+ServerInterfaceOptionsTests.swift:98:13: error: cannot infer contextual base in reference to member 'failure'
+ServerInterfaceOptionsTests.swift:98:22: error: cannot infer contextual base in reference to member 'interfaceWithLoopbackOnly'
+ServerListenerSupervisorTests.swift:15:33: error: cannot find type 'ServerListenerPolicy' in scope
+ServerListenerSupervisorTests.swift:160:14: error: type 'ListenerEvent' does not conform to protocol 'Equatable'
+ServerListenerSupervisorTests.swift:161:16: error: cannot find type 'ServerListenerRole' in scope
+ServerListenerSupervisorTests.swift:162:17: error: cannot find type 'ServerListenerRole' in scope
+ServerListenerSupervisorTests.swift:171:31: error: cannot find type 'MacTLSServerListenerFailure' in scope
+ServerListenerSupervisorTests.swift:180:33: error: cannot find type 'MacTLSServerListenerFailure' in scope
+ServerListenerSupervisorTests.swift:186:24: error: cannot find type 'ServerListenerRole' in scope
+ServerListenerSupervisorTests.swift:186:47: error: cannot find type 'MacTLSServerListenerFailure' in scope
+ServerListenerSupervisorTests.swift:194:25: error: cannot find type 'ServerListenerRole' in scope
+ServerListenerSupervisorTests.swift:19:8: error: type 'ReferencePolicy.State' does not conform to protocol 'Equatable'
+ServerListenerSupervisorTests.swift:223:35: error: cannot find type 'SupervisedServerListener' in scope
+ServerListenerSupervisorTests.swift:224:13: error: cannot find type 'ServerListenerRole' in scope
+ServerListenerSupervisorTests.swift:229:32: error: cannot find type 'MacTLSServerListenerFailure' in scope
+ServerListenerSupervisorTests.swift:233:14: error: cannot find type 'ServerListenerRole' in scope
+ServerListenerSupervisorTests.swift:23:18: error: cannot find type 'ServerListenerStop' in scope
+ServerListenerSupervisorTests.swift:240:16: error: cannot find type 'MacTLSServerListenerFailure' in scope
+ServerListenerSupervisorTests.swift:273:24: error: cannot find type 'MacTLSServerListenerFailure' in scope
+ServerListenerSupervisorTests.swift:281:32: error: cannot find type 'ServerListenerSupervisor' in scope
+ServerListenerSupervisorTests.swift:289:29: error: cannot find type 'ServerInterfaceStatus' in scope
+ServerListenerSupervisorTests.swift:290:47: error: cannot find type 'ServerInterfaceStatus' in scope
+ServerListenerSupervisorTests.swift:291:43: error: cannot find type 'ServerInterfaceStatus' in scope
+ServerListenerSupervisorTests.swift:292:17: error: cannot find type 'ServerListenerStop' in scope
+ServerListenerSupervisorTests.swift:293:29: error: cannot find type 'SupervisedConnection' in scope
+ServerListenerSupervisorTests.swift:298:38: error: generic parameter 'Element' could not be inferred
+ServerListenerSupervisorTests.swift:298:65: error: cannot find 'ServerInterfaceStatus' in scope
+ServerListenerSupervisorTests.swift:29:13: error: cannot find type 'ServerListenerRole' in scope
+ServerListenerSupervisorTests.swift:304:23: error: cannot infer type of closure parameter 'request' without a type annotation
+ServerListenerSupervisorTests.swift:313:24: error: cannot infer type of closure parameter '$0' without a type annotation
+ServerListenerSupervisorTests.swift:314:15: error: cannot infer type of closure parameter '$0' without a type annotation
+ServerListenerSupervisorTests.swift:322:30: error: cannot find type 'ServerInterfaceStatus' in scope
+ServerListenerSupervisorTests.swift:327:32: error: cannot find type 'SupervisedConnection' in scope
+ServerListenerSupervisorTests.swift:337:42: error: cannot infer key path type from context; consider explicitly specifying a root type
+ServerListenerSupervisorTests.swift:337:7: error: cannot find 'ServerInterfaceStatus' in scope
+ServerListenerSupervisorTests.swift:363:43: error: cannot infer contextual base in reference to member 'chosenInterface'
+ServerListenerSupervisorTests.swift:367:37: error: cannot infer contextual base in reference to member 'chosenInterface'
+ServerListenerSupervisorTests.swift:36:14: error: cannot find type 'ServerListenerPhase' in scope
+ServerListenerSupervisorTests.swift:371:43: error: cannot infer contextual base in reference to member 'chosenInterface'
+ServerListenerSupervisorTests.swift:371:72: error: cannot infer contextual base in reference to member 'chosenInterface'
+ServerListenerSupervisorTests.swift:378:32: error: cannot infer contextual base in reference to member 'addressInUse'
+ServerListenerSupervisorTests.swift:380:41: error: cannot infer contextual base in reference to member 'addressInUse'
+ServerListenerSupervisorTests.swift:382:43: error: cannot infer contextual base in reference to member 'chosenInterface'
+ServerListenerSupervisorTests.swift:382:72: error: cannot infer contextual base in reference to member 'chosenInterface'
+ServerListenerSupervisorTests.swift:390:32: error: cannot infer contextual base in reference to member 'addressInUse'
+ServerListenerSupervisorTests.swift:392:41: error: cannot infer contextual base in reference to member 'addressInUse'
+ServerListenerSupervisorTests.swift:393:43: error: cannot infer contextual base in reference to member 'allInterfaces'
+ServerListenerSupervisorTests.swift:393:70: error: cannot infer contextual base in reference to member 'allInterfaces'
+ServerListenerSupervisorTests.swift:401:38: error: reference to member 'fail' cannot be resolved without a contextual type
+ServerListenerSupervisorTests.swift:401:44: error: cannot infer contextual base in reference to member 'other'
+ServerListenerSupervisorTests.swift:408:43: error: cannot infer contextual base in reference to member 'chosenInterface'
+ServerListenerSupervisorTests.swift:408:72: error: cannot infer contextual base in reference to member 'chosenInterface'
+ServerListenerSupervisorTests.swift:420:38: error: reference to member 'fail' cannot be resolved without a contextual type
+ServerListenerSupervisorTests.swift:420:44: error: cannot infer contextual base in reference to member 'other'
+ServerListenerSupervisorTests.swift:425:41: error: cannot infer contextual base in reference to member 'listenerFailed'
+ServerListenerSupervisorTests.swift:426:43: error: cannot infer contextual base in reference to member 'chosenInterface'
+ServerListenerSupervisorTests.swift:426:72: error: cannot infer contextual base in reference to member 'chosenInterface'
+ServerListenerSupervisorTests.swift:435:38: error: reference to member 'fail' cannot be resolved without a contextual type
+ServerListenerSupervisorTests.swift:435:44: error: cannot infer contextual base in reference to member 'other'
+ServerListenerSupervisorTests.swift:440:41: error: cannot infer contextual base in reference to member 'listenerFailed'
+ServerListenerSupervisorTests.swift:442:49: error: cannot infer contextual base in reference to member 'allInterfaces'
+ServerListenerSupervisorTests.swift:454:43: error: cannot infer contextual base in reference to member 'chosenInterface'
+ServerListenerSupervisorTests.swift:457:43: error: cannot infer contextual base in reference to member 'chosenInterface'
+ServerListenerSupervisorTests.swift:457:72: error: cannot infer contextual base in reference to member 'chosenInterface'
+ServerListenerSupervisorTests.swift:460:49: error: cannot infer contextual base in reference to member 'allInterfaces'
+ServerListenerSupervisorTests.swift:472:43: error: cannot infer contextual base in reference to member 'chosenInterface'
+ServerListenerSupervisorTests.swift:472:72: error: cannot infer contextual base in reference to member 'chosenInterface'
+ServerListenerSupervisorTests.swift:478:38: error: type 'ListenerEvent?' has no member 'started'
+ServerListenerSupervisorTests.swift:478:47: error: cannot infer contextual base in reference to member 'allInterfaces'
+ServerListenerSupervisorTests.swift:491:49: error: cannot infer contextual base in reference to member 'allInterfaces'
+ServerListenerSupervisorTests.swift:499:38: error: type 'ListenerEvent?' has no member 'started'
+ServerListenerSupervisorTests.swift:499:47: error: cannot infer contextual base in reference to member 'allInterfaces'
+ServerListenerSupervisorTests.swift:506:54: error: cannot infer contextual base in reference to member 'allInterfaces'
+ServerListenerSupervisorTests.swift:521:37: error: cannot infer contextual base in reference to member 'allInterfaces'
+ServerListenerSupervisorTests.swift:529:19: error: cannot infer contextual base in reference to member 'allInterfaces'
+ServerListenerSupervisorTests.swift:529:46: error: cannot infer contextual base in reference to member 'allInterfaces'
+ServerListenerSupervisorTests.swift:529:72: error: cannot infer contextual base in reference to member 'chosenInterface'
+ServerListenerSupervisorTests.swift:590:38: error: reference to member 'fail' cannot be resolved without a contextual type
+ServerListenerSupervisorTests.swift:590:44: error: cannot infer contextual base in reference to member 'other'
+ServerListenerSupervisorTests.swift:591:41: error: cannot infer contextual base in reference to member 'listenerFailed'
+ServerListenerSupervisorTests.swift:592:54: error: cannot infer contextual base in reference to member 'allInterfaces'
+ServerListenerSupervisorTests.swift:62:25: error: cannot infer contextual base in reference to member 'listenerFailed'
+ServerListenerSupervisorTests.swift:87:40: error: cannot infer contextual base in reference to member 'addressInUse'
+ServerListenerSupervisorTests.swift:89:40: error: cannot infer contextual base in reference to member 'addressInUse'
+ServerListenerSupervisorTests.swift:94:56: error: cannot find type 'ServerListenerRole' in scope

@@ -1,0 +1,251 @@
+{
+  "issue": "M4-NETIF-004",
+  "commands": [
+    {
+      "command": "swift build --build-tests --package-path Packages/MacPlatform (RED, tests only, before production code)",
+      "exitCode": 1,
+      "commit": "working tree on 3990a5e",
+      "result": "160 compile errors, all missing M4-NETIF-004 API",
+      "report": "tests/red-compile.txt"
+    },
+    {
+      "command": "swift test --skip-build --package-path Packages/MacPlatform --filter 'ServerListenerSupervisor|MacTLSServerListener|ServerInterfaceOptions' (30 runs)",
+      "exitCode": 0,
+      "commit": "working tree before swift-format, same logic as d64b409",
+      "result": "30 of 30 runs passed, 39 tests each"
+    },
+    {
+      "command": "make verify",
+      "exitCode": 0,
+      "startedAt": "2026-12-01T04:42:31Z",
+      "endedAt": "2026-12-01T04:44:42Z",
+      "commit": "d64b40995d5eca1dfb1bb5e34c30b166e44fc23e (run on the identical working tree just before the commit)",
+      "result": "24 gates passed, 0 failed",
+      "report": "tests/make-verify-gates.txt"
+    },
+    {
+      "command": "make verify-linux ISSUE=M4-NETIF-004 DOCKER=<wrapper that drops --platform linux/amd64 and uses an arm64 scratch volume>",
+      "exitCode": 0,
+      "endedAt": "2026-12-01T04:49:53Z",
+      "commit": "d64b40995d5eca1dfb1bb5e34c30b166e44fc23e",
+      "result": "native aarch64 swift:6.2.3-jammy: root 646, KVMContracts 118, BarrierCompatibility 374, X11 214 tests passed; the first attempt failed in the KVMContracts step on a stale module cache in the scratch volume and passed after clearing it",
+      "report": "tests/linux-arm64-summary.txt"
+    },
+    {
+      "command": "swift test --package-path Packages/MacPlatform --xunit-output ...",
+      "exitCode": 0,
+      "startedAt": "2026-12-01T04:50:01Z",
+      "endedAt": "2026-12-01T04:50:18Z",
+      "commit": "d64b40995d5eca1dfb1bb5e34c30b166e44fc23e",
+      "result": "401 tests in 12 suites passed",
+      "report": "tests/mp-swift-test.log, tests/macplatform-xunit-swift-testing.xml"
+    },
+    {
+      "command": "swift test --package-path Packages/MacPlatform --filter 'ServerListenerSupervisor|MacTLSServerListener|ServerInterfaceOptions'",
+      "exitCode": 0,
+      "startedAt": "2026-12-01T04:50:18Z",
+      "endedAt": "2026-12-01T04:50:19Z",
+      "commit": "d64b40995d5eca1dfb1bb5e34c30b166e44fc23e",
+      "result": "39 tests in 3 suites passed",
+      "report": "tests/new-swift-test.log"
+    },
+    {
+      "command": "swift test",
+      "exitCode": 0,
+      "startedAt": "2026-12-01T04:50:19Z",
+      "endedAt": "2026-12-01T04:50:32Z",
+      "commit": "d64b40995d5eca1dfb1bb5e34c30b166e44fc23e",
+      "result": "389 tests in 33 suites passed",
+      "report": "tests/root-swift-test.log"
+    },
+    {
+      "command": "xcodebuild -workspace MacKVM.xcworkspace -scheme MacKVM -destination 'platform=macOS' build",
+      "exitCode": 0,
+      "startedAt": "2026-12-01T04:50:39Z",
+      "endedAt": "2026-12-01T04:50:45Z",
+      "commit": "d64b40995d5eca1dfb1bb5e34c30b166e44fc23e",
+      "result": "BUILD SUCCEEDED"
+    },
+    {
+      "command": "python3 Tools/Backlog/validate_package.py",
+      "exitCode": 0,
+      "endedAt": "2026-12-01T04:50:45Z",
+      "commit": "d64b40995d5eca1dfb1bb5e34c30b166e44fc23e",
+      "result": "PACKAGE OK: 228 issues, 5 milestones, 17 epics"
+    },
+    {
+      "command": "make architecture-check",
+      "exitCode": 0,
+      "endedAt": "2026-12-01T04:50:45Z",
+      "commit": "d64b40995d5eca1dfb1bb5e34c30b166e44fc23e",
+      "result": "architecture check OK"
+    },
+    {
+      "command": "MacKVM smoke (DEBUG) with --interface= on ports 24821-24823; 8 MacKVM usage-error cases",
+      "exitCode": 0,
+      "commit": "working tree before swift-format",
+      "result": "status lines in platform-probes.txt section 4; all 8 usage-error cases exit 64"
+    }
+  ],
+  "round2": {
+    "trigger": "PR #397 Tier C and security reviews",
+    "commands": [
+      {
+        "command": "swift build --build-tests --package-path Packages/MacPlatform with the c59648a ServerListenerSupervisor.swift (RED)",
+        "exitCode": 1,
+        "commit": "working tree on c59648a (the round 2 commit's content)",
+        "result": "9 compile errors: MacKernelInterfaceState, pathChanged(kernelReportsUp:), ServerListenerStop.exitStatus/reason missing",
+        "report": "tests/red-compile-round2.txt"
+      },
+      {
+        "command": "supervisor + listener suites together, 50 runs",
+        "exitCode": 0,
+        "commit": "working tree on c59648a (the round 2 commit's content)",
+        "startedAt": "2026-12-01T06:13:39Z",
+        "endedAt": "2026-12-01T06:14:12Z",
+        "result": "50 of 50 passed",
+        "report": "tests/flake-loop-round2.txt"
+      },
+      {
+        "command": "same, 50 runs with every core busy",
+        "exitCode": 0,
+        "commit": "working tree on c59648a (the round 2 commit's content)",
+        "startedAt": "2026-12-01T06:14:20Z",
+        "endedAt": "2026-12-01T06:14:59Z",
+        "result": "50 of 50 passed",
+        "report": "tests/flake-loop-round2.txt"
+      },
+      {
+        "command": "swift test --package-path Packages/MacPlatform --xunit-output ...",
+        "exitCode": 0,
+        "commit": "working tree on c59648a (the round 2 commit's content)",
+        "startedAt": "2026-12-01T06:15:46Z",
+        "endedAt": "2026-12-01T06:15:47Z",
+        "result": "410 tests in 12 suites passed",
+        "report": "tests/mp-swift-test.log, tests/macplatform-xunit-swift-testing.xml"
+      },
+      {
+        "command": "swift test --package-path Packages/MacPlatform --filter 'ServerListenerSupervisor|MacTLSServerListener|ServerInterfaceOptions'",
+        "exitCode": 0,
+        "commit": "working tree on c59648a (the round 2 commit's content)",
+        "startedAt": "2026-12-01T06:15:47Z",
+        "endedAt": "2026-12-01T06:15:48Z",
+        "result": "48 tests in 3 suites passed",
+        "report": "tests/new-swift-test.log"
+      },
+      {
+        "command": "swift test",
+        "exitCode": 0,
+        "commit": "working tree on c59648a (the round 2 commit's content)",
+        "startedAt": "2026-12-01T06:15:48Z",
+        "endedAt": "2026-12-01T06:15:50Z",
+        "result": "391 tests in 34 suites passed, including ServerPolicyDifferentialTests (2 tests, 3 cases)",
+        "report": "tests/root-swift-test.log"
+      },
+      {
+        "command": "swift test --filter ServerPolicyDifferential with ReferenceServerPolicy grace mutated to 3 s",
+        "exitCode": 1,
+        "commit": "working tree on c59648a (the round 2 commit's content)",
+        "result": "both cases fail (mutant killed); file restored"
+      },
+      {
+        "command": "make verify",
+        "exitCode": 0,
+        "commit": "working tree on c59648a (the round 2 commit's content)",
+        "startedAt": "2026-12-01T06:16:09Z",
+        "endedAt": "2026-12-01T06:18:36Z",
+        "result": "24 gates passed, 0 failed",
+        "report": "tests/make-verify-gates.txt"
+      },
+      {
+        "command": "xcodebuild -workspace MacKVM.xcworkspace -scheme MacKVM -destination 'platform=macOS' build",
+        "exitCode": 0,
+        "commit": "working tree on c59648a (the round 2 commit's content)",
+        "startedAt": "2026-12-01T06:18:39Z",
+        "endedAt": "2026-12-01T06:18:45Z",
+        "result": "BUILD SUCCEEDED"
+      },
+      {
+        "command": "MacKVM smoke round 2 (ports 24831-24833)",
+        "exitCode": 0,
+        "commit": "working tree on c59648a (the round 2 commit's content)",
+        "result": "see platform-probes.txt section 5"
+      },
+      {
+        "command": "make verify-linux",
+        "exitCode": null,
+        "commit": "working tree on c59648a (the round 2 commit's content)",
+        "result": "not rerun: round 2 changes only macOS targets (MacPlatform, the app, MacKVMSystemTests) and docs; Package.swift and every shared or Linux target are unchanged"
+      },
+      {
+        "command": "after merging main (M4-NETIF-007) into the branch: swift test --package-path Packages/MacPlatform; swift test; make verify",
+        "exitCode": 0,
+        "commit": "a4fbc4e",
+        "startedAt": "2026-12-01T06:19:43Z",
+        "endedAt": "2026-12-01T06:22:36Z",
+        "result": "MacPlatform 410 passed; root 391 passed; make verify 24 gates passed"
+      }
+    ]
+  },
+  "round3": {
+    "trigger": "PR #397 re-reviews: security R1 and nits",
+    "commands": [
+      {
+        "command": "swift build --build-tests --package-path Packages/MacPlatform with the 998cdfe ServerListenerSupervisor.swift (RED)",
+        "exitCode": 1,
+        "commit": "working tree on 998cdfe (the round 3 commit's content)",
+        "result": "20 compile errors: MacKernelInterfaceState.read/System, pathChanged(kernelConfirmsAbsence:), unconfirmedNotListening missing",
+        "report": "tests/red-compile-round3.txt"
+      },
+      {
+        "command": "swift test --package-path Packages/MacPlatform --xunit-output ...",
+        "exitCode": 0,
+        "commit": "working tree on 998cdfe (the round 3 commit's content)",
+        "startedAt": "2026-12-01T07:07:55Z",
+        "result": "414 tests in 12 suites passed",
+        "report": "tests/mp-swift-test.log, tests/macplatform-xunit-swift-testing.xml"
+      },
+      {
+        "command": "swift test --skip-build --package-path Packages/MacPlatform --filter 'ServerListenerSupervisor|MacTLSServerListener|ServerInterfaceOptions'",
+        "exitCode": 0,
+        "commit": "working tree on 998cdfe (the round 3 commit's content)",
+        "endedAt": "2026-12-01T07:08:09Z",
+        "result": "52 tests in 3 suites passed",
+        "report": "tests/new-swift-test.log"
+      },
+      {
+        "command": "supervisor + listener suites together: 30 runs idle, 20 runs with every core busy",
+        "exitCode": 0,
+        "commit": "working tree on 998cdfe (the round 3 commit's content)",
+        "startedAt": "2026-12-01T07:08:14Z",
+        "endedAt": "2026-12-01T07:08:46Z",
+        "result": "50 of 50 passed",
+        "report": "tests/flake-loop-round3.txt"
+      },
+      {
+        "command": "swift test",
+        "exitCode": 0,
+        "commit": "working tree on 998cdfe (the round 3 commit's content)",
+        "startedAt": "2026-12-01T07:08:50Z",
+        "endedAt": "2026-12-01T07:09:03Z",
+        "result": "391 tests in 34 suites passed, including ServerPolicyDifferentialTests",
+        "report": "tests/root-swift-test.log"
+      },
+      {
+        "command": "make verify",
+        "exitCode": 0,
+        "commit": "working tree on 998cdfe (the round 3 commit's content)",
+        "startedAt": "2026-12-01T07:09:08Z",
+        "endedAt": "2026-12-01T07:11:28Z",
+        "result": "24 gates passed, 0 failed",
+        "report": "tests/make-verify-gates.txt"
+      },
+      {
+        "command": "make verify-linux",
+        "exitCode": null,
+        "commit": "working tree on 998cdfe (the round 3 commit's content)",
+        "result": "not rerun locally: round 3 changes only MacPlatform, the macOS app and docs; CI runs verify-linux"
+      }
+    ]
+  }
+}

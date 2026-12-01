@@ -1,4 +1,5 @@
 import KVMContracts
+import KVMCore
 import MacPlatform
 
 /// Command-line configuration of the server role. Nothing here is persisted.
@@ -21,7 +22,8 @@ struct ServerConfiguration: Equatable {
   static let defaultPort: UInt16 = 24_800
   static let usage = """
     usage: MacKVM serve --client <screen-name> [--edge right|left|top|bottom]
-                        [--port <port>] [--loopback-only]
+                        [--port <port>]
+                        [--loopback-only | --interface=<name> [--allow-interface-fallback]]
            MacKVM fingerprint
            MacKVM forget-identity
            MacKVM interfaces [--json]
@@ -32,6 +34,9 @@ struct ServerConfiguration: Equatable {
   var edge = ScreenEdge.right
   var port = defaultPort
   var scope = MacTLSServerListenerScope.anyInterface
+  /// `--interface=<name>` (M4-NETIF-004): strict unless `--allow-interface-fallback`.
+  /// With a name, `scope` is unused; the supervisor picks the scope.
+  var interface = ServerInterfaceSelection.automatic
   var identityLabel = MacServerIdentityStore.productionLabel
 
   /// A Barrier screen name the server accepts: 1...64 of `[A-Za-z0-9_-]`.
@@ -64,7 +69,13 @@ struct ServerConfiguration: Equatable {
     default: return nil
     }
     var remaining = arguments.dropFirst()
+    var interfaceOptions = ServerInterfaceOptions()
+    var sawInterfaceOption = false
     while let option = remaining.popFirst() {
+      if interfaceOptions.consume(option) {
+        sawInterfaceOption = true
+        continue
+      }
       switch option {
       case "--client":
         guard let value = remaining.popFirst() else { return nil }
@@ -92,13 +103,22 @@ struct ServerConfiguration: Equatable {
     }
     switch configuration.command {
     case .serve:
-      return isScreenName(configuration.clientName) ? configuration : nil
+      break
     #if DEBUG
       case .smoke:
-        return isScreenName(configuration.clientName) ? configuration : nil
+        break
     #endif
     case .fingerprint, .forgetIdentity, .interfaces:
-      return configuration
+      return sawInterfaceOption ? nil : configuration
     }
+    // Every exit-64 rule of the interface options is in `ServerInterfaceOptions`; the name
+    // rule is KVMCore's, so it exists once.
+    guard
+      case .success(let selection) = interfaceOptions.selection(
+        loopbackOnly: configuration.scope == .loopback,
+        isValidName: { InterfaceName.isValid($0) })
+    else { return nil }
+    configuration.interface = selection
+    return isScreenName(configuration.clientName) ? configuration : nil
   }
 }

@@ -1,0 +1,1 @@
+../../Apps/macOS/MacKVM/ServerPolicyAdapter.swift

@@ -1,0 +1,20 @@
+{
+  "issue": "M4-NETIF-004",
+  "os": "macOS 26.7.3 (25G342)",
+  "hardware": "Apple silicon, arm64",
+  "toolchain": {
+    "swift": "Apple Swift 6.2.3 (swiftlang-6.2.3.3.21)",
+    "xcode": "Xcode 26.2",
+    "linuxImage": "swift:6.2.3-jammy, aarch64, native (no --platform)",
+    "linuxKernel": "6.12.76-linuxkit (Docker Desktop)"
+  },
+  "network": {
+    "interfacesUsed": [
+      "loopback",
+      "Wi-Fi with the default route",
+      "USB 10/100/1000 wired Ethernet adapter, manual address, no router (scratch probes only)"
+    ],
+    "ports": "24811-24846; 24800 never bound",
+    "note": "no address, interface name, index, host name or user name recorded"
+  }
+}

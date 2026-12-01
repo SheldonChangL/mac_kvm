@@ -1,0 +1,1151 @@
+[0/1] Planning build
+Building for debugging...
+[0/3] Write sources
+[1/3] Write swift-version--58304C5D6DBC2206.txt
+[3/5] Compiling MacPlatform ServerListenerSupervisor.swift
+[4/5] Emitting module MacPlatform
+[5/6] Compiling MacPlatform MacTLSServerListener.swift
+[6/30] Compiling MacPlatformTests MacTLSServerListenerTests.swift
+[7/30] Compiling MacPlatformTests MacTLSTransportTests.swift
+[8/31] Emitting module MacPlatformTests
+[9/31] Compiling MacPlatformTests PackageOwnershipTests.swift
+[10/31] Compiling MacPlatformTests ReferenceServerPolicy.swift
+[11/31] Compiling MacPlatformTests CursorRestorerTests.swift
+[12/31] Compiling MacPlatformTests EventTapPermissionServiceTests.swift
+[13/31] Compiling MacPlatformTests MacPasteboardAdapterTests.swift
+[14/31] Compiling MacPlatformTests MacServerIdentityStoreTests.swift
+[15/31] Compiling MacPlatformTests SelfSignedCertificateTests.swift
+[16/31] Compiling MacPlatformTests MacMouseMoveInjectorTests.swift
+[17/31] Compiling MacPlatformTests MacNetworkInterfaceCatalogTests.swift
+[18/31] Compiling MacPlatformTests ServerInterfaceOptionsTests.swift
+[19/31] Compiling MacPlatformTests ServerListenerSupervisorTests.swift
+[20/31] Compiling MacPlatformTests TrustPolicyTests.swift
+[21/31] Compiling MacPlatformTests SyntheticEventFilterTests.swift
+[22/31] Compiling MacPlatformTests AccessibilityPermissionServiceTests.swift
+[23/31] Compiling MacPlatformTests CertificateFingerprintTests.swift
+[24/31] Compiling MacPlatformTests LocalEventSuppressorTests.swift
+[25/31] Compiling MacPlatformTests MacKeyCodeMapperTests.swift
+[26/31] Compiling MacPlatformTests MacKeyboardCaptureTests.swift
+[27/31] Compiling MacPlatformTests MacMouseCaptureTests.swift
+[28/31] Compiling MacPlatformTests FingerprintChangeFlowTests.swift
+[29/31] Compiling MacPlatformTests KeychainTrustStoreTests.swift
+[29/31] Write Objects.LinkFileList
+[30/31] Linking MacPlatformPackageTests
+Build complete! (12.57s)
+Test Suite 'All tests' started at 2026-12-01 15:08:08.251.
+Test Suite 'All tests' passed at 2026-12-01 15:08:08.252.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+◇ Test run started.
+↳ Testing Library Version: 1501
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Test manualFingerprintChangeProbeProducesTheExpectedClosedResultOnAFake() started.
+◇ Test duplicateWhoseRecordCannotBeReadFailsClosed() started.
+◇ Test repairCancelledAfterTheCheckLeavesTheTrustedRecord() started.
+◇ Suite "M2-005 MacKeyboardCapture" started.
+◇ Test manualKeychainProbeSequenceProducesTheExpectedClosedResultOnAFake() started.
+◇ Test repairIsIdempotentOnceThePresentedFingerprintIsStored() started.
+◇ Test manualKeychainProbeOutputIsClosedVocabularyOnly() started.
+◇ Test unknownIdentityPromptsAndIsNeverAllowed() started.
+◇ Suite "M2 self-signed server certificate DER" started.
+◇ Test eventThatCannotBePreparedStopsTheRunBeforeAnyPost(failingPosition:) started.
+◇ Test everyFailureEncodesToTheClosedTaxonomyWithoutCoordinatesOrPlatformText() started.
+◇ Test manualPasteboardProbeSequenceProducesTheExpectedClosedResultOnAFake() started.
+◇ Test repairRemovalFailureNeverInsertsAndKeepsTheTrustedRecord(status:) started.
+◇ Test pasteboardReadAcceptsTextAtExactlyTheByteLimitAndRejectsOneByteOver(text:) started.
+◇ Test repeatedOperationsAreIdempotentAndOwnNoResourceToClean() started.
+◇ Test trustedStateWithAWrongLengthStoredFingerprintIsRejected(length:) started.
+◇ Test firstAndLastByteChangesAreIdentityChanges() started.
+◇ Test operationOrderingIsFixed() started.
+◇ Test digestLengthIsThirtyTwoBytes() started.
+◇ Suite "M2-002 EventTapPermissionService" started.
+◇ Test pasteboardEmptyPasteboardReadIsATypedUnsupportedFailureWithoutReadingAString() started.
+➜ Suite "M2 server identity in the login Keychain (opt-in)" skipped.
+◇ Test failureRenderingsCarryNoInputBytes() started.
+◇ Suite "M4-NETIF-004 listener supervisor" started.
+◇ Test mapsRepresentativeKeysToTheirUSANSIBaseline() started.
+◇ Test manualKeychainProbeSelectionFailsClosedAndIsSkippedByDefault() started.
+◇ Test pasteboardEmptyTextIsValidPlainTextInBothDirections() started.
+◇ Test theProductionDeadlineIsTwoSeconds() started.
+◇ Test pasteboardAdvertisedPlainTextThatCannotBeReadIsATypedUnclassifiedFailure() started.
+◇ Test repeatedListingsAreIdentical() started.
+◇ Test pasteboardEveryFailureEncodesToTheClosedTaxonomyWithoutContent() started.
+◇ Test repairAcceptsThePresentedFingerprintAnotherWriterStoresInTheGap() started.
+◇ Test tlsTransportConformsToTheFrozenTransportContract() started.
+◇ Test repairReplacesTheRecordInAFixedOrderAndVerifiesBeforeAllowing() started.
+◇ Test tlsTransportPeerChainBoundsAreFixed() started.
+◇ Suite "M4-NETIF-004 serve interface options" started.
+◇ Test readSuccessWithoutDataFailsClosed() started.
+◇ Test fullOwnerApplicationTable() started.
+◇ Test pasteboardRepeatedReadsAreIdempotentAndNeverMutate() started.
+◇ Test callerInputsAreNotMutatedAndSlicesAreStoredByContent() started.
+◇ Test tlsTransportBufferOverflowReportsResourceExhaustedInsteadOfDropping() started.
+◇ Suite "M2-021 CursorRestorer" started.
+◇ Test oneBitChangesDoNotAlterUnknownOrRevokedOutcomes() started.
+◇ Test concurrentRepairsOfOneWarningConvergeOnThePresentedFingerprint() started.
+◇ Test failureReasonsAreClosedAndCarryNoPayload() started.
+◇ Test tlsTransportConnectFailureMapsToTheTypedError(mapping:) started.
+◇ Test linkLocalIPv4WithARoutableAddressIsUp() started.
+◇ Test kindComesFromThePathMonitorElseLoopbackFlagElseUnknown() started.
+◇ Test aSuccessfulRunWritesOnlyTheListingToStandardOutput() started.
+◇ Test trustedIdentityWithTheSameFingerprintIsAllowed() started.
+◇ Test explicitTrustInsertsOnceAndLaterEvaluationAllows() started.
+◇ Test explicitRejectRejectsAndNeverWrites() started.
+◇ Suite "M4-NETIF-004 listener scope and port classification" started.
+◇ Test concurrentCallsAgreeWithSerialCalls() started.
+◇ Test productionServiceIsAFixedVersionedIdentifier() started.
+◇ Suite "M2-013 LocalEventSuppressor" started.
+◇ Test tlsTransportSendBeforeConnectFailsClosedWithoutCreatingABackend() started.
+◇ Test revocationCannotBeBypassedByAnyValidFingerprint() started.
+◇ Suite "M2 self-signed server certificate" started.
+◇ Test keychainOperationsRunOffTheCallersMainActor() started.
+◇ Test tlsTransportTaskCancellationDuringConnectCancelsTheBackendOnce() started.
+◇ Suite "M2-006 SyntheticEventFilter" started.
+◇ Suite "M2-004 MacMouseCapture" started.
+◇ Test repairFailsClosedWhenItsDuplicateVanishesBeforeItIsRead() started.
+◇ Test tlsTransportConnectIsSingleUseAfterSuccess() started.
+◇ Test unresolvablePlatformPositionFailsClosedBeforeAnyEventIsCreated() started.
+◇ Test pasteboardWriteClearsWritesAndReportsTheCountObservedAfterWriting() started.
+◇ Test failuresCarryNoDeviceOrFingerprintPayload() started.
+◇ Test changedFingerprintRejectsAndLeavesTheRecord() started.
+◇ Test allowAndPromptAreReachableOnlyThroughTheirOwnRows() started.
+◇ Test accountIsTheCanonicalLowercasedDeviceUUID() started.
+◇ Test rejectedOpenRequestMapsToATypedUserActionFailure() started.
+◇ Test functionKeysOneThroughTwentyMatchTheSDKConstants() started.
+◇ Test textOutputIsOneAlignedLinePerInterface() started.
+◇ Test pasteboardRepeatedWritesEachClearAndWriteExactlyOnceInOrder() started.
+◇ Test tlsTransportConcurrentSecondConnectFailsClosedWhileTheFirstIsPending() started.
+◇ Test readQueryAsksTheDataProtectionKeychainForExactlyOneDataResult() started.
+◇ Test moveThatFailsClosedPostsNothingAndOwesNoRestore() started.
+◇ Test flippingAnySingleBitOfTheStoredFingerprintIsAnIdentityChange() started.
+◇ Test lookupIsNilForAMissingOrDownInterface() started.
+◇ Test everyDigitMatchesTheSDKANSIConstant() started.
+◇ Test reorderedBytesAreAnIdentityChange() started.
+◇ Test case passing 1 argument text → "" to pasteboardReadAcceptsTextAtExactlyTheByteLimitAndRejectsOneByteOver(text:) started.
+◇ Test pasteboardOversizedFailureMatchesTheM1052CodecFailure() started.
+◇ Test case passing 1 argument text → "a" to pasteboardReadAcceptsTextAtExactlyTheByteLimitAndRejectsOneByteOver(text:) started.
+◇ Test repairSucceedsOnlyWhenTheFinalReadAllowsThePresentedFingerprint() started.
+◇ Test hashingDoesNotPassAThirtyTwoByteInputThrough() started.
+◇ Test concurrentTrustOfTheSameFingerprintInsertsExactlyOnce() started.
+◇ Test tlsTransportEvaluatesEveryVerifyCallbackOnceInOrder() started.
+◇ Test moveAndRestorePreparesBothEventsFirstAndRestoresThroughTheInjector() started.
+◇ Test tlsTransportSendFailureMapsToTheTypedErrorAndIsTerminal(mapping:) started.
+◇ Test case passing 1 argument length → 0 to trustedStateWithAWrongLengthStoredFingerprintIsRejected(length:) started.
+◇ Test case passing 1 argument text → "plain ascii" to pasteboardReadAcceptsTextAtExactlyTheByteLimitAndRejectsOneByteOver(text:) started.
+◇ Test duplicateTrustWithTheSameFingerprintAllowsWithoutRewriting() started.
+◇ Test tlsTransportYieldsNonEmptyChunksInOrderAndSkipsEmptyReads() started.
+◇ Test hostileNamesAreDropped() started.
+◇ Test case passing 1 argument text → "é" to pasteboardReadAcceptsTextAtExactlyTheByteLimitAndRejectsOneByteOver(text:) started.
+◇ Test case passing 1 argument length → 1 to trustedStateWithAWrongLengthStoredFingerprintIsRejected(length:) started.
+◇ Test case passing 1 argument length → 16 to trustedStateWithAWrongLengthStoredFingerprintIsRejected(length:) started.
+◇ Test concurrentTrustOfCompetingFingerprintsHasExactlyOneWinner() started.
+◇ Test repairCancelledBeforeStartPerformsNoKeychainIO() started.
+◇ Test case passing 1 argument length → 20 to trustedStateWithAWrongLengthStoredFingerprintIsRejected(length:) started.
+◇ Test case passing 1 argument text → "中中" to pasteboardReadAcceptsTextAtExactlyTheByteLimitAndRejectsOneByteOver(text:) started.
+◇ Test fingerprintChangeEvaluationTable() started.
+◇ Test case passing 1 argument length → 33 to trustedStateWithAWrongLengthStoredFingerprintIsRejected(length:) started.
+◇ Test everyPayloadFreeMemberMatchesTheSDKConstant() started.
+◇ Test case passing 1 argument length → 48 to trustedStateWithAWrongLengthStoredFingerprintIsRejected(length:) started.
+◇ Test case passing 1 argument length → 31 to trustedStateWithAWrongLengthStoredFingerprintIsRejected(length:) started.
+◇ Test tlsTransportIdentityChangeOnALaterVerifyCallbackFailsClosed() started.
+◇ Test case passing 1 argument length → 64 to trustedStateWithAWrongLengthStoredFingerprintIsRejected(length:) started.
+◇ Test case passing 1 argument text → "🔑" to pasteboardReadAcceptsTextAtExactlyTheByteLimitAndRejectsOneByteOver(text:) started.
+◇ Test case passing 1 argument text → "é" to pasteboardReadAcceptsTextAtExactlyTheByteLimitAndRejectsOneByteOver(text:) started.
+◇ Test fingerprintHoldsNoStateAndCannotBeInstantiated() started.
+◇ Test case passing 1 argument length → 95 to trustedStateWithAWrongLengthStoredFingerprintIsRejected(length:) started.
+◇ Test repairRemovalSupersedesARecordReplacedAfterTheCheck() started.
+◇ Test case passing 1 argument length → 4096 to trustedStateWithAWrongLengthStoredFingerprintIsRejected(length:) started.
+◇ Test case passing 1 argument text → "OPAL-WALRUS-7731 café 中文 🔑" to pasteboardReadAcceptsTextAtExactlyTheByteLimitAndRejectsOneByteOver(text:) started.
+◇ Test firstUseTypesAreClosedEquatableAndSendable() started.
+◇ Test manualFingerprintChangeProbeCleansUpOnEveryFailurePath() started.
+◇ Test case passing 1 argument status → -25308 to repairRemovalFailureNeverInsertsAndKeepsTheTrustedRecord(status:) started.
+◇ Test case passing 1 argument failingPosition → (4345.5, 8789.25) to eventThatCannotBePreparedStopsTheRunBeforeAnyPost(failingPosition:) started.
+◇ Test productionDefaultResolvesNoPlatformPositionSoNothingIsEverPosted() started.
+◇ Test anySingleBitFlipChangesTheFingerprint() started.
+◇ Test case passing 1 argument failingPosition → (4321.5, 8765.25) to eventThatCannotBePreparedStopsTheRunBeforeAnyPost(failingPosition:) started.
+◇ Test case passing 1 argument status → -25293 to repairRemovalFailureNeverInsertsAndKeepsTheTrustedRecord(status:) started.
+◇ Test case passing 1 argument status → -128 to repairRemovalFailureNeverInsertsAndKeepsTheTrustedRecord(status:) started.
+◇ Test fingerprintChangeInputsAreNotMutatedAndSlicesAreCopiedByContent() started.
+◇ Test cancelledExplicitRejectNeverAllowsOrWrites() started.
+◇ Test changeWarningShowsBothFingerprintsOnlyAsCanonicalDisplayText() started.
+◇ Test tlsTransportReadyWithoutPeerVerificationFailsClosed() started.
+◇ Test everyCatalogMemberIsMappedOrRejectedAsAGap() started.
+◇ Test failureReasonsAreClosedAndDistinct() started.
+◇ Test loadReturnsTheStoredBytesUnchanged(length:) started.
+◇ Test multiBlockInputMatchesTheFIPSVector() started.
+◇ Test displayTextIsNotAcceptedAsADigest() started.
+◇ Test case passing 1 argument status → -25291 to repairRemovalFailureNeverInsertsAndKeepsTheTrustedRecord(status:) started.
+◇ Test digestLengthUsedByThePolicyIsThirtyTwoBytes() started.
+◇ Test concurrentCallersOffTheMainThreadAgree() started.
+◇ Test emptySliceOfANonEmptyBufferFailsClosed() started.
+◇ Test case passing 1 argument status → -50 to repairRemovalFailureNeverInsertsAndKeepsTheTrustedRecord(status:) started.
+◇ Test case passing 1 argument status → -34018 to repairRemovalFailureNeverInsertsAndKeepsTheTrustedRecord(status:) started.
+◇ Test readFailureMapsToSecureStorageUnavailableWithOnlyTheStatus(status:) started.
+◇ Test case passing 1 argument status → -36 to repairRemovalFailureNeverInsertsAndKeepsTheTrustedRecord(status:) started.
+◇ Test payloadDomainEdgesAreAcceptedAndTheirNeighboursRejected() started.
+◇ Test case passing 1 argument status → -2147483648 to repairRemovalFailureNeverInsertsAndKeepsTheTrustedRecord(status:) started.
+◇ Test pasteboardLimitCountsUTF8BytesNotCharacters(byteCount:) started.
+◇ Test lookupRejectsInvalidNamesEvenWhenThePathReportsThem() started.
+◇ Test repairInsertFailureAfterRemovalLeavesNoRecordAndNeverRestores(status:) started.
+◇ Test tlsTransportDisconnectBeforeConnectFinishesTheStreamAndForbidsConnect() started.
+◇ Test case passing 1 argument status → -1 to repairRemovalFailureNeverInsertsAndKeepsTheTrustedRecord(status:) started.
+◇ Test tlsTransportRequestsTLSForTheConfiguredPeerOnlyWhenConnecting() started.
+◇ Test stateFollowsFlagsAndAddressFamilies() started.
+◇ Test linkLocalWithARoutableAddressIsUp() started.
+◇ Test case passing 1 argument status → 2147483647 to repairRemovalFailureNeverInsertsAndKeepsTheTrustedRecord(status:) started.
+◇ Test case passing 1 argument status → -25299 to repairRemovalFailureNeverInsertsAndKeepsTheTrustedRecord(status:) started.
+◇ Test tlsTransportPlaintextSelectionExistsOnlyInsideDebugBuilds() started.
+◇ Test repeatedInjectionsAreStatelessAndCarryNoLatchedFailure() started.
+➜ Test manualRealAPIProbeRunsOneReviewerSelectedAction() skipped: "manual Tier-H probe: set MACKVM_M1_035_MANUAL_PROBE to check, request or open-settings"
+◇ Test aMonitorThatNeverReportsTimesOutAsNoReport() started.
+◇ Test staleWarningRepairChangesNothingAndJudgesTheRecordAsRead() started.
+◇ Test malformedStoredFingerprintRejectsWithoutAWarningOrAWrite(length:) started.
+◇ Test insertRefusesAWrongLengthFingerprintWithoutKeychainIO(length:) started.
+◇ Test cancellingTheWaitStopsTheMonitorAndReturnsNoReport() started.
+◇ Test tlsTransportDefaultBackendRejectsAnInvalidEndpointWithoutNetwork() started.
+◇ Test sameCertificateAlwaysYieldsTheSameFingerprint() started.
+◇ Test childPackageOwnsMacPlatformTests() started.
+◇ Test pasteboardWriteThenReadRoundTripsTheSameTextAndGeneration() started.
+◇ Test decisionsForDifferentFingerprintsAreIndistinguishable() started.
+◇ Test fingerprintChangeFlowRunsKeychainCallsOffTheCallersMainActor() started.
+◇ Test manualPasteboardProbeReportsAMismatchWithoutTheText() started.
+◇ Test formattingBytesZeroThroughThirtyOneMatchesTheExplicitVector() started.
+◇ Test onlyTheTierHLiveRegionNamesLiveEventCreationPostingOrTheProductionSeam() started.
+◇ Test emptyCertificateFailsClosedWithATypedError() started.
+◇ Test sameStoredFingerprintAllowsByContentNotStorage() started.
+◇ Test tlsTransportPassesThePresentedChainToTheEvaluatorExactlyOnceBeforeReady() started.
+◇ Test emptyStoredAndEmptyPresentedDoNotMatch() started.
+◇ Test everySingleBitChangeOfTheStoredFingerprintIsAnIdentityChange() started.
+◇ Test debugPlaintextSelectionIsExplicitAndRequestsPlaintext() started.
+◇ Test tlsTransportRejectedPeerCannotSendOrReconnect() started.
+◇ Test linkLocalIPv4AloneIsNoAddress() started.
+◇ Test acceptedServerCannotConnectTwice() started.
+◇ Test sha256OfASCIIabcMatchesTheFIPSVector() started.
+◇ Test addFailurePropagatesFailClosedWithoutRetrying(status:) started.
+◇ Test everyPayloadValueOutsideItsDomainIsRejected() started.
+◇ Test case passing 1 argument mapping → unavailable -> transport(KVMContracts.TransportErrorCode.unavailable) to tlsTransportConnectFailureMapsToTheTypedError(mapping:) started.
+◇ Test tlsTransportPeerChainAtBothBoundsReachesTheEvaluator() started.
+◇ Test outcomesForDifferentFingerprintsAreIndistinguishable() started.
+◇ Test repairOnlyEverAddressesTheWarningsDevice() started.
+◇ Test digestIsRawBytesNotHexText() started.
+◇ Test case passing 1 argument mapping → refused -> transport(KVMContracts.TransportErrorCode.refused) to tlsTransportConnectFailureMapsToTheTypedError(mapping:) started.
+◇ Test aWaitCancelledBeforeItStartsNeverStartsTheMonitor() started.
+◇ Test aFailureDoesNotPoisonLaterCalls() started.
+◇ Test smallestNonEmptyCertificateIsHashed() started.
+◇ Test jsonSchemaIsFixed() started.
+◇ Test duplicateWhoseRecordVanishedFailsClosedWithoutRetrying() started.
+◇ Test catalogMembersNeverMapToKeysOutsideCatalogVersionOne() started.
+◇ Test failuresDoNotPoisonLaterCalls() started.
+◇ Test repairCancelledDuringRemovalStillStoresTheApprovedFingerprint() started.
+◇ Test case passing 1 argument mapping → disconnected -> transport(KVMContracts.TransportErrorCode.disconnected) to tlsTransportConnectFailureMapsToTheTypedError(mapping:) started.
+◇ Test tlsTransportDisconnectCompletesCleanupFromAnAlreadyCancelledTask() started.
+◇ Test case passing 1 argument mapping → reset -> transport(KVMContracts.TransportErrorCode.reset) to tlsTransportConnectFailureMapsToTheTypedError(mapping:) started.
+◇ Test unresolvableSettingsApplicationFailsClosedWithoutOpeningAnything() started.
+◇ Test catalogErrorsCarryNoDetail() started.
+◇ Test manualFingerprintChangeProbeOutputIsClosedVocabularyOnly() started.
+◇ Test pasteboardReadThatIsNotExplicitlyDeniedProceedsAndTheReadDecides() started.
+◇ Test changeWarningRefusesIdenticalFingerprints() started.
+◇ Test pasteboardReadDenialDoesNotBlockWritesOrChangeCountObservation() started.
+◇ Test lookupResolvesANameThePathMonitorReports() started.
+◇ Test emptyListingIsAnEmptyCatalog() started.
+◇ Test changeWarningIsRedactedInEveryRenderingButItsDisplayFields() started.
+◇ Test formattingDoesNotHashItsInput() started.
+◇ Test concatenatedDigestsDoNotMatchByPrefixOrSuffix() started.
+◇ Test case passing 1 argument mapping → timedOut -> timeout(KVMContracts.TimeoutErrorCode.connect) to tlsTransportConnectFailureMapsToTheTypedError(mapping:) started.
+◇ Test productionInitializerTakesNoArgumentsAndIsNeverCalledHere() started.
+◇ Test acceptedServerConnectsWithoutAPeerChainAndMovesBytes() started.
+◇ Test nonMouseMoveDomainEventsFailClosedWithoutAnyPlatformWork(event:) started.
+◇ Test entriesAreSortedByNameWithKindAndState() started.
+◇ Test loadReportsAMissingRecordAsNilNotAsAFailure() started.
+◇ Test wrongLengthPresentedFingerprintIsRejectedBeforeAnyKeychainRead(length:) started.
+◇ Test flippingAnySingleBitOfThePresentedFingerprintIsAnIdentityChange() started.
+◇ Test invalidPresentedLengthRejectsWithoutKeychainIO(length:) started.
+◇ Test largeCertificateStillYieldsAThirtyTwoByteDigest() started.
+◇ Test everySingleBitChangeOnDuplicateTrustRejectsAndKeepsTheRecord() started.
+◇ Test mapperHoldsNoStateAndCannotBeInstantiated() started.
+◇ Test formattingUsesUppercaseHexForEveryByteValue() started.
+◇ Test decisionAndStateCaseSetsAreClosed() started.
+◇ Test ownerRejectKeepsTheTrustedRecordWithoutKeychainIO() started.
+◇ Test missingRecordPromptsAndPromptingNeverPersists() started.
+◇ Test pasteboardReadDenialLatchesNothingAndRecoversOnTheNextCall() started.
+◇ Test pasteboardChangeCountObservationReadsOnlyTheCountAndTracksEveryChange() started.
+◇ Test pasteboardAdapterRunsOnADetachedNonMainActorTask() started.
+◇ Test malformedStoredValueRejectsEvenAgainstIdenticalBytes(length:) started.
+◇ Test syntheticHandlesAreEqualOnlyToThemselves() started.
+◇ Test deleteFailureMapsToSecureStorageUnavailableAndKeepsTheRecord(status:) started.
+◇ Test tlsTransportIdentityChangeIsDistinctFromTrustRejection() started.
+◇ Test cancellingDuringTheOwnersAddReportsTheAddsRealResult() started.
+◇ Test mappedCodesAreDistinctAndInsideTheSDKKeyCodeRange() started.
+◇ Test normalizedBoundaryPositionsReachTheResolverUnchanged(position:) started.
+◇ Test ipv6ScopeIsClassifiedByThePrefixOnly() started.
+◇ Test tlsTransportBackendReadAboveTheMaximumFailsWithResourceExhausted() started.
+◇ Test canonicalDisplayOfTheABCDigestMatchesTheVector() started.
+◇ Test case passing 1 argument mapping → tlsFailure -> security(KVMContracts.SecurityErrorCode.trustRejected) to tlsTransportConnectFailureMapsToTheTypedError(mapping:) started.
+◇ Test tlsTransportFailuresCarryNoPeerBytesHostOrDiagnosticPayload() started.
+◇ Test differentCertificatesProduceDifferentFingerprints() started.
+◇ Test lookupFollowsTheCurrentPathEachTime() started.
+◇ Test case passing 1 argument mapping → cancelled -> cancellation(KVMContracts.CancellationReason.requested) to tlsTransportConnectFailureMapsToTheTypedError(mapping:) started.
+◇ Test tlsTransportEmptyCertificateChainFailsClosedWithoutConsultingTheEvaluator() started.
+◇ Test everySingleBitChangeOfThePresentedFingerprintIsAnIdentityChange() started.
+◇ Test aFailedRunWritesOnlyTheFixedLineToStandardError() started.
+◇ Test appendedOrTruncatedCertificateChangesTheFingerprint() started.
+◇ Test duplicateTrustWithADifferentFingerprintRejectsAndKeepsTheOriginal() started.
+➜ Test manualRealInjectionProbeRunsOneReviewerSelectedAction() skipped: "manual Tier-H probe: set MACKVM_M1_036_MANUAL_PROBE to read-origin or move-and-restore"
+◇ Test pasteboardWriteAcceptsTextAtExactlyTheByteLimitAndRejectsOneByteOverBeforeTouchingIt(text:) started.
+◇ Test fingerprintChangeTypesAreClosedEquatableAndSendable() started.
+◇ Test tlsTransportReceivesWithAFixedSixtyFourKibibyteMaximum() started.
+◇ Test repeatedAndInterleavedCallsAreDeterministic() started.
+◇ Test interactionAndAuthenticationFailuresNeedAPersonAndOthersNeverRetry() started.
+➜ Test manualFingerprintChangeProbeRunsTheRealRepairRoundTrip() skipped: "manual Tier-H probe: set MACKVM_M1_059_MANUAL_PROBE to fingerprint-change-repair-round-trip"
+◇ Test functionKeysTwentyOneThroughTwentyFourAreCatalogGapsOnMacOS() started.
+◇ Test digestOfAnyLengthOtherThanThirtyTwoFailsClosed(length:) started.
+◇ Test insertAddsTheFingerprintWhenNoRecordExists() started.
+◇ Test manualKeychainProbeCleansUpOnEveryFailurePath() started.
+◇ Test jsonCarriesOnlyNameKindAndStateAndNoAddress() started.
+◇ Test pasteboardFailuresLatchNothingAndTheNextCallRecovers() started.
+◇ Test everySingleBitChangeOfThePresentedFingerprintCarriesAWarning() started.
+◇ Test onlyTheTierHLiveRegionNamesTheProductionKeychainSeam() started.
+◇ Test pasteboardExplicitReadDenialFailsClosedBeforeAnyObservation() started.
+◇ Test changedFingerprintRejectsImmediatelyWithAWarningAndNeverWrites() started.
+◇ Test firstUpdateReturnsTheFirstValueAndStopsOnce() started.
+◇ Test insertNeverOverwritesAnExistingRecord() started.
+◇ Test tlsTransportPeerEndOfStreamFailsTheStreamAsDisconnected() started.
+◇ Test wrongLengthPresentedFingerprintIsRejectedInEveryState(length:) started.
+◇ Test everyLetterMatchesTheSDKANSIConstant() started.
+◇ Test tlsTransportDisconnectDuringConnectCancelsTheHandshakeAndFinishesNormally() started.
+➜ Test manualUniquePasteboardProbeRunsTheRealAdapterPath() skipped: "manual Tier-H probe: set MACKVM_M1_053_MANUAL_PROBE to unique-pasteboard-round-trip"
+◇ Test systemProbeListsLoopback() started.
+◇ Test ipv4ScopeIsClassifiedByThePrefixOnly() started.
+◇ Test injectionRunsOnADetachedNonMainActorTask() started.
+◇ Test cancelledCallersStillGetTheSameAnswer() started.
+◇ Test storeAddressesOnlyTheCanonicalAccountOfTheGivenDevice() started.
+◇ Test openSettingsReportsTheApplicationDestinationOnSuccess() started.
+◇ Test onlyTheTierHLiveRegionNamesARealPasteboard() started.
+◇ Test concurrentChangeEvaluationsAgreeAndNeverWrite() started.
+◇ Test valueTypesAreEquatableAndSendable() started.
+◇ Test manualFingerprintChangeProbeSelectionFailsClosedAndIsSkippedByDefault() started.
+◇ Test repeatedCallsReturnTheSameDecision() started.
+◇ Test pasteboardNonPlainTextContentIsATypedUnsupportedFailureWithoutReadingAString(types:) started.
+◇ Test changeEvaluationStorageFailureFailsClosed(status:) started.
+◇ Test addQueryStoresOnlyTheRawDigestAsThisDeviceOnlyWhenUnlocked() started.
+◇ Test unknownKeysAreRejectedWhateverTheirRawValue(rawCode:) started.
+◇ Test requestAlwaysSubmitsThePromptOptionRegardlessOfTrustState(trustedWhenPrompted:) started.
+◇ Test everyPunctuationKeyMatchesTheSDKANSIConstant() started.
+◇ Test emptyCertificateNeverYieldsTheEmptyInputDigest() started.
+◇ Test fingerprintChangeFlowSourceNeverLogsOrBypassesTheStore() started.
+◇ Test tlsTransportPeerChainAboveEitherBoundFailsClosedWithoutConsultingTheEvaluator() started.
+◇ Test repairFailsClosedWhenTheRecordCannotBeRead(status:) started.
+◇ Test cursorObservationComparesTheReadBackWithTheOrigin() started.
+◇ Test tlsTransportDisconnectCancelsOnceFinishesOnceAndIsIdempotent() started.
+◇ Test fullStateDecisionTable() started.
+◇ Test manualProbeSelectionFailsClosedAndIsSkippedByDefault() started.
+◇ Test aFailedListingIsAnErrorNotAnEmptyCatalog() started.
+◇ Test fingerprintChangeFailuresCarryNoDeviceOrFingerprintPayload() started.
+◇ Test pasteboardPlainTextTypeIsTheUTF8PlainTextIdentifier() started.
+◇ Test rejectionsUseOnlyTheTableCodes() started.
+◇ Test pasteboardReadTextNeverRendersItsContent() started.
+◇ Test repairCancelledDuringInsertionReportsCancellationNotSuccess() started.
+◇ Test mouseMoveChecksTrustResolvesCreatesAndPostsExactlyOnceInThatOrder() started.
+◇ Test linkLocalIPv6AloneIsNoAddress() started.
+◇ Test pasteboardUnreadableOrUnsupportedContentRecoversAfterTheNextChange() started.
+◇ Test pasteboardClearFailureStopsBeforeAnyStringIsWritten() started.
+◇ Test rejectionsDoNotPoisonLaterCalls() started.
+◇ Test trustedMatchComparesBytesNotStorage() started.
+◇ Test dataSlicesWithNonZeroStartIndicesAreHandled() started.
+◇ Test repairNeverReplacesARecordAnotherWriterStoresInTheGap() started.
+◇ Test sideAgnosticModifiersMapToTheLeftSideKey() started.
+◇ Test concurrentEvaluationsAgreeWithSerialEvaluations() started.
+◇ Test removeIsIdempotentAndTreatsAMissingRecordAsSuccess() started.
+◇ Test coversCatalogVersionTwo() started.
+◇ Test orderIsByteOrderAndIndependentOfProbeOrder() started.
+◇ Test tlsTransportReceiveFailureMapsToTheTypedErrorAndCancelsOnce(mapping:) started.
+◇ Test removeClearsAnUnreadableRecord() started.
+◇ Test trustedProcessReportsTrustedStateWithoutPrompting() started.
+◇ Test accessibilityDenialReturnsTheFrozenPermissionFailureAndDoesNoEventWork() started.
+◇ Test tlsTransportConsumerCancellationCancelsTheBackendOnce() started.
+◇ Test tlsTransportSendsInCallOrderAndTreatsEmptySendAsANoOp() started.
+◇ Test untrustedProcessIsAValidStateMappedToTheFrozenPermissionFailure() started.
+◇ Test decidingDoesNotMutateTheCallersInputs() started.
+◇ Test pasteboardStringWriteFailureReportsNoGenerationAndLeavesThePasteboardCleared() started.
+◇ Test earlierCallsDoNotChangeLaterDecisions() started.
+◇ Test productionDefaultReadsTrustThroughTheRealSDKWithoutDisplayingUI() started.
+◇ Test rejectionDescriptionsNeverContainTheRawCode() started.
+◇ Test cleanupRequestsTheRestorePostWhenTheInjectorRestoreFails() started.
+◇ Test eventCreationFailureIsDiagnosableAndPostsNothing() started.
+◇ Test everyKindAndStateHasAFixedSpelling() started.
+◇ Test deleteQueryAddressesOnlyTheOneRecord() started.
+◇ Test dataSlicesWithANonZeroStartIndexAreHandled() started.
+◇ Test manualPasteboardProbeSelectionFailsClosedAndIsSkippedByDefault() started.
+◇ Test pasteboardReadObservesTheChangeCountThenReadsPlainText() started.
+➜ Test manualKeychainProbeRunsTheRealFirstUseRoundTrip() skipped: "manual Tier-H probe: set MACKVM_M1_058_MANUAL_PROBE to keychain-first-use-round-trip"
+◇ Test duplicateTrustWithAMalformedStoredValueRejects(length:) started.
+◇ Test pasteboardPlainTextAlongsideOtherTypesIsRead() started.
+◇ Test displayTextIsNotAcceptedAsAFingerprint() started.
+◇ Test theNameRuleIsTheInjectedOne() started.
+◇ Test acceptedServerRejectsAnyPresentedChain() started.
+◇ Test repairGapBetweenRemovalAndInsertionNeverAllowsEitherFingerprint() started.
+◇ Test changeWarningRefusesAFingerprintOfAnyOtherLength(length:) started.
+◇ Test requestSubmitsThePromptOptionAndReportsOnlyTheImmediateState() started.
+◇ Test settingsFailuresRetainNoPlatformErrorContentOrPath() started.
+◇ Test exactlyThirtyTwoBytesIsTheOnlyAcceptedLength() started.
+◇ Test onlyTheTierHRegionNamesTheProductionSeamForTheChangeProbe() started.
+◇ Test fullFirstUseEvaluationTable() started.
+◇ Test tlsTransportEvaluatorRejectionFailsClosedWithTheExactSecurityError(code:) started.
+◇ Test "flagsChanged reports modifier press and release, both sides" started.
+◇ Test exactlyThirtyTwoBytesIsTheOnlyAcceptedLength() started.
+◇ Test cancellationBeforeStartPerformsNoKeychainIO() started.
+◇ Test hashThenFormatProducesTheCanonicalFingerprint() started.
+◇ Test "key down, up and autorepeat map through the M1-044 table" started.
+◇ Test "every catalog key code round-trips through capture" started.
+◇ Test "bit strings carry the unused-bit count" started.
+◇ Test "object identifiers match their published encodings" started.
+◇ Test "modifier flags are reported on every key event" started.
+◇ Test "integers are minimal and positive" started.
+◇ Test "timestamps are preserved and non-keyboard events are ignored" started.
+◇ Test case passing 1 argument mapping → reset -> transport(KVMContracts.TransportErrorCode.reset) to tlsTransportSendFailureMapsToTheTypedErrorAndIsTerminal(mapping:) started.
+◇ Test "unmapped key codes become unknown(raw) instead of being dropped" started.
+◇ Test case passing 1 argument mapping → disconnected -> transport(KVMContracts.TransportErrorCode.disconnected) to tlsTransportSendFailureMapsToTheTypedErrorAndIsTerminal(mapping:) started.
+◇ Test case passing 1 argument mapping → timedOut -> timeout(KVMContracts.TimeoutErrorCode.write) to tlsTransportSendFailureMapsToTheTypedErrorAndIsTerminal(mapping:) started.
+◇ Test "times use UTCTime through 2049 and GeneralizedTime from 2050" started.
+◇ Test case passing 1 argument mapping → unavailable -> transport(KVMContracts.TransportErrorCode.unavailable) to tlsTransportSendFailureMapsToTheTypedErrorAndIsTerminal(mapping:) started.
+✔ Test unknownIdentityPromptsAndIsNeverAllowed() passed after 0.008 seconds.
+✔ Test trustedStateWithAWrongLengthStoredFingerprintIsRejected(length:) with 10 test cases passed after 0.008 seconds.
+✔ Test duplicateWhoseRecordCannotBeReadFailsClosed() passed after 0.008 seconds.
+◇ Test "definite lengths use the short form below 128 and minimal long forms above" started.
+◇ Test "denials block remote mode with typed failures" started.
+◇ Test "tap-disabled notifications map to typed fail-open diagnostics" started.
+➜ Test "two certificates for the key, or two keys under the tag, fail closed" skipped.
+◇ Test "the live environment can be constructed without prompting" started.
+◇ Test "both permissions granted: ready, remote mode allowed" started.
+✔ Test manualPasteboardProbeSequenceProducesTheExpectedClosedResultOnAFake() passed after 0.008 seconds.
+✔ Test pasteboardReadAcceptsTextAtExactlyTheByteLimitAndRejectsOneByteOver(text:) with 8 test cases passed after 0.008 seconds.
+◇ Test "request asks for listen access only when it is missing" started.
+➜ Test "first use creates an identity; later loads return the same one until removed" skipped.
+➜ Test "a certificate whose key is gone is not reused" skipped.
+✔ Test digestLengthIsThirtyTwoBytes() passed after 0.008 seconds.
+➜ Test "a loopback TLS client pinning the fingerprint exchanges bytes; a wrong pin is refused" skipped.
+➜ Test "a key whose certificate is gone is replaced by a new identity" skipped.
+✔ Test repeatedOperationsAreIdempotentAndOwnNoResourceToClean() passed after 0.008 seconds.
+✔ Test manualKeychainProbeSequenceProducesTheExpectedClosedResultOnAFake() passed after 0.008 seconds.
+➜ Test "a second listener on a bound port fails to start" skipped.
+✔ Test firstAndLastByteChangesAreIdentityChanges() passed after 0.008 seconds.
+✔ Test eventThatCannotBePreparedStopsTheRunBeforeAnyPost(failingPosition:) with 2 test cases passed after 0.009 seconds.
+✔ Test pasteboardEmptyPasteboardReadIsATypedUnsupportedFailureWithoutReadingAString() passed after 0.008 seconds.
+✔ Test repairRemovalFailureNeverInsertsAndKeepsTheTrustedRecord(status:) with 11 test cases passed after 0.009 seconds.
+◇ Test "RED: flapping never leaks a listener or runs two at once" started.
+◇ Test "RED: socket or ioctl failure readings never widen, even after an hour" started.
+◇ Test "RED: restore closes a fallback connection still in its handshake" started.
+◇ Test "RED: the path says gone but the kernel says up: never widens, at start or later" started.
+◇ Test "RED: a socket() failure (EMFILE) is unknown and does not confirm absence" started.
+◇ Test "RED: an ioctl failure is unknown and does not confirm absence" started.
+◇ Test case passing 1 argument length → 0 to loadReturnsTheStoredBytesUnchanged(length:) started.
+◇ Test "stop is idempotent, finishes the connections and releases the listener" started.
+◇ Test "a session on the chosen interface is not flagged" started.
+◇ Test "RED: every fatal stop exits 69 with a fixed reason and no name" started.
+✔ Test operationOrderingIsFixed() passed after 0.009 seconds.
+◇ Test case passing 1 argument length → 32 to loadReturnsTheStoredBytesUnchanged(length:) started.
+◇ Test case passing 1 argument length → 31 to loadReturnsTheStoredBytesUnchanged(length:) started.
+◇ Test case passing 1 argument length → 64 to loadReturnsTheStoredBytesUnchanged(length:) started.
+◇ Test "before the first path update nothing listens and no hysteresis runs" started.
+◇ Test case passing 1 argument length → 33 to loadReturnsTheStoredBytesUnchanged(length:) started.
+◇ Test "the kernel probe: loopback up; a missing name confirms absence" started.
+✔ Test mapsRepresentativeKeysToTheirUSANSIBaseline() passed after 0.009 seconds.
+◇ Test "RED: strict with unconfirmed absence reports not listening and never listens wide" started.
+◇ Test "RED: port in use is fatal and never falls back, even when fallback is allowed" started.
+◇ Test case passing 1 argument length → 1 to loadReturnsTheStoredBytesUnchanged(length:) started.
+◇ Test "the status lines are the frozen fixed texts and carry no name" started.
+◇ Test "RED: restore keeps and flags the live session and closes the rest" started.
+◇ Test case passing 1 argument status → -25308 to readFailureMapsToSecureStorageUnavailableWithOnlyTheStatus(status:) started.
+◇ Test "RED: a listener failure while the path still shows the interface is fatal after 2 s" started.
+◇ Test case passing 1 argument status → -25293 to readFailureMapsToSecureStorageUnavailableWithOnlyTheStatus(status:) started.
+◇ Test "RED: a fatal stop of the fallback listener closes its pending connections" started.
+◇ Test case passing 1 argument status → -25291 to readFailureMapsToSecureStorageUnavailableWithOnlyTheStatus(status:) started.
+◇ Test "RED: an unconfirmed report during fallback stops it, closes pending, keeps live" started.
+◇ Test "RED: port in use on the fallback listener is fatal too" started.
+◇ Test case passing 1 argument status → -34018 to readFailureMapsToSecureStorageUnavailableWithOnlyTheStatus(status:) started.
+◇ Test "RED: an unconfirmed report ends a running hysteresis; it restarts from zero" started.
+◇ Test "RED: opt-in fallback starts only at 10 s of continuous absence" started.
+◇ Test case passing 1 argument status → -26275 to readFailureMapsToSecureStorageUnavailableWithOnlyTheStatus(status:) started.
+◇ Test case passing 1 argument status → -50 to readFailureMapsToSecureStorageUnavailableWithOnlyTheStatus(status:) started.
+◇ Test case passing 1 argument status → -1 to readFailureMapsToSecureStorageUnavailableWithOnlyTheStatus(status:) started.
+◇ Test case passing 1 argument status → -4 to readFailureMapsToSecureStorageUnavailableWithOnlyTheStatus(status:) started.
+◇ Test case passing 1 argument status → -36 to readFailureMapsToSecureStorageUnavailableWithOnlyTheStatus(status:) started.
+◇ Test case passing 1 argument status → 1 to readFailureMapsToSecureStorageUnavailableWithOnlyTheStatus(status:) started.
+◇ Test case passing 1 argument status → -108 to readFailureMapsToSecureStorageUnavailableWithOnlyTheStatus(status:) started.
+◇ Test "RED: a generic failure (ECONNABORTED) with the path available never starts all-interfaces" started.
+◇ Test case passing 1 argument status → 2147483647 to readFailureMapsToSecureStorageUnavailableWithOnlyTheStatus(status:) started.
+✔ Test failureRenderingsCarryNoInputBytes() passed after 0.009 seconds.
+◇ Test "RED: a cable pull (listener failure before the path update) makes strict wait" started.
+◇ Test case passing 1 argument byteCount → 3 to pasteboardLimitCountsUTF8BytesNotCharacters(byteCount:) started.
+◇ Test "only a successful read without IFF_UP or IFF_RUNNING is down" started.
+◇ Test case passing 1 argument byteCount → 4 to pasteboardLimitCountsUTF8BytesNotCharacters(byteCount:) started.
+◇ Test case passing 1 argument status → -25299 to readFailureMapsToSecureStorageUnavailableWithOnlyTheStatus(status:) started.
+◇ Test case passing 1 argument status → -2147483648 to readFailureMapsToSecureStorageUnavailableWithOnlyTheStatus(status:) started.
+◇ Test "a failure of the fallback listener is fatal and never widens again" started.
+◇ Test case passing 1 argument status → -25293 to repairInsertFailureAfterRemovalLeavesNoRecordAndNeverRestores(status:) started.
+◇ Test case passing 1 argument byteCount → 5 to pasteboardLimitCountsUTF8BytesNotCharacters(byteCount:) started.
+◇ Test "RED: strict sequence: missing, appears, goes away, never all interfaces" started.
+◇ Test "RED: stop() during fallback closes its pending connections" started.
+◇ Test case passing 1 argument byteCount → 2 to pasteboardLimitCountsUTF8BytesNotCharacters(byteCount:) started.
+◇ Test case passing 1 argument status → -128 to repairInsertFailureAfterRemovalLeavesNoRecordAndNeverRestores(status:) started.
+◇ Test case passing 1 argument status → -36 to repairInsertFailureAfterRemovalLeavesNoRecordAndNeverRestores(status:) started.
+◇ Test "RED: path and kernel both say gone for 10 s: widens" started.
+◇ Test case passing 1 argument status → 2147483647 to repairInsertFailureAfterRemovalLeavesNoRecordAndNeverRestores(status:) started.
+◇ Test case passing 1 argument status → -25291 to repairInsertFailureAfterRemovalLeavesNoRecordAndNeverRestores(status:) started.
+◇ Test case passing 1 argument status → -2147483648 to repairInsertFailureAfterRemovalLeavesNoRecordAndNeverRestores(status:) started.
+◇ Test case passing 1 argument status → -128 to readFailureMapsToSecureStorageUnavailableWithOnlyTheStatus(status:) started.
+✔ Test pasteboardEmptyTextIsValidPlainTextInBothDirections() passed after 0.010 seconds.
+◇ Test case passing 1 argument status → -50 to repairInsertFailureAfterRemovalLeavesNoRecordAndNeverRestores(status:) started.
+✔ Test manualKeychainProbeOutputIsClosedVocabularyOnly() passed after 0.011 seconds.
+◇ Test "happy path: the chosen interface is present, so the scoped listener runs and tags" started.
+✔ Test pasteboardAdvertisedPlainTextThatCannotBeReadIsATypedUnclassifiedFailure() passed after 0.010 seconds.
+✔ Test manualKeychainProbeSelectionFailsClosedAndIsSkippedByDefault() passed after 0.010 seconds.
+◇ Test case passing 1 argument status → -34018 to repairInsertFailureAfterRemovalLeavesNoRecordAndNeverRestores(status:) started.
+◇ Test case passing 1 argument status → -1 to repairInsertFailureAfterRemovalLeavesNoRecordAndNeverRestores(status:) started.
+◇ Test "the 15-byte name is accepted and the 16-byte one is a usage error" started.
+◇ Test "a name that fails the rule is a usage error" started.
+◇ Test "a name alone is strict; the modifier opts in to fallback, in either order" started.
+◇ Test "the modifier without a named interface is a usage error, including with auto" started.
+◇ Test "--interface with --loopback-only is a usage error, also for auto" started.
+◇ Test "errors carry no name" started.
+✔ Test theProductionDeadlineIsTwoSeconds() passed after 0.011 seconds.
+◇ Test "a repeated --interface= is a usage error, even with the same value" started.
+◇ Test "only the interface options are consumed; look-alikes are left to the caller" started.
+◇ Test "the separate form `--interface <name>` is a usage error" started.
+◇ Test "auto means automatic" started.
+✔ Test tlsTransportPeerChainBoundsAreFixed() passed after 0.010 seconds.
+✔ Test everyFailureEncodesToTheClosedTaxonomyWithoutCoordinatesOrPlatformText() passed after 0.011 seconds.
+◇ Test "no interface option keeps today's behaviour" started.
+◇ Test case passing 1 argument status → -25300 to repairInsertFailureAfterRemovalLeavesNoRecordAndNeverRestores(status:) started.
+◇ Test case passing 1 argument length → 16 to malformedStoredFingerprintRejectsWithoutAWarningOrAWrite(length:) started.
+◇ Test case passing 1 argument length → 1 to malformedStoredFingerprintRejectsWithoutAWarningOrAWrite(length:) started.
+◇ Test case passing 1 argument status → -25308 to repairInsertFailureAfterRemovalLeavesNoRecordAndNeverRestores(status:) started.
+◇ Test case passing 1 argument length → 0 to malformedStoredFingerprintRejectsWithoutAWarningOrAWrite(length:) started.
+◇ Test case passing 1 argument length → 33 to malformedStoredFingerprintRejectsWithoutAWarningOrAWrite(length:) started.
+✔ Test readSuccessWithoutDataFailsClosed() passed after 0.011 seconds.
+◇ Test case passing 1 argument length → 31 to malformedStoredFingerprintRejectsWithoutAWarningOrAWrite(length:) started.
+✔ Test tlsTransportConformsToTheFrozenTransportContract() passed after 0.011 seconds.
+◇ Test case passing 1 argument length → 20 to malformedStoredFingerprintRejectsWithoutAWarningOrAWrite(length:) started.
+◇ Test case passing 1 argument length → 64 to malformedStoredFingerprintRejectsWithoutAWarningOrAWrite(length:) started.
+◇ Test case passing 1 argument length → 0 to insertRefusesAWrongLengthFingerprintWithoutKeychainIO(length:) started.
+◇ Test case passing 1 argument length → 1 to insertRefusesAWrongLengthFingerprintWithoutKeychainIO(length:) started.
+◇ Test case passing 1 argument length → 4096 to malformedStoredFingerprintRejectsWithoutAWarningOrAWrite(length:) started.
+◇ Test case passing 1 argument length → 48 to malformedStoredFingerprintRejectsWithoutAWarningOrAWrite(length:) started.
+◇ Test case passing 1 argument length → 31 to insertRefusesAWrongLengthFingerprintWithoutKeychainIO(length:) started.
+◇ Test "hot-plug: points on removed displays fall back to the first display center" started.
+◇ Test case passing 1 argument length → 20 to insertRefusesAWrongLengthFingerprintWithoutKeychainIO(length:) started.
+◇ Test case passing 1 argument length → 95 to malformedStoredFingerprintRejectsWithoutAWarningOrAWrite(length:) started.
+◇ Test case passing 1 argument length → 16 to insertRefusesAWrongLengthFingerprintWithoutKeychainIO(length:) started.
+◇ Test case passing 1 argument length → 33 to insertRefusesAWrongLengthFingerprintWithoutKeychainIO(length:) started.
+◇ Test "a failed warp falls through to the next candidate" started.
+◇ Test case passing 1 argument length → 48 to insertRefusesAWrongLengthFingerprintWithoutKeychainIO(length:) started.
+◇ Test "failure: a failed mouse/cursor re-association is reported even when the warp succeeds" started.
+◇ Test case passing 1 argument length → 64 to insertRefusesAWrongLengthFingerprintWithoutKeychainIO(length:) started.
+◇ Test "save rejects unreadable locations and keeps the previous point" started.
+◇ Test case passing 1 argument length → 4096 to insertRefusesAWrongLengthFingerprintWithoutKeychainIO(length:) started.
+◇ Test case passing 1 argument length → 95 to insertRefusesAWrongLengthFingerprintWithoutKeychainIO(length:) started.
+✔ Test callerInputsAreNotMutatedAndSlicesAreStoredByContent() passed after 0.011 seconds.
+◇ Test "happy path: the preferred re-entry point wins when it is on a display" started.
+◇ Test "fallback: the saved point is used when no preferred point is given" started.
+◇ Test "failure: no display or a failing warp is reported, association still restored" started.
+✔ Test pasteboardRepeatedReadsAreIdempotentAndNeverMutate() passed after 0.012 seconds.
+◇ Test "restore is idempotent and clear forgets the saved point" started.
+✔ Test oneBitChangesDoNotAlterUnknownOrRevokedOutcomes() passed after 0.012 seconds.
+✔ Test failureReasonsAreClosedAndCarryNoPayload() passed after 0.012 seconds.
+◇ Test case passing 1 argument status → -25308 to addFailurePropagatesFailClosedWithoutRetrying(status:) started.
+◇ Test case passing 1 argument status → -25291 to addFailurePropagatesFailClosedWithoutRetrying(status:) started.
+◇ Test case passing 1 argument status → -25293 to addFailurePropagatesFailClosedWithoutRetrying(status:) started.
+◇ Test case passing 1 argument status → -128 to addFailurePropagatesFailClosedWithoutRetrying(status:) started.
+◇ Test case passing 1 argument status → -34018 to addFailurePropagatesFailClosedWithoutRetrying(status:) started.
+◇ Test case passing 1 argument status → -50 to addFailurePropagatesFailClosedWithoutRetrying(status:) started.
+◇ Test case passing 1 argument status → -108 to addFailurePropagatesFailClosedWithoutRetrying(status:) started.
+◇ Test case passing 1 argument status → -26275 to addFailurePropagatesFailClosedWithoutRetrying(status:) started.
+✔ Test fullOwnerApplicationTable() passed after 0.012 seconds.
+◇ Test case passing 1 argument status → -36 to addFailurePropagatesFailClosedWithoutRetrying(status:) started.
+◇ Test case passing 1 argument status → -4 to addFailurePropagatesFailClosedWithoutRetrying(status:) started.
+◇ Test case passing 1 argument status → -1 to addFailurePropagatesFailClosedWithoutRetrying(status:) started.
+◇ Test case passing 1 argument status → 1 to addFailurePropagatesFailClosedWithoutRetrying(status:) started.
+◇ Test case passing 1 argument status → 2147483647 to addFailurePropagatesFailClosedWithoutRetrying(status:) started.
+◇ Test case passing 1 argument status → -2147483648 to addFailurePropagatesFailClosedWithoutRetrying(status:) started.
+◇ Test case passing 1 argument status → -25300 to addFailurePropagatesFailClosedWithoutRetrying(status:) started.
+✔ Test kindComesFromThePathMonitorElseLoopbackFlagElseUnknown() passed after 0.013 seconds.
+✔ Test linkLocalIPv4WithARoutableAddressIsUp() passed after 0.012 seconds.
+✔ Test tlsTransportConnectFailureMapsToTheTypedError(mapping:) with 7 test cases passed after 0.012 seconds.
+✔ Test repeatedListingsAreIdentical() passed after 0.013 seconds.
+✔ Test aSuccessfulRunWritesOnlyTheListingToStandardOutput() passed after 0.013 seconds.
+✔ Test trustedIdentityWithTheSameFingerprintIsAllowed() passed after 0.013 seconds.
+✔ Test explicitTrustInsertsOnceAndLaterEvaluationAllows() passed after 0.013 seconds.
+◇ Test case passing 1 argument length → 1 to wrongLengthPresentedFingerprintIsRejectedBeforeAnyKeychainRead(length:) started.
+◇ Test case passing 1 argument length → 0 to wrongLengthPresentedFingerprintIsRejectedBeforeAnyKeychainRead(length:) started.
+◇ Test case passing 1 argument event → .scroll(deltaX: 3, deltaY: -3) to nonMouseMoveDomainEventsFailClosedWithoutAnyPlatformWork(event:) started.
+◇ Test case passing 1 argument event → .mouseButton(button: KVMContracts.MouseButton.left, phase: KVMContracts.ButtonPhase.down) to nonMouseMoveDomainEventsFailClosedWithoutAnyPlatformWork(event:) started.
+◇ Test case passing 1 argument length → 16 to wrongLengthPresentedFingerprintIsRejectedBeforeAnyKeychainRead(length:) started.
+◇ Test case passing 1 argument length → 20 to wrongLengthPresentedFingerprintIsRejectedBeforeAnyKeychainRead(length:) started.
+◇ Test case passing 1 argument length → 64 to wrongLengthPresentedFingerprintIsRejectedBeforeAnyKeychainRead(length:) started.
+◇ Test case passing 1 argument length → 31 to wrongLengthPresentedFingerprintIsRejectedBeforeAnyKeychainRead(length:) started.
+◇ Test case passing 1 argument length → 33 to wrongLengthPresentedFingerprintIsRejectedBeforeAnyKeychainRead(length:) started.
+◇ Test case passing 1 argument length → 95 to wrongLengthPresentedFingerprintIsRejectedBeforeAnyKeychainRead(length:) started.
+◇ Test case passing 1 argument length → 4096 to wrongLengthPresentedFingerprintIsRejectedBeforeAnyKeychainRead(length:) started.
+◇ Test case passing 1 argument length → 1 to invalidPresentedLengthRejectsWithoutKeychainIO(length:) started.
+◇ Test case passing 1 argument length → 0 to invalidPresentedLengthRejectsWithoutKeychainIO(length:) started.
+◇ Test case passing 1 argument length → 48 to wrongLengthPresentedFingerprintIsRejectedBeforeAnyKeychainRead(length:) started.
+◇ Test case passing 1 argument length → 20 to invalidPresentedLengthRejectsWithoutKeychainIO(length:) started.
+✔ Test explicitRejectRejectsAndNeverWrites() passed after 0.014 seconds.
+◇ Test case passing 1 argument length → 31 to invalidPresentedLengthRejectsWithoutKeychainIO(length:) started.
+◇ Test case passing 1 argument length → 64 to invalidPresentedLengthRejectsWithoutKeychainIO(length:) started.
+◇ Test case passing 1 argument length → 16 to invalidPresentedLengthRejectsWithoutKeychainIO(length:) started.
+◇ Test case passing 1 argument length → 33 to invalidPresentedLengthRejectsWithoutKeychainIO(length:) started.
+◇ Test case passing 1 argument length → 95 to invalidPresentedLengthRejectsWithoutKeychainIO(length:) started.
+◇ Test case passing 1 argument length → 48 to invalidPresentedLengthRejectsWithoutKeychainIO(length:) started.
+◇ Test case passing 1 argument length → 4096 to invalidPresentedLengthRejectsWithoutKeychainIO(length:) started.
+◇ Test "tap or permission errors fail open" started.
+◇ Test "tap disabled by timeout or user input fails open immediately" started.
+◇ Test "concurrent decisions observe enable and disable consistently" started.
+◇ Test case passing 1 argument length → 0 to malformedStoredValueRejectsEvenAgainstIdenticalBytes(length:) started.
+◇ Test "unsupported input passes through while suppressing" started.
+◇ Test "the emergency chord is never suppressed and stops suppression synchronously" started.
+◇ Test case passing 1 argument length → 20 to malformedStoredValueRejectsEvenAgainstIdenticalBytes(length:) started.
+◇ Test case passing 1 argument length → 16 to malformedStoredValueRejectsEvenAgainstIdenticalBytes(length:) started.
+◇ Test case passing 1 argument length → 1 to malformedStoredValueRejectsEvenAgainstIdenticalBytes(length:) started.
+◇ Test case passing 1 argument length → 48 to malformedStoredValueRejectsEvenAgainstIdenticalBytes(length:) started.
+◇ Test case passing 1 argument length → 31 to malformedStoredValueRejectsEvenAgainstIdenticalBytes(length:) started.
+◇ Test case passing 1 argument length → 95 to malformedStoredValueRejectsEvenAgainstIdenticalBytes(length:) started.
+◇ Test case passing 1 argument event → .key(key: KVMContracts.VirtualKey.space, phase: KVMContracts.KeyPhase.down, modifiers: KVMContracts.ModifierState(shift: false, control: false, option: false, command: false, capsLock: false)) to nonMouseMoveDomainEventsFailClosedWithoutAnyPlatformWork(event:) started.
+◇ Test case passing 1 argument status → -25308 to deleteFailureMapsToSecureStorageUnavailableAndKeepsTheRecord(status:) started.
+◇ Test case passing 1 argument length → 33 to malformedStoredValueRejectsEvenAgainstIdenticalBytes(length:) started.
+◇ Test case passing 1 argument status → -25291 to deleteFailureMapsToSecureStorageUnavailableAndKeepsTheRecord(status:) started.
+◇ Test case passing 1 argument length → 64 to malformedStoredValueRejectsEvenAgainstIdenticalBytes(length:) started.
+◇ Test case passing 1 argument status → -128 to deleteFailureMapsToSecureStorageUnavailableAndKeepsTheRecord(status:) started.
+◇ Test case passing 1 argument length → 4096 to malformedStoredValueRejectsEvenAgainstIdenticalBytes(length:) started.
+◇ Test "events pass through until suppression is enabled for committed remote" started.
+◇ Test case passing 1 argument status → -50 to deleteFailureMapsToSecureStorageUnavailableAndKeepsTheRecord(status:) started.
+◇ Test case passing 1 argument status → -25293 to deleteFailureMapsToSecureStorageUnavailableAndKeepsTheRecord(status:) started.
+◇ Test case passing 1 argument status → -108 to deleteFailureMapsToSecureStorageUnavailableAndKeepsTheRecord(status:) started.
+◇ Test case passing 1 argument status → -34018 to deleteFailureMapsToSecureStorageUnavailableAndKeepsTheRecord(status:) started.
+◇ Test "synthetic first-party events always pass through" started.
+◇ Test case passing 1 argument status → -36 to deleteFailureMapsToSecureStorageUnavailableAndKeepsTheRecord(status:) started.
+◇ Test case passing 1 argument status → -26275 to deleteFailureMapsToSecureStorageUnavailableAndKeepsTheRecord(status:) started.
+◇ Test "the system Force Quit chord is never suppressed" started.
+◇ Test "the interface scope is Equatable and Sendable, and distinct from the other scopes" started.
+◇ Test case passing 1 argument status → 1 to deleteFailureMapsToSecureStorageUnavailableAndKeepsTheRecord(status:) started.
+◇ Test case passing 1 argument status → 2147483647 to deleteFailureMapsToSecureStorageUnavailableAndKeepsTheRecord(status:) started.
+◇ Test case passing 1 argument status → -25299 to deleteFailureMapsToSecureStorageUnavailableAndKeepsTheRecord(status:) started.
+◇ Test case passing 1 argument event → .clipboard(KVMContracts.ClipboardPayload(transactionID: KVMContracts.ClipboardTransactionID(rawValue: 669BF0D3-A3C9-469E-95AD-EE58FA316801), origin: KVMContracts.ClipboardOrigin.local, utf8Text: "", contentHash: "")) to nonMouseMoveDomainEventsFailClosedWithoutAnyPlatformWork(event:) started.
+◇ Test case passing 1 argument status → -1 to deleteFailureMapsToSecureStorageUnavailableAndKeepsTheRecord(status:) started.
+◇ Test case passing 1 argument position → NormalizedPoint(x: 1.0, y: 1.0) to normalizedBoundaryPositionsReachTheResolverUnchanged(position:) started.
+◇ Test case passing 1 argument status → -4 to deleteFailureMapsToSecureStorageUnavailableAndKeepsTheRecord(status:) started.
+◇ Test case passing 1 argument position → NormalizedPoint(x: 0.0, y: 1.0) to normalizedBoundaryPositionsReachTheResolverUnchanged(position:) started.
+◇ Test case passing 1 argument position → NormalizedPoint(x: 0.0, y: 1.0) to normalizedBoundaryPositionsReachTheResolverUnchanged(position:) started.
+◇ Test case passing 1 argument position → NormalizedPoint(x: 0.0, y: 0.0) to normalizedBoundaryPositionsReachTheResolverUnchanged(position:) started.
+◇ Test case passing 1 argument event → .enterScreen(screen: KVMContracts.ScreenID(rawValue: 4609F471-D17D-4BFF-ADA4-89FE2CA82696), position: KVMContracts.NormalizedPoint(x: 0.3125, y: 0.6875)) to nonMouseMoveDomainEventsFailClosedWithoutAnyPlatformWork(event:) started.
+◇ Test case passing 1 argument position → NormalizedPoint(x: 0.0, y: 0.0) to normalizedBoundaryPositionsReachTheResolverUnchanged(position:) started.
+◇ Test case passing 1 argument position → NormalizedPoint(x: 1.0, y: 0.0) to normalizedBoundaryPositionsReachTheResolverUnchanged(position:) started.
+✔ Test productionServiceIsAFixedVersionedIdentifier() passed after 0.016 seconds.
+◇ Test case passing 1 argument status → -2147483648 to deleteFailureMapsToSecureStorageUnavailableAndKeepsTheRecord(status:) started.
+◇ Test case passing 1 argument event → .leaveScreen(screen: KVMContracts.ScreenID(rawValue: 0AB90FDE-C089-42E4-BE76-7CDFE3B1A742)) to nonMouseMoveDomainEventsFailClosedWithoutAnyPlatformWork(event:) started.
+◇ Test case passing 1 argument text → "" to pasteboardWriteAcceptsTextAtExactlyTheByteLimitAndRejectsOneByteOverBeforeTouchingIt(text:) started.
+✔ Test tlsTransportSendBeforeConnectFailsClosedWithoutCreatingABackend() passed after 0.016 seconds.
+◇ Test case passing 1 argument text → "é" to pasteboardWriteAcceptsTextAtExactlyTheByteLimitAndRejectsOneByteOverBeforeTouchingIt(text:) started.
+◇ Test case passing 1 argument text → "plain ascii" to pasteboardWriteAcceptsTextAtExactlyTheByteLimitAndRejectsOneByteOverBeforeTouchingIt(text:) started.
+◇ Test case passing 1 argument text → "🔑" to pasteboardWriteAcceptsTextAtExactlyTheByteLimitAndRejectsOneByteOverBeforeTouchingIt(text:) started.
+◇ Test case passing 1 argument text → "a" to pasteboardWriteAcceptsTextAtExactlyTheByteLimitAndRejectsOneByteOverBeforeTouchingIt(text:) started.
+◇ Test case passing 1 argument text → "OPAL-WALRUS-7731 café 中文 🔑" to pasteboardWriteAcceptsTextAtExactlyTheByteLimitAndRejectsOneByteOverBeforeTouchingIt(text:) started.
+◇ Test case passing 1 argument text → "中中" to pasteboardWriteAcceptsTextAtExactlyTheByteLimitAndRejectsOneByteOverBeforeTouchingIt(text:) started.
+◇ Test case passing 1 argument text → "é" to pasteboardWriteAcceptsTextAtExactlyTheByteLimitAndRejectsOneByteOverBeforeTouchingIt(text:) started.
+◇ Test "validity beyond 2049 is encoded as GeneralizedTime and still evaluates" started.
+◇ Test "the certificate is a valid anchor for itself exactly inside its validity" started.
+◇ Test "the platform parses the certificate and finds the signing key and name in it" started.
+◇ Test "the signature over the TBS bytes verifies with the certificate's own key only" started.
+◇ Test case passing 1 argument length → 16 to digestOfAnyLengthOtherThanThirtyTwoFailsClosed(length:) started.
+◇ Test "invalid serial numbers, validity and key types fail closed" started.
+◇ Test case passing 1 argument length → 33 to digestOfAnyLengthOtherThanThirtyTwoFailsClosed(length:) started.
+◇ Test case passing 1 argument length → 31 to digestOfAnyLengthOtherThanThirtyTwoFailsClosed(length:) started.
+◇ Test case passing 1 argument length → 20 to digestOfAnyLengthOtherThanThirtyTwoFailsClosed(length:) started.
+◇ Test case passing 1 argument length → 95 to digestOfAnyLengthOtherThanThirtyTwoFailsClosed(length:) started.
+◇ Test case passing 1 argument length → 64 to digestOfAnyLengthOtherThanThirtyTwoFailsClosed(length:) started.
+◇ Test case passing 1 argument length → 48 to digestOfAnyLengthOtherThanThirtyTwoFailsClosed(length:) started.
+◇ Test case passing 1 argument length → 1 to digestOfAnyLengthOtherThanThirtyTwoFailsClosed(length:) started.
+◇ Test "random serial numbers are 16 positive, minimal bytes and differ between calls" started.
+◇ Test case passing 1 argument length → 0 to digestOfAnyLengthOtherThanThirtyTwoFailsClosed(length:) started.
+◇ Test "the live filter uses a non-zero marker and this process id" started.
+◇ Test "invalid configuration: zero marker or non-positive process id" started.
+◇ Test "fallback: a tag that cannot be written still leaves the own-process rule" started.
+◇ Test "fallback: own-process events are synthetic even without a valid tag" started.
+◇ Test case passing 1 argument length → 0 to wrongLengthPresentedFingerprintIsRejectedInEveryState(length:) started.
+◇ Test "real user events, foreign tags and other processes are physical" started.
+◇ Test "moves and drags map to normalized positions within the capture bounds" started.
+◇ Test "tagged first-party events are synthetic" started.
+◇ Test "timestamps are preserved for ordering" started.
+◇ Test case passing 1 argument length → 31 to wrongLengthPresentedFingerprintIsRejectedInEveryState(length:) started.
+◇ Test case passing 1 argument length → 20 to wrongLengthPresentedFingerprintIsRejectedInEveryState(length:) started.
+◇ Test case passing 1 argument length → 48 to wrongLengthPresentedFingerprintIsRejectedInEveryState(length:) started.
+◇ Test case passing 1 argument length → 33 to wrongLengthPresentedFingerprintIsRejectedInEveryState(length:) started.
+◇ Test case passing 1 argument length → 16 to wrongLengthPresentedFingerprintIsRejectedInEveryState(length:) started.
+◇ Test case passing 1 argument length → 95 to wrongLengthPresentedFingerprintIsRejectedInEveryState(length:) started.
+◇ Test case passing 1 argument length → 64 to wrongLengthPresentedFingerprintIsRejectedInEveryState(length:) started.
+◇ Test case passing 1 argument length → 1 to wrongLengthPresentedFingerprintIsRejectedInEveryState(length:) started.
+◇ Test case passing 1 argument length → 4096 to wrongLengthPresentedFingerprintIsRejectedInEveryState(length:) started.
+◇ Test "non-mouse events and degenerate bounds are rejected" started.
+◇ Test "positions outside the bounds clamp; offset bounds are respected" started.
+◇ Test "buttons map left, right, middle and one auxiliary; others are dropped" started.
+◇ Test case passing 1 argument types → ["com.example.mackvm.m1-053.synthetic-non-text"] to pasteboardNonPlainTextContentIsATypedUnsupportedFailureWithoutReadingAString(types:) started.
+◇ Test "scroll uses line deltas: vertical to deltaY, horizontal to deltaX" started.
+◇ Test case passing 1 argument status → -25308 to changeEvaluationStorageFailureFailsClosed(status:) started.
+◇ Test case passing 1 argument types → ["public.file-url", "public.tiff"] to pasteboardNonPlainTextContentIsATypedUnsupportedFailureWithoutReadingAString(types:) started.
+◇ Test case passing 1 argument types → ["public.png"] to pasteboardNonPlainTextContentIsATypedUnsupportedFailureWithoutReadingAString(types:) started.
+◇ Test case passing 1 argument status → -128 to changeEvaluationStorageFailureFailsClosed(status:) started.
+◇ Test "canMap agrees with map for every event type and button number" started.
+◇ Test case passing 1 argument status → -34018 to changeEvaluationStorageFailureFailsClosed(status:) started.
+◇ Test case passing 1 argument types → ["public.rtf", "public.html"] to pasteboardNonPlainTextContentIsATypedUnsupportedFailureWithoutReadingAString(types:) started.
+◇ Test case passing 1 argument types → ["public.utf16-plain-text"] to pasteboardNonPlainTextContentIsATypedUnsupportedFailureWithoutReadingAString(types:) started.
+◇ Test case passing 1 argument status → -25293 to changeEvaluationStorageFailureFailsClosed(status:) started.
+◇ Test case passing 1 argument status → -2147483648 to changeEvaluationStorageFailureFailsClosed(status:) started.
+◇ Test case passing 1 argument status → -1 to changeEvaluationStorageFailureFailsClosed(status:) started.
+◇ Test case passing 1 argument rawCode → 0 to unknownKeysAreRejectedWhateverTheirRawValue(rawCode:) started.
+◇ Test case passing 1 argument status → 2147483647 to changeEvaluationStorageFailureFailsClosed(status:) started.
+◇ Test case passing 1 argument rawCode → 36 to unknownKeysAreRejectedWhateverTheirRawValue(rawCode:) started.
+◇ Test case passing 1 argument status → -25291 to changeEvaluationStorageFailureFailsClosed(status:) started.
+◇ Test case passing 1 argument rawCode → 122 to unknownKeysAreRejectedWhateverTheirRawValue(rawCode:) started.
+◇ Test case passing 1 argument rawCode → 65535 to unknownKeysAreRejectedWhateverTheirRawValue(rawCode:) started.
+◇ Test case passing 1 argument rawCode → 65536 to unknownKeysAreRejectedWhateverTheirRawValue(rawCode:) started.
+◇ Test case passing 1 argument rawCode → 4294967295 to unknownKeysAreRejectedWhateverTheirRawValue(rawCode:) started.
+◇ Test case passing 1 argument status → -36 to changeEvaluationStorageFailureFailsClosed(status:) started.
+◇ Test case passing 1 argument trustedWhenPrompted → false to requestAlwaysSubmitsThePromptOptionRegardlessOfTrustState(trustedWhenPrompted:) started.
+◇ Test case passing 1 argument status → -25299 to changeEvaluationStorageFailureFailsClosed(status:) started.
+◇ Test case passing 1 argument status → -50 to changeEvaluationStorageFailureFailsClosed(status:) started.
+◇ Test case passing 1 argument trustedWhenPrompted → true to requestAlwaysSubmitsThePromptOptionRegardlessOfTrustState(trustedWhenPrompted:) started.
+◇ Test case passing 1 argument status → -25293 to repairFailsClosedWhenTheRecordCannotBeRead(status:) started.
+◇ Test case passing 1 argument status → -25308 to repairFailsClosedWhenTheRecordCannotBeRead(status:) started.
+◇ Test case passing 1 argument status → -128 to repairFailsClosedWhenTheRecordCannotBeRead(status:) started.
+◇ Test case passing 1 argument status → -25291 to repairFailsClosedWhenTheRecordCannotBeRead(status:) started.
+◇ Test case passing 1 argument status → -1 to repairFailsClosedWhenTheRecordCannotBeRead(status:) started.
+◇ Test case passing 1 argument status → -34018 to repairFailsClosedWhenTheRecordCannotBeRead(status:) started.
+◇ Test case passing 1 argument status → -50 to repairFailsClosedWhenTheRecordCannotBeRead(status:) started.
+◇ Test case passing 1 argument status → -36 to repairFailsClosedWhenTheRecordCannotBeRead(status:) started.
+◇ Test case passing 1 argument status → -25299 to repairFailsClosedWhenTheRecordCannotBeRead(status:) started.
+◇ Test case passing 1 argument status → 2147483647 to repairFailsClosedWhenTheRecordCannotBeRead(status:) started.
+◇ Test case passing 1 argument status → -2147483648 to repairFailsClosedWhenTheRecordCannotBeRead(status:) started.
+✔ Test tlsTransportConnectIsSingleUseAfterSuccess() passed after 0.019 seconds.
+✔ Test unresolvablePlatformPositionFailsClosedBeforeAnyEventIsCreated() passed after 0.019 seconds.
+✔ Test revocationCannotBeBypassedByAnyValidFingerprint() passed after 0.020 seconds.
+◇ Test case passing 1 argument mapping → reset -> transport(KVMContracts.TransportErrorCode.reset) to tlsTransportReceiveFailureMapsToTheTypedErrorAndCancelsOnce(mapping:) started.
+◇ Test case passing 1 argument mapping → unavailable -> transport(KVMContracts.TransportErrorCode.unavailable) to tlsTransportReceiveFailureMapsToTheTypedErrorAndCancelsOnce(mapping:) started.
+◇ Test case passing 1 argument mapping → disconnected -> transport(KVMContracts.TransportErrorCode.disconnected) to tlsTransportReceiveFailureMapsToTheTypedErrorAndCancelsOnce(mapping:) started.
+◇ Test case passing 1 argument mapping → timedOut -> timeout(KVMContracts.TimeoutErrorCode.read) to tlsTransportReceiveFailureMapsToTheTypedErrorAndCancelsOnce(mapping:) started.
+✔ Test pasteboardWriteClearsWritesAndReportsTheCountObservedAfterWriting() passed after 0.020 seconds.
+◇ Test case passing 1 argument length → 1 to duplicateTrustWithAMalformedStoredValueRejects(length:) started.
+◇ Test case passing 1 argument length → 16 to duplicateTrustWithAMalformedStoredValueRejects(length:) started.
+◇ Test case passing 1 argument length → 0 to duplicateTrustWithAMalformedStoredValueRejects(length:) started.
+◇ Test case passing 1 argument length → 20 to duplicateTrustWithAMalformedStoredValueRejects(length:) started.
+◇ Test case passing 1 argument length → 48 to duplicateTrustWithAMalformedStoredValueRejects(length:) started.
+◇ Test case passing 1 argument length → 64 to duplicateTrustWithAMalformedStoredValueRejects(length:) started.
+◇ Test case passing 1 argument length → 33 to duplicateTrustWithAMalformedStoredValueRejects(length:) started.
+◇ Test case passing 1 argument length → 31 to duplicateTrustWithAMalformedStoredValueRejects(length:) started.
+◇ Test case passing 1 argument length → 95 to duplicateTrustWithAMalformedStoredValueRejects(length:) started.
+✔ Test pasteboardEveryFailureEncodesToTheClosedTaxonomyWithoutContent() passed after 0.021 seconds.
+◇ Test case passing 1 argument length → 4096 to duplicateTrustWithAMalformedStoredValueRejects(length:) started.
+◇ Test case passing 1 argument length → 0 to changeWarningRefusesAFingerprintOfAnyOtherLength(length:) started.
+◇ Test case passing 1 argument length → 16 to changeWarningRefusesAFingerprintOfAnyOtherLength(length:) started.
+◇ Test case passing 1 argument length → 20 to changeWarningRefusesAFingerprintOfAnyOtherLength(length:) started.
+◇ Test case passing 1 argument length → 31 to changeWarningRefusesAFingerprintOfAnyOtherLength(length:) started.
+◇ Test case passing 1 argument length → 1 to changeWarningRefusesAFingerprintOfAnyOtherLength(length:) started.
+◇ Test case passing 1 argument length → 48 to changeWarningRefusesAFingerprintOfAnyOtherLength(length:) started.
+✔ Test changedFingerprintRejectsAndLeavesTheRecord() passed after 0.021 seconds.
+◇ Test case passing 1 argument length → 64 to changeWarningRefusesAFingerprintOfAnyOtherLength(length:) started.
+◇ Test case passing 1 argument length → 95 to changeWarningRefusesAFingerprintOfAnyOtherLength(length:) started.
+◇ Test case passing 1 argument length → 33 to changeWarningRefusesAFingerprintOfAnyOtherLength(length:) started.
+✔ Test failuresCarryNoDeviceOrFingerprintPayload() passed after 0.021 seconds.
+◇ Test case passing 1 argument length → 4096 to changeWarningRefusesAFingerprintOfAnyOtherLength(length:) started.
+◇ Test case passing 1 argument code → .identityChanged to tlsTransportEvaluatorRejectionFailsClosedWithTheExactSecurityError(code:) started.
+◇ Test case passing 1 argument code → .identityRevoked to tlsTransportEvaluatorRejectionFailsClosedWithTheExactSecurityError(code:) started.
+◇ Test case passing 1 argument code → .identityUnknown to tlsTransportEvaluatorRejectionFailsClosedWithTheExactSecurityError(code:) started.
+◇ Test case passing 1 argument code → .trustRejected to tlsTransportEvaluatorRejectionFailsClosedWithTheExactSecurityError(code:) started.
+✔ Test rejectedOpenRequestMapsToATypedUserActionFailure() passed after 0.022 seconds.
+✔ Test accountIsTheCanonicalLowercasedDeviceUUID() passed after 0.022 seconds.
+◇ Test case passing 1 argument code → .secureStorageUnavailable to tlsTransportEvaluatorRejectionFailsClosedWithTheExactSecurityError(code:) started.
+✔ Test allowAndPromptAreReachableOnlyThroughTheirOwnRows() passed after 0.022 seconds.
+✔ Test pasteboardRepeatedWritesEachClearAndWriteExactlyOnceInOrder() passed after 0.022 seconds.
+✔ Test functionKeysOneThroughTwentyMatchTheSDKConstants() passed after 0.022 seconds.
+✔ Test reorderedBytesAreAnIdentityChange() passed after 0.022 seconds.
+✔ Test everyDigitMatchesTheSDKANSIConstant() passed after 0.022 seconds.
+✔ Test lookupIsNilForAMissingOrDownInterface() passed after 0.022 seconds.
+✔ Test moveThatFailsClosedPostsNothingAndOwesNoRestore() passed after 0.022 seconds.
+✔ Test textOutputIsOneAlignedLinePerInterface() passed after 0.022 seconds.
+✔ Test tlsTransportSendFailureMapsToTheTypedErrorAndIsTerminal(mapping:) with 4 test cases passed after 0.022 seconds.
+✔ Test duplicateTrustWithTheSameFingerprintAllowsWithoutRewriting() passed after 0.023 seconds.
+✔ Test moveAndRestorePreparesBothEventsFirstAndRestoresThroughTheInjector() passed after 0.023 seconds.
+✔ Test readQueryAsksTheDataProtectionKeychainForExactlyOneDataResult() passed after 0.024 seconds.
+✔ Test pasteboardOversizedFailureMatchesTheM1052CodecFailure() passed after 0.024 seconds.
+✔ Test hashingDoesNotPassAThirtyTwoByteInputThrough() passed after 0.024 seconds.
+✔ Test fingerprintHoldsNoStateAndCannotBeInstantiated() passed after 0.023 seconds.
+✔ Test tlsTransportIdentityChangeOnALaterVerifyCallbackFailsClosed() passed after 0.023 seconds.
+✔ Test everyPayloadFreeMemberMatchesTheSDKConstant() passed after 0.023 seconds.
+✔ Test flippingAnySingleBitOfTheStoredFingerprintIsAnIdentityChange() passed after 0.025 seconds.
+✔ Test firstUseTypesAreClosedEquatableAndSendable() passed after 0.024 seconds.
+✔ Test hostileNamesAreDropped() passed after 0.024 seconds.
+✔ Test fingerprintChangeEvaluationTable() passed after 0.024 seconds.
+✔ Test anySingleBitFlipChangesTheFingerprint() passed after 0.024 seconds.
+✔ Test changeWarningShowsBothFingerprintsOnlyAsCanonicalDisplayText() passed after 0.024 seconds.
+✔ Test tlsTransportReadyWithoutPeerVerificationFailsClosed() passed after 0.024 seconds.
+✔ Test everyCatalogMemberIsMappedOrRejectedAsAGap() passed after 0.024 seconds.
+✔ Test loadReturnsTheStoredBytesUnchanged(length:) with 6 test cases passed after 0.024 seconds.
+✔ Test multiBlockInputMatchesTheFIPSVector() passed after 0.024 seconds.
+✔ Test displayTextIsNotAcceptedAsADigest() passed after 0.024 seconds.
+✔ Test failureReasonsAreClosedAndDistinct() passed after 0.024 seconds.
+✔ Test digestLengthUsedByThePolicyIsThirtyTwoBytes() passed after 0.024 seconds.
+✔ Test readFailureMapsToSecureStorageUnavailableWithOnlyTheStatus(status:) with 15 test cases passed after 0.024 seconds.
+✔ Test payloadDomainEdgesAreAcceptedAndTheirNeighboursRejected() passed after 0.024 seconds.
+✔ Test pasteboardLimitCountsUTF8BytesNotCharacters(byteCount:) with 4 test cases passed after 0.024 seconds.
+✔ Test emptySliceOfANonEmptyBufferFailsClosed() passed after 0.024 seconds.
+✔ Test lookupRejectsInvalidNamesEvenWhenThePathReportsThem() passed after 0.024 seconds.
+✔ Test tlsTransportRequestsTLSForTheConfiguredPeerOnlyWhenConnecting() passed after 0.024 seconds.
+✔ Test tlsTransportDisconnectBeforeConnectFinishesTheStreamAndForbidsConnect() passed after 0.024 seconds.
+✔ Test stateFollowsFlagsAndAddressFamilies() passed after 0.024 seconds.
+✔ Test linkLocalWithARoutableAddressIsUp() passed after 0.024 seconds.
+✔ Test repeatedInjectionsAreStatelessAndCarryNoLatchedFailure() passed after 0.024 seconds.
+◇ Test case passing 1 argument name → "" to "a name that fails the rule is a usage error" started.
+◇ Test case passing 1 argument name → "-en0" to "a name that fails the rule is a usage error" started.
+◇ Test case passing 1 argument name → "." to "a name that fails the rule is a usage error" started.
+◇ Test case passing 1 argument name → ".." to "a name that fails the rule is a usage error" started.
+◇ Test case passing 1 argument name → "en 0" to "a name that fails the rule is a usage error" started.
+◇ Test case passing 1 argument name → "en0/1" to "a name that fails the rule is a usage error" started.
+◇ Test case passing 1 argument name → "ȩn0" to "a name that fails the rule is a usage error" started.
+◇ Test case passing 1 argument name → "en0
+" to "a name that fails the rule is a usage error" started.
+✔ Test malformedStoredFingerprintRejectsWithoutAWarningOrAWrite(length:) with 10 test cases passed after 0.024 seconds.
+✔ Test staleWarningRepairChangesNothingAndJudgesTheRecordAsRead() passed after 0.024 seconds.
+✔ Test insertRefusesAWrongLengthFingerprintWithoutKeychainIO(length:) with 10 test cases passed after 0.024 seconds.
+✔ Test tlsTransportDefaultBackendRejectsAnInvalidEndpointWithoutNetwork() passed after 0.024 seconds.
+✔ Test childPackageOwnsMacPlatformTests() passed after 0.024 seconds.
+✔ Test sameCertificateAlwaysYieldsTheSameFingerprint() passed after 0.024 seconds.
+✔ Test formattingBytesZeroThroughThirtyOneMatchesTheExplicitVector() passed after 0.024 seconds.
+✔ Test decisionsForDifferentFingerprintsAreIndistinguishable() passed after 0.024 seconds.
+✔ Test manualPasteboardProbeReportsAMismatchWithoutTheText() passed after 0.024 seconds.
+✔ Test emptyStoredAndEmptyPresentedDoNotMatch() passed after 0.024 seconds.
+✔ Test pasteboardWriteThenReadRoundTripsTheSameTextAndGeneration() passed after 0.024 seconds.
+✔ Test tlsTransportRejectedPeerCannotSendOrReconnect() passed after 0.024 seconds.
+✔ Test linkLocalIPv4AloneIsNoAddress() passed after 0.024 seconds.
+✔ Test sameStoredFingerprintAllowsByContentNotStorage() passed after 0.024 seconds.
+✔ Test acceptedServerCannotConnectTwice() passed after 0.024 seconds.
+✔ Test emptyCertificateFailsClosedWithATypedError() passed after 0.024 seconds.
+✔ Test sha256OfASCIIabcMatchesTheFIPSVector() passed after 0.024 seconds.
+✔ Test addFailurePropagatesFailClosedWithoutRetrying(status:) with 15 test cases passed after 0.024 seconds.
+✔ Test tlsTransportPeerChainAtBothBoundsReachesTheEvaluator() passed after 0.024 seconds.
+✔ Test outcomesForDifferentFingerprintsAreIndistinguishable() passed after 0.024 seconds.
+✔ Test debugPlaintextSelectionIsExplicitAndRequestsPlaintext() passed after 0.024 seconds.
+✔ Test digestIsRawBytesNotHexText() passed after 0.024 seconds.
+✔ Test tlsTransportPlaintextSelectionExistsOnlyInsideDebugBuilds() passed after 0.025 seconds.
+✔ Test jsonSchemaIsFixed() passed after 0.024 seconds.
+✔ Test catalogMembersNeverMapToKeysOutsideCatalogVersionOne() passed after 0.024 seconds.
+✔ Test smallestNonEmptyCertificateIsHashed() passed after 0.024 seconds.
+✔ Test aFailureDoesNotPoisonLaterCalls() passed after 0.024 seconds.
+✔ Test pasteboardReadThatIsNotExplicitlyDeniedProceedsAndTheReadDecides() passed after 0.024 seconds.
+✔ Test unresolvableSettingsApplicationFailsClosedWithoutOpeningAnything() passed after 0.024 seconds.
+✔ Test lookupResolvesANameThePathMonitorReports() passed after 0.024 seconds.
+✔ Test changeWarningRefusesIdenticalFingerprints() passed after 0.024 seconds.
+✔ Test everyPayloadValueOutsideItsDomainIsRejected() passed after 0.024 seconds.
+✔ Test emptyListingIsAnEmptyCatalog() passed after 0.024 seconds.
+✔ Test failuresDoNotPoisonLaterCalls() passed after 0.024 seconds.
+✔ Test catalogErrorsCarryNoDetail() passed after 0.024 seconds.
+✔ Test duplicateWhoseRecordVanishedFailsClosedWithoutRetrying() passed after 0.024 seconds.
+✔ Test concatenatedDigestsDoNotMatchByPrefixOrSuffix() passed after 0.024 seconds.
+✔ Test formattingDoesNotHashItsInput() passed after 0.024 seconds.
+✔ Test everySingleBitChangeOfTheStoredFingerprintIsAnIdentityChange() passed after 0.025 seconds.
+✔ Test productionInitializerTakesNoArgumentsAndIsNeverCalledHere() passed after 0.024 seconds.
+✔ Test entriesAreSortedByNameWithKindAndState() passed after 0.024 seconds.
+✔ Test pasteboardReadDenialDoesNotBlockWritesOrChangeCountObservation() passed after 0.024 seconds.
+✔ Test wrongLengthPresentedFingerprintIsRejectedBeforeAnyKeychainRead(length:) with 10 test cases passed after 0.024 seconds.
+✔ Test loadReportsAMissingRecordAsNilNotAsAFailure() passed after 0.024 seconds.
+✔ Test nonMouseMoveDomainEventsFailClosedWithoutAnyPlatformWork(event:) with 6 test cases passed after 0.024 seconds.
+✔ Test largeCertificateStillYieldsAThirtyTwoByteDigest() passed after 0.024 seconds.
+✔ Test invalidPresentedLengthRejectsWithoutKeychainIO(length:) with 10 test cases passed after 0.024 seconds.
+✔ Test manualFingerprintChangeProbeOutputIsClosedVocabularyOnly() passed after 0.024 seconds.
+✔ Test changeWarningIsRedactedInEveryRenderingButItsDisplayFields() passed after 0.024 seconds.
+✔ Test formattingUsesUppercaseHexForEveryByteValue() passed after 0.024 seconds.
+✔ Test missingRecordPromptsAndPromptingNeverPersists() passed after 0.024 seconds.
+✔ Test decisionAndStateCaseSetsAreClosed() passed after 0.024 seconds.
+✔ Test mapperHoldsNoStateAndCannotBeInstantiated() passed after 0.024 seconds.
+✔ Test malformedStoredValueRejectsEvenAgainstIdenticalBytes(length:) with 10 test cases passed after 0.028 seconds.
+✔ Test syntheticHandlesAreEqualOnlyToThemselves() passed after 0.033 seconds.
+✔ Test flippingAnySingleBitOfThePresentedFingerprintIsAnIdentityChange() passed after 0.033 seconds.
+✔ Test ownerRejectKeepsTheTrustedRecordWithoutKeychainIO() passed after 0.033 seconds.
+✔ Test pasteboardReadDenialLatchesNothingAndRecoversOnTheNextCall() passed after 0.033 seconds.
+✔ Test pasteboardChangeCountObservationReadsOnlyTheCountAndTracksEveryChange() passed after 0.033 seconds.
+✔ Test deleteFailureMapsToSecureStorageUnavailableAndKeepsTheRecord(status:) with 15 test cases passed after 0.034 seconds.
+✔ Test mappedCodesAreDistinctAndInsideTheSDKKeyCodeRange() passed after 0.082 seconds.
+✔ Test everySingleBitChangeOnDuplicateTrustRejectsAndKeepsTheRecord() passed after 0.082 seconds.
+✔ Test tlsTransportIdentityChangeIsDistinctFromTrustRejection() passed after 0.082 seconds.
+✔ Test canonicalDisplayOfTheABCDigestMatchesTheVector() passed after 0.082 seconds.
+✔ Test normalizedBoundaryPositionsReachTheResolverUnchanged(position:) with 6 test cases passed after 0.082 seconds.
+✔ Test ipv6ScopeIsClassifiedByThePrefixOnly() passed after 0.082 seconds.
+✔ Test tlsTransportEmptyCertificateChainFailsClosedWithoutConsultingTheEvaluator() passed after 0.082 seconds.
+✔ Test lookupFollowsTheCurrentPathEachTime() passed after 0.082 seconds.
+✔ Test differentCertificatesProduceDifferentFingerprints() passed after 0.082 seconds.
+✔ Test duplicateTrustWithADifferentFingerprintRejectsAndKeepsTheOriginal() passed after 0.082 seconds.
+✔ Test pasteboardWriteAcceptsTextAtExactlyTheByteLimitAndRejectsOneByteOverBeforeTouchingIt(text:) with 8 test cases passed after 0.082 seconds.
+✔ Test appendedOrTruncatedCertificateChangesTheFingerprint() passed after 0.082 seconds.
+✔ Test aFailedRunWritesOnlyTheFixedLineToStandardError() passed after 0.082 seconds.
+✔ Test fingerprintChangeTypesAreClosedEquatableAndSendable() passed after 0.082 seconds.
+✔ Test repeatedAndInterleavedCallsAreDeterministic() passed after 0.082 seconds.
+✔ Test functionKeysTwentyOneThroughTwentyFourAreCatalogGapsOnMacOS() passed after 0.082 seconds.
+✔ Test interactionAndAuthenticationFailuresNeedAPersonAndOthersNeverRetry() passed after 0.082 seconds.
+✔ Test insertAddsTheFingerprintWhenNoRecordExists() passed after 0.082 seconds.
+✔ Test digestOfAnyLengthOtherThanThirtyTwoFailsClosed(length:) with 9 test cases passed after 0.082 seconds.
+✔ Test everySingleBitChangeOfThePresentedFingerprintIsAnIdentityChange() passed after 0.082 seconds.
+✔ Test pasteboardFailuresLatchNothingAndTheNextCallRecovers() passed after 0.082 seconds.
+✔ Test manualKeychainProbeCleansUpOnEveryFailurePath() passed after 0.082 seconds.
+✔ Test firstUpdateReturnsTheFirstValueAndStopsOnce() passed after 0.082 seconds.
+✔ Test jsonCarriesOnlyNameKindAndStateAndNoAddress() passed after 0.082 seconds.
+✔ Test wrongLengthPresentedFingerprintIsRejectedInEveryState(length:) with 10 test cases passed after 0.082 seconds.
+✔ Test changedFingerprintRejectsImmediatelyWithAWarningAndNeverWrites() passed after 0.082 seconds.
+✔ Test insertNeverOverwritesAnExistingRecord() passed after 0.082 seconds.
+✔ Test pasteboardExplicitReadDenialFailsClosedBeforeAnyObservation() passed after 0.082 seconds.
+✔ Test everyLetterMatchesTheSDKANSIConstant() passed after 0.082 seconds.
+✔ Test storeAddressesOnlyTheCanonicalAccountOfTheGivenDevice() passed after 0.082 seconds.
+✔ Test openSettingsReportsTheApplicationDestinationOnSuccess() passed after 0.083 seconds.
+✔ Test valueTypesAreEquatableAndSendable() passed after 0.082 seconds.
+✔ Test systemProbeListsLoopback() passed after 0.082 seconds.
+✔ Test repeatedCallsReturnTheSameDecision() passed after 0.082 seconds.
+✔ Test ipv4ScopeIsClassifiedByThePrefixOnly() passed after 0.082 seconds.
+✔ Test unknownKeysAreRejectedWhateverTheirRawValue(rawCode:) with 6 test cases passed after 0.082 seconds.
+✔ Test pasteboardNonPlainTextContentIsATypedUnsupportedFailureWithoutReadingAString(types:) with 5 test cases passed after 0.082 seconds.
+✔ Test changeEvaluationStorageFailureFailsClosed(status:) with 11 test cases passed after 0.082 seconds.
+✔ Test manualFingerprintChangeProbeSelectionFailsClosedAndIsSkippedByDefault() passed after 0.082 seconds.
+✔ Test requestAlwaysSubmitsThePromptOptionRegardlessOfTrustState(trustedWhenPrompted:) with 2 test cases passed after 0.082 seconds.
+✔ Test everyPunctuationKeyMatchesTheSDKANSIConstant() passed after 0.082 seconds.
+✔ Test emptyCertificateNeverYieldsTheEmptyInputDigest() passed after 0.083 seconds.
+✔ Test addQueryStoresOnlyTheRawDigestAsThisDeviceOnlyWhenUnlocked() passed after 0.083 seconds.
+✔ Test repairFailsClosedWhenTheRecordCannotBeRead(status:) with 11 test cases passed after 0.083 seconds.
+✔ Test tlsTransportPeerChainAboveEitherBoundFailsClosedWithoutConsultingTheEvaluator() passed after 0.083 seconds.
+✔ Test cursorObservationComparesTheReadBackWithTheOrigin() passed after 0.083 seconds.
+✔ Test fullStateDecisionTable() passed after 0.083 seconds.
+✔ Test manualProbeSelectionFailsClosedAndIsSkippedByDefault() passed after 0.083 seconds.
+✔ Test pasteboardPlainTextTypeIsTheUTF8PlainTextIdentifier() passed after 0.083 seconds.
+✔ Test aFailedListingIsAnErrorNotAnEmptyCatalog() passed after 0.083 seconds.
+✔ Test rejectionsUseOnlyTheTableCodes() passed after 0.083 seconds.
+✔ Test mouseMoveChecksTrustResolvesCreatesAndPostsExactlyOnceInThatOrder() passed after 0.082 seconds.
+✔ Test rejectionsDoNotPoisonLaterCalls() passed after 0.082 seconds.
+✔ Test pasteboardUnreadableOrUnsupportedContentRecoversAfterTheNextChange() passed after 0.083 seconds.
+✔ Test linkLocalIPv6AloneIsNoAddress() passed after 0.083 seconds.
+✔ Test pasteboardClearFailureStopsBeforeAnyStringIsWritten() passed after 0.083 seconds.
+✔ Test dataSlicesWithNonZeroStartIndicesAreHandled() passed after 0.083 seconds.
+✔ Test pasteboardReadTextNeverRendersItsContent() passed after 0.083 seconds.
+✔ Test coversCatalogVersionTwo() passed after 0.083 seconds.
+✔ Test sideAgnosticModifiersMapToTheLeftSideKey() passed after 0.083 seconds.
+✔ Test onlyTheTierHLiveRegionNamesLiveEventCreationPostingOrTheProductionSeam() passed after 0.086 seconds.
+✔ Test trustedMatchComparesBytesNotStorage() passed after 0.083 seconds.
+✔ Test orderIsByteOrderAndIndependentOfProbeOrder() passed after 0.083 seconds.
+✔ Test decidingDoesNotMutateTheCallersInputs() passed after 0.083 seconds.
+✔ Test removeIsIdempotentAndTreatsAMissingRecordAsSuccess() passed after 0.083 seconds.
+✔ Test removeClearsAnUnreadableRecord() passed after 0.083 seconds.
+✔ Test trustedProcessReportsTrustedStateWithoutPrompting() passed after 0.083 seconds.
+✔ Test untrustedProcessIsAValidStateMappedToTheFrozenPermissionFailure() passed after 0.082 seconds.
+✔ Test pasteboardStringWriteFailureReportsNoGenerationAndLeavesThePasteboardCleared() passed after 0.083 seconds.
+✔ Test cleanupRequestsTheRestorePostWhenTheInjectorRestoreFails() passed after 0.082 seconds.
+✔ Test everyKindAndStateHasAFixedSpelling() passed after 0.082 seconds.
+✔ Test accessibilityDenialReturnsTheFrozenPermissionFailureAndDoesNoEventWork() passed after 0.083 seconds.
+✔ Test tlsTransportSendsInCallOrderAndTreatsEmptySendAsANoOp() passed after 0.083 seconds.
+✔ Test earlierCallsDoNotChangeLaterDecisions() passed after 0.083 seconds.
+✔ Test deleteQueryAddressesOnlyTheOneRecord() passed after 0.083 seconds.
+✔ Test rejectionDescriptionsNeverContainTheRawCode() passed after 0.083 seconds.
+✔ Test dataSlicesWithANonZeroStartIndexAreHandled() passed after 0.083 seconds.
+✔ Test eventCreationFailureIsDiagnosableAndPostsNothing() passed after 0.083 seconds.
+✔ Test pasteboardReadObservesTheChangeCountThenReadsPlainText() passed after 0.083 seconds.
+✔ Test manualPasteboardProbeSelectionFailsClosedAndIsSkippedByDefault() passed after 0.083 seconds.
+✔ Test duplicateTrustWithAMalformedStoredValueRejects(length:) with 10 test cases passed after 0.082 seconds.
+✔ Test displayTextIsNotAcceptedAsAFingerprint() passed after 0.083 seconds.
+✔ Test theNameRuleIsTheInjectedOne() passed after 0.082 seconds.
+✔ Test pasteboardPlainTextAlongsideOtherTypesIsRead() passed after 0.083 seconds.
+✔ Test acceptedServerRejectsAnyPresentedChain() passed after 0.083 seconds.
+✔ Test changeWarningRefusesAFingerprintOfAnyOtherLength(length:) with 10 test cases passed after 0.083 seconds.
+✔ Test requestSubmitsThePromptOptionAndReportsOnlyTheImmediateState() passed after 0.083 seconds.
+✔ Test exactlyThirtyTwoBytesIsTheOnlyAcceptedLength() passed after 0.083 seconds.
+✔ Test fullFirstUseEvaluationTable() passed after 0.083 seconds.
+✔ Test tlsTransportEvaluatorRejectionFailsClosedWithTheExactSecurityError(code:) with 5 test cases passed after 0.083 seconds.
+✔ Test settingsFailuresRetainNoPlatformErrorContentOrPath() passed after 0.083 seconds.
+✔ Test exactlyThirtyTwoBytesIsTheOnlyAcceptedLength() passed after 0.083 seconds.
+✔ Test hashThenFormatProducesTheCanonicalFingerprint() passed after 0.083 seconds.
+✔ Test "bit strings carry the unused-bit count" passed after 0.083 seconds.
+✔ Test "object identifiers match their published encodings" passed after 0.083 seconds.
+✔ Test manualFingerprintChangeProbeProducesTheExpectedClosedResultOnAFake() passed after 0.091 seconds.
+✔ Test "integers are minimal and positive" passed after 0.082 seconds.
+✔ Test fingerprintChangeFlowSourceNeverLogsOrBypassesTheStore() passed after 0.084 seconds.
+✔ Test repairIsIdempotentOnceThePresentedFingerprintIsStored() passed after 0.091 seconds.
+✔ Test "definite lengths use the short form below 128 and minimal long forms above" passed after 0.082 seconds.
+✔ Test "denials block remote mode with typed failures" passed after 0.082 seconds.
+✔ Test "tap-disabled notifications map to typed fail-open diagnostics" passed after 0.082 seconds.
+✔ Test onlyTheTierHLiveRegionNamesARealPasteboard() passed after 0.085 seconds.
+✔ Test "both permissions granted: ready, remote mode allowed" passed after 0.082 seconds.
+✔ Test "request asks for listen access only when it is missing" passed after 0.082 seconds.
+✔ Test "times use UTCTime through 2049 and GeneralizedTime from 2050" passed after 0.082 seconds.
+✔ Test everySingleBitChangeOfThePresentedFingerprintCarriesAWarning() passed after 0.085 seconds.
+✔ Test repairReplacesTheRecordInAFixedOrderAndVerifiesBeforeAllowing() passed after 0.091 seconds.
+✔ Test "the 15-byte name is accepted and the 16-byte one is a usage error" passed after 0.080 seconds.
+✔ Test "a name that fails the rule is a usage error" with 8 test cases passed after 0.080 seconds.
+✔ Test "a name alone is strict; the modifier opts in to fallback, in either order" passed after 0.080 seconds.
+✔ Test "the modifier without a named interface is a usage error, including with auto" passed after 0.080 seconds.
+✔ Test "auto means automatic" passed after 0.080 seconds.
+✔ Test "--interface with --loopback-only is a usage error, also for auto" passed after 0.080 seconds.
+✔ Test "a repeated --interface= is a usage error, even with the same value" passed after 0.080 seconds.
+✔ Test "errors carry no name" passed after 0.080 seconds.
+✔ Test "the separate form `--interface <name>` is a usage error" passed after 0.080 seconds.
+✔ Test "no interface option keeps today's behaviour" passed after 0.080 seconds.
+✔ Test "only the interface options are consumed; look-alikes are left to the caller" passed after 0.080 seconds.
+✔ Test "hot-plug: points on removed displays fall back to the first display center" passed after 0.079 seconds.
+✔ Test "a failed warp falls through to the next candidate" passed after 0.079 seconds.
+✔ Test "failure: a failed mouse/cursor re-association is reported even when the warp succeeds" passed after 0.079 seconds.
+✔ Test "save rejects unreadable locations and keeps the previous point" passed after 0.079 seconds.
+✔ Test "happy path: the preferred re-entry point wins when it is on a display" passed after 0.080 seconds.
+✔ Test "fallback: the saved point is used when no preferred point is given" passed after 0.079 seconds.
+✔ Test "failure: no display or a failing warp is reported, association still restored" passed after 0.079 seconds.
+✔ Test tlsTransportBufferOverflowReportsResourceExhaustedInsteadOfDropping() passed after 0.091 seconds.
+✔ Test "restore is idempotent and clear forgets the saved point" passed after 0.079 seconds.
+✔ Test concurrentCallsAgreeWithSerialCalls() passed after 0.091 seconds.
+✔ Test onlyTheTierHRegionNamesTheProductionSeamForTheChangeProbe() passed after 0.084 seconds.
+✔ Test onlyTheTierHLiveRegionNamesTheProductionKeychainSeam() passed after 0.086 seconds.
+✔ Test "the live environment can be constructed without prompting" passed after 0.083 seconds.
+✔ Test productionDefaultResolvesNoPlatformPositionSoNothingIsEverPosted() passed after 0.090 seconds.
+✔ Test "the system Force Quit chord is never suppressed" passed after 0.076 seconds.
+✔ Test "tap disabled by timeout or user input fails open immediately" passed after 0.077 seconds.
+✔ Test "synthetic first-party events always pass through" passed after 0.076 seconds.
+✔ Test "timestamps are preserved and non-keyboard events are ignored" passed after 0.084 seconds.
+✔ Test "flagsChanged reports modifier press and release, both sides" passed after 0.085 seconds.
+✔ Test "tap or permission errors fail open" passed after 0.077 seconds.
+✔ Test "unsupported input passes through while suppressing" passed after 0.077 seconds.
+✔ Test "unmapped key codes become unknown(raw) instead of being dropped" passed after 0.085 seconds.
+✔ Test "key down, up and autorepeat map through the M1-044 table" passed after 0.085 seconds.
+✔ Test "events pass through until suppression is enabled for committed remote" passed after 0.076 seconds.
+✔ Test "invalid configuration: zero marker or non-positive process id" passed after 0.075 seconds.
+✔ Test "fallback: a tag that cannot be written still leaves the own-process rule" passed after 0.075 seconds.
+✔ Test "the emergency chord is never suppressed and stops suppression synchronously" passed after 0.077 seconds.
+✔ Test "random serial numbers are 16 positive, minimal bytes and differ between calls" passed after 0.075 seconds.
+✔ Test "fallback: own-process events are synthetic even without a valid tag" passed after 0.075 seconds.
+✔ Test "real user events, foreign tags and other processes are physical" passed after 0.075 seconds.
+✔ Test "moves and drags map to normalized positions within the capture bounds" passed after 0.075 seconds.
+✔ Test "tagged first-party events are synthetic" passed after 0.075 seconds.
+✔ Test "timestamps are preserved for ordering" passed after 0.075 seconds.
+✔ Test "modifier flags are reported on every key event" passed after 0.085 seconds.
+✔ Test "positions outside the bounds clamp; offset bounds are respected" passed after 0.075 seconds.
+✔ Test "the live filter uses a non-zero marker and this process id" passed after 0.075 seconds.
+✔ Test repairFailsClosedWhenItsDuplicateVanishesBeforeItIsRead() passed after 0.093 seconds.
+✔ Test "buttons map left, right, middle and one auxiliary; others are dropped" passed after 0.075 seconds.
+✔ Test "non-mouse events and degenerate bounds are rejected" passed after 0.075 seconds.
+✔ Test "scroll uses line deltas: vertical to deltaY, horizontal to deltaX" passed after 0.075 seconds.
+✔ Test "canMap agrees with map for every event type and button number" passed after 0.075 seconds.
+✔ Test tlsTransportEvaluatesEveryVerifyCallbackOnceInOrder() passed after 0.092 seconds.
+✔ Test concurrentTrustOfTheSameFingerprintInsertsExactlyOnce() passed after 0.092 seconds.
+✔ Test tlsTransportYieldsNonEmptyChunksInOrderAndSkipsEmptyReads() passed after 0.092 seconds.
+✔ Test concurrentTrustOfCompetingFingerprintsHasExactlyOneWinner() passed after 0.092 seconds.
+✔ Test cancelledExplicitRejectNeverAllowsOrWrites() passed after 0.091 seconds.
+✔ Test fingerprintChangeInputsAreNotMutatedAndSlicesAreCopiedByContent() passed after 0.091 seconds.
+✔ Test concurrentCallersOffTheMainThreadAgree() passed after 0.091 seconds.
+✔ Test repairInsertFailureAfterRemovalLeavesNoRecordAndNeverRestores(status:) with 11 test cases passed after 0.091 seconds.
+✔ Test tlsTransportPassesThePresentedChainToTheEvaluatorExactlyOnceBeforeReady() passed after 0.090 seconds.
+✔ Test repairOnlyEverAddressesTheWarningsDevice() passed after 0.090 seconds.
+✔ Test tlsTransportDisconnectCompletesCleanupFromAnAlreadyCancelledTask() passed after 0.090 seconds.
+✔ Test aWaitCancelledBeforeItStartsNeverStartsTheMonitor() passed after 0.090 seconds.
+✔ Test acceptedServerConnectsWithoutAPeerChainAndMovesBytes() passed after 0.089 seconds.
+✔ Test pasteboardAdapterRunsOnADetachedNonMainActorTask() passed after 0.089 seconds.
+✔ Test tlsTransportBackendReadAboveTheMaximumFailsWithResourceExhausted() passed after 0.089 seconds.
+✔ Test tlsTransportReceivesWithAFixedSixtyFourKibibyteMaximum() passed after 0.089 seconds.
+✔ Test "every catalog key code round-trips through capture" passed after 0.086 seconds.
+✔ Test tlsTransportPeerEndOfStreamFailsTheStreamAsDisconnected() passed after 0.088 seconds.
+✔ Test injectionRunsOnADetachedNonMainActorTask() passed after 0.088 seconds.
+✔ Test cancelledCallersStillGetTheSameAnswer() passed after 0.088 seconds.
+✔ Test tlsTransportFailuresCarryNoPeerBytesHostOrDiagnosticPayload() passed after 0.089 seconds.
+✔ Test concurrentChangeEvaluationsAgreeAndNeverWrite() passed after 0.088 seconds.
+✔ Test tlsTransportDisconnectCancelsOnceFinishesOnceAndIsIdempotent() passed after 0.088 seconds.
+✔ Test tlsTransportReceiveFailureMapsToTheTypedErrorAndCancelsOnce(mapping:) with 4 test cases passed after 0.088 seconds.
+✔ Test concurrentEvaluationsAgreeWithSerialEvaluations() passed after 0.088 seconds.
+✔ Suite "M2 self-signed server certificate DER" passed after 0.095 seconds.
+✔ Suite "M2-002 EventTapPermissionService" passed after 0.094 seconds.
+✔ Suite "M2-021 CursorRestorer" passed after 0.094 seconds.
+✔ Test concurrentRepairsOfOneWarningConvergeOnThePresentedFingerprint() passed after 0.094 seconds.
+✔ Suite "M4-NETIF-004 serve interface options" passed after 0.094 seconds.
+✔ Test keychainOperationsRunOffTheCallersMainActor() passed after 0.094 seconds.
+✔ Suite "M2-006 SyntheticEventFilter" passed after 0.094 seconds.
+✔ Suite "M2-004 MacMouseCapture" passed after 0.094 seconds.
+✔ Test tlsTransportTaskCancellationDuringConnectCancelsTheBackendOnce() passed after 0.094 seconds.
+✔ Test tlsTransportConcurrentSecondConnectFailsClosedWhileTheFirstIsPending() passed after 0.094 seconds.
+✔ Test manualFingerprintChangeProbeCleansUpOnEveryFailurePath() passed after 0.093 seconds.
+✔ Test cancellingTheWaitStopsTheMonitorAndReturnsNoReport() passed after 0.092 seconds.
+✔ Test cancellingDuringTheOwnersAddReportsTheAddsRealResult() passed after 0.090 seconds.
+✔ Suite "M2-005 MacKeyboardCapture" passed after 0.095 seconds.
+✔ Test tlsTransportDisconnectDuringConnectCancelsTheHandshakeAndFinishesNormally() passed after 0.089 seconds.
+✔ Test tlsTransportConsumerCancellationCancelsTheBackendOnce() passed after 0.088 seconds.
+✔ Test "RED: a socket() failure (EMFILE) is unknown and does not confirm absence" passed after 0.086 seconds.
+✔ Test "RED: every fatal stop exits 69 with a fixed reason and no name" passed after 0.086 seconds.
+✔ Test "the status lines are the frozen fixed texts and carry no name" passed after 0.085 seconds.
+✔ Test "RED: an ioctl failure is unknown and does not confirm absence" passed after 0.086 seconds.
+✔ Test "only a successful read without IFF_UP or IFF_RUNNING is down" passed after 0.085 seconds.
+✔ Test fingerprintChangeFlowRunsKeychainCallsOffTheCallersMainActor() passed after 0.092 seconds.
+✔ Test repairCancelledBeforeStartPerformsNoKeychainIO() passed after 0.093 seconds.
+✔ Test "the kernel probe: loopback up; a missing name confirms absence" passed after 0.086 seconds.
+✔ Test "concurrent decisions observe enable and disable consistently" passed after 0.080 seconds.
+✔ Test repairCancelledAfterTheCheckLeavesTheTrustedRecord() passed after 0.096 seconds.
+✔ Suite "M2-013 LocalEventSuppressor" passed after 0.095 seconds.
+✔ Test cancellationBeforeStartPerformsNoKeychainIO() passed after 0.088 seconds.
+✔ Test "RED: port in use is fatal and never falls back, even when fallback is allowed" passed after 0.086 seconds.
+✔ Test repairAcceptsThePresentedFingerprintAnotherWriterStoresInTheGap() passed after 0.095 seconds.
+✔ Test "before the first path update nothing listens and no hysteresis runs" passed after 0.086 seconds.
+✔ Test repairRemovalSupersedesARecordReplacedAfterTheCheck() passed after 0.094 seconds.
+✔ Test repairGapBetweenRemovalAndInsertionNeverAllowsEitherFingerprint() passed after 0.089 seconds.
+✔ Test repairNeverReplacesARecordAnotherWriterStoresInTheGap() passed after 0.089 seconds.
+✔ Test repairCancelledDuringRemovalStillStoresTheApprovedFingerprint() passed after 0.092 seconds.
+✔ Test "the interface scope is Equatable and Sendable, and distinct from the other scopes" passed after 0.080 seconds.
+✔ Test "RED: strict with unconfirmed absence reports not listening and never listens wide" passed after 0.086 seconds.
+✔ Test repairCancelledDuringInsertionReportsCancellationNotSuccess() passed after 0.089 seconds.
+✔ Test "stop is idempotent, finishes the connections and releases the listener" passed after 0.087 seconds.
+✔ Test "RED: port in use on the fallback listener is fatal too" passed after 0.086 seconds.
+✔ Test "RED: path and kernel both say gone for 10 s: widens" passed after 0.086 seconds.
+✔ Test "happy path: the chosen interface is present, so the scoped listener runs and tags" passed after 0.085 seconds.
+✔ Test "a failure of the fallback listener is fatal and never widens again" passed after 0.086 seconds.
+◇ Test "each scope sets only its own restriction and never peer-to-peer" started.
+✔ Test "RED: a listener failure while the path still shows the interface is fatal after 2 s" passed after 0.086 seconds.
+✔ Test "RED: flapping never leaks a listener or runs two at once" passed after 0.087 seconds.
+✔ Test "a session on the chosen interface is not flagged" passed after 0.087 seconds.
+✔ Test "RED: the path says gone but the kernel says up: never widens, at start or later" passed after 0.087 seconds.
+✔ Test "RED: stop() during fallback closes its pending connections" passed after 0.086 seconds.
+✔ Test "RED: strict sequence: missing, appears, goes away, never all interfaces" passed after 0.086 seconds.
+✔ Test repairSucceedsOnlyWhenTheFinalReadAllowsThePresentedFingerprint() passed after 0.095 seconds.
+✔ Test "RED: socket or ioctl failure readings never widen, even after an hour" passed after 0.087 seconds.
+✔ Test "RED: a generic failure (ECONNABORTED) with the path available never starts all-interfaces" passed after 0.086 seconds.
+✔ Test "RED: a fatal stop of the fallback listener closes its pending connections" passed after 0.087 seconds.
+✔ Test "RED: restore closes a fallback connection still in its handshake" passed after 0.087 seconds.
+✔ Test "RED: an unconfirmed report ends a running hysteresis; it restarts from zero" passed after 0.087 seconds.
+✔ Test "RED: opt-in fallback starts only at 10 s of continuous absence" passed after 0.087 seconds.
+✔ Test "RED: a cable pull (listener failure before the path update) makes strict wait" passed after 0.086 seconds.
+✔ Test "RED: an unconfirmed report during fallback stops it, closes pending, keeps live" passed after 0.087 seconds.
+✔ Test "RED: restore keeps and flags the live session and closes the rest" passed after 0.087 seconds.
+✔ Test aMonitorThatNeverReportsTimesOutAsNoReport() passed after 0.093 seconds.
+✔ Suite "M4-NETIF-004 listener supervisor" passed after 0.097 seconds.
+✔ Test "each scope sets only its own restriction and never peer-to-peer" passed after 0.001 seconds.
+◇ Test "only EADDRINUSE classifies as port in use" started.
+✔ Test fingerprintChangeFailuresCarryNoDeviceOrFingerprintPayload() passed after 0.091 seconds.
+✔ Test "only EADDRINUSE classifies as port in use" passed after 0.001 seconds.
+◇ Test "RED: a port another socket holds fails as port in use, scoped or not" started.
+✔ Test "RED: a port another socket holds fails as port in use, scoped or not" passed after 0.001 seconds.
+◇ Test "RED: a port this server already listens on fails as port in use" started.
+✔ Test "the platform parses the certificate and finds the signing key and name in it" passed after 0.085 seconds.
+✔ Test "RED: a port this server already listens on fails as port in use" passed after 0.005 seconds.
+◇ Test "another socket cannot bind the port while the listener runs, whatever its options" started.
+✔ Test "another socket cannot bind the port while the listener runs, whatever its options" passed after 0.001 seconds.
+◇ Test "negative inbound: scoped to lo0, a connection through a physical interface is refused" started.
+✔ Test "negative inbound: scoped to lo0, a connection through a physical interface is refused" passed after 0.002 seconds.
+◇ Test "negative inbound: scoped to a physical interface, a loopback connection is refused" started.
+✔ Test productionDefaultReadsTrustThroughTheRealSDKWithoutDisplayingUI() passed after 0.102 seconds.
+✔ Test "negative inbound: scoped to a physical interface, a loopback connection is refused" passed after 0.001 seconds.
+◇ Test "stopped() returns only once the port is free again" started.
+✔ Test "validity beyond 2049 is encoded as GeneralizedTime and still evaluates" passed after 0.093 seconds.
+✔ Test "stopped() returns only once the port is free again" passed after 0.001 seconds.
+◇ Test "RED: a swap with a live accepted connection hits no EADDRINUSE and keeps it working" started.
+✔ Test "the certificate is a valid anchor for itself exactly inside its validity" passed after 0.094 seconds.
+✔ Test "RED: a swap with a live accepted connection hits no EADDRINUSE and keeps it working" passed after 0.002 seconds.
+◇ Test "RED: a swap right after a session the server closed hits no EADDRINUSE" started.
+✔ Test "RED: a swap right after a session the server closed hits no EADDRINUSE" passed after 0.001 seconds.
+◇ Test "a stop by the owner is not a failure and finishes the connections" started.
+✔ Test "a stop by the owner is not a failure and finishes the connections" passed after 0.001 seconds.
+✔ Suite "M4-NETIF-004 listener scope and port classification" passed after 0.115 seconds.
+✔ Test "the signature over the TBS bytes verifies with the certificate's own key only" passed after 0.106 seconds.
+✔ Test "invalid serial numbers, validity and key types fail closed" passed after 0.437 seconds.
+✔ Suite "M2 self-signed server certificate" passed after 0.454 seconds.
+✔ Test run with 414 tests in 12 suites passed after 0.457 seconds.

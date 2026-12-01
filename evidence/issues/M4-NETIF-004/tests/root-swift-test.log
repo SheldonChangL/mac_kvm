@@ -1,0 +1,1048 @@
+warning: 'agent-aed65faf30122d57e': found 11 file(s) which are unhandled; explicitly declare them as resources or exclude from the target
+    <repo>/Tests/SystemTests/Plans/M1-024-barrier-client-handshake-fixtures.md
+    <repo>/Tests/SystemTests/Plans/M2-022-barrier-server-fixtures.md
+    <repo>/Tests/SystemTests/Scripts/M2-035-mac-to-linux-barrier-e2-e.sh
+    <repo>/Tests/SystemTests/Scripts/M2-022-barrier-server-fixtures.sh
+    <repo>/Tests/SystemTests/Scripts/M1-040-barrier-keyboard-fixtures.sh
+    <repo>/Tests/SystemTests/Scripts/M4-036-FOLLOWUP-001-linux-client-e2-e.sh
+    <repo>/Tests/SystemTests/Plans/M1-040-barrier-keyboard-fixtures.md
+    <repo>/Tests/SystemTests/Plans/M4-036-FOLLOWUP-001-linux-client-e2-e.md
+    <repo>/Tests/SystemTests/Scripts/M1-024-barrier-client-handshake-fixtures.sh
+    <repo>/Tests/SystemTests/Scripts/M2-035-linux-smoke.sh
+    <repo>/Tests/SystemTests/Plans/M2-035-mac-to-linux-barrier-e2-e.md
+[0/1] Planning build
+Building for debugging...
+[0/8] Write sources
+[2/8] Write swift-version--58304C5D6DBC2206.txt
+[4/19] Compiling KVMContracts Transport.swift
+[5/19] Compiling KVMContracts PlatformBackendContracts.swift
+[6/19] Compiling KVMContracts KVMProtocolSession.swift
+[7/19] Compiling KVMContracts ScreenTopology.swift
+[8/19] Compiling KVMContracts DomainIdentifiers.swift
+[9/19] Compiling KVMContracts KVMClock.swift
+[10/19] Compiling KVMContracts KVMContracts.swift
+[11/19] Compiling KVMContracts ClipboardPayload.swift
+[12/19] Emitting module KVMContracts
+[13/19] Compiling KVMContracts CoreErrors.swift
+[14/19] Compiling KVMContracts KVMEvent.swift
+[15/90] Emitting module NativeProtocol
+[16/91] Compiling NativeProtocol NativeProtocol.swift
+[17/95] Compiling MacPlatform FingerprintChangeFlow.swift
+[18/95] Compiling MacPlatform KeychainTrustStore.swift
+[19/95] Compiling MacPlatform LocalEventSuppressor.swift
+[20/95] Compiling MacPlatform MacDesktop.swift
+[21/97] Compiling MacPlatform MacMouseMoveInjector.swift
+[22/97] Compiling MacPlatform MacNetworkInterfaceCatalog.swift
+[23/97] Compiling MacPlatform MacTLSServerListener.swift
+[24/97] Compiling MacPlatform MacTLSTransport.swift
+[25/97] Compiling MacPlatform MacPasteboardAdapter.swift
+[26/97] Compiling MacPlatform MacPlatform.swift
+[27/97] Emitting module KVMCore
+[28/97] Compiling MacPlatform SyntheticEventFilter.swift
+[29/98] Compiling MacPlatform MacKeyboardCapture.swift
+[30/98] Compiling MacPlatform MacMouseCapture.swift
+[31/98] Compiling MacPlatform MacSecureInput.swift
+[32/98] Compiling MacPlatform MacServerIdentityStore.swift
+[33/98] Compiling MacPlatform MacEventTap.swift
+[34/98] Compiling MacPlatform MacKeyCodeMapper.swift
+[37/98] Compiling MacPlatform AccessibilityPermissionService.swift
+[38/98] Compiling MacPlatform CertificateFingerprint.swift
+[41/98] Compiling MacPlatform CursorRestorer.swift
+[42/98] Compiling MacPlatform EventTapPermissionService.swift
+[47/98] Compiling MacPlatform TrustPolicy.swift
+[48/98] Compiling BarrierCompatibility BarrierServerHello.swift
+[53/99] Emitting module MacPlatform
+[56/99] Compiling KVMCore ServerSession.swift
+[57/99] Compiling BarrierCompatibility BarrierServerHandshake.swift
+[59/99] Compiling KVMCore SessionManager.swift
+[61/99] Compiling BarrierCompatibility BarrierServerInputEncoder.swift
+[66/99] Compiling BarrierCompatibility BarrierTrustedServerEntry.swift
+[69/99] Compiling BarrierCompatibility BarrierServerProtocolSession.swift
+[70/99] Compiling KVMCore ReleaseAllKeys.swift
+[71/99] Compiling KVMCore ReturnCoordinateMapper.swift
+[72/99] Compiling KVMCore ScreenRouter.swift
+[73/99] Compiling KVMCore ServerClipboardRouter.swift
+[74/99] Compiling MacPlatform SelfSignedCertificate.swift
+[75/99] Compiling MacPlatform ServerInterfaceOptions.swift
+[84/99] Compiling BarrierCompatibility BarrierVirtualKeyMapper.swift
+[89/99] Compiling MacPlatform ServerListenerSupervisor.swift
+[90/128] Emitting module MacKVMUnitTests
+[91/128] Compiling MacKVMUnitTests UnitTargetTests.swift
+[92/128] Emitting module BarrierCompatibility
+[93/128] Compiling KVMCoreTests CaptureQueueTests.swift
+[94/128] Compiling KVMCoreTests CleanupHooksTests.swift
+[95/128] Compiling KVMCoreTests ReturnCoordinateMapperTests.swift
+[96/128] Compiling KVMCoreTests ScreenRouterTests.swift
+[97/147] Compiling MacKVMSystemTests ServerPolicyAdapter.swift
+[98/147] Compiling MacKVMIntegrationTests IntegrationTargetTests.swift
+[99/147] Compiling MacKVMSystemTests SystemTargetTests.swift
+[100/147] Emitting module MacKVMSystemTests
+[101/147] Emitting module MacKVM
+[102/147] Compiling MacKVM ServerClipboard.swift
+[103/147] Compiling MacKVM ServerConfiguration.swift
+[104/147] Compiling MacKVM InputTap.swift
+[105/147] Compiling MacKVM MacKVMApplication.swift
+[106/147] Compiling MacKVMSystemTests ReferenceServerPolicy.swift
+[107/147] Compiling MacKVMSystemTests ServerPolicyDifferentialTests.swift
+[108/147] Compiling MacKVM ServerEffects.swift
+[109/147] Compiling MacKVM SmokeDriver.swift
+[110/147] Compiling MacKVM ServerRuntime.swift
+[111/147] Compiling MacKVM ServerPolicyAdapter.swift
+[111/147] Write Objects.LinkFileList
+[113/147] Emitting module KVMCoreTests
+[116/148] Compiling MacKVMIntegrationTests LinuxClientRuntimeTests.swift
+[117/148] Compiling MacKVMIntegrationTests M2ServerControlPathIntegrationTests.swift
+[118/148] Compiling KVMCoreTests ServerFailSafeTests.swift
+[119/148] Compiling KVMCoreTests ServerSessionTests.swift
+[120/148] Compiling KVMCoreTests ReconnectManagerTests.swift
+[121/148] Compiling KVMCoreTests ReleaseAllKeysTests.swift
+[122/148] Compiling KVMCoreTests InterfacePreferenceTests.swift
+[123/148] Compiling KVMCoreTests LeaveRemoteFlowTests.swift
+[124/148] Compiling KVMCoreTests ModifierStateLedgerTests.swift
+[125/148] Compiling KVMCoreTests OutboundCoordinateMapperTests.swift
+[126/148] Compiling MacKVMIntegrationTests BarrierClientServerLoopbackIntegrationTests.swift
+[127/148] Emitting module MacKVMIntegrationTests
+[127/148] Linking MacKVM
+[128/148] Applying MacKVM
+[130/148] Compiling KVMCoreTests SessionManagerTests.swift
+[131/148] Compiling KVMCoreTests EnterRemoteTriggerTests.swift
+[132/148] Compiling KVMCoreTests EventTapLifecycleTests.swift
+[133/148] Compiling KVMCoreTests ServerClipboardRouterTests.swift
+[134/148] Compiling KVMCoreTests ServerCoordinatorTests.swift
+[137/148] Compiling KVMCoreTests ClientCoordinatorTests.swift
+[138/148] Compiling KVMCoreTests ClipboardLoopGuardTests.swift
+[139/148] Compiling KVMCoreTests MacRecoveryCoordinatorTests.swift
+[140/148] Compiling KVMCoreTests MockTransportTests.swift
+[141/148] Compiling KVMCoreTests EdgeDetectorTests.swift
+[142/148] Compiling KVMCoreTests EmergencyEscapeTests.swift
+[143/148] Compiling KVMCoreTests FailSafeCoordinatorTests.swift
+[144/148] Compiling KVMCoreTests InputStateLedgerTests.swift
+[145/148] Compiling KVMCoreTests InputStateReducerTests.swift
+[146/148] Compiling KVMCoreTests InterfaceFallbackPolicyTests.swift
+[147/150] Compiling MacKVMPackageTests runner.swift
+[148/150] Emitting module MacKVMPackageTests
+[148/150] Write Objects.LinkFileList
+[149/150] Linking MacKVMPackageTests
+Build complete! (12.80s)
+Test Suite 'All tests' started at 2026-12-01 15:09:03.739.
+Test Suite 'All tests' passed at 2026-12-01 15:09:03.740.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+◇ Test run started.
+↳ Testing Library Version: 1501
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite "M1-061 Network change and sleep/wake recovery" started.
+◇ Suite "M4-NETIF-004 adapter over KVMCore matches the supervisor tests' reference policy" started.
+◇ Suite "M1-029-FOLLOWUP-001 Barrier client and server loopback" started.
+◇ Suite "M2-029 ServerSession" started.
+◇ Suite "M2-033 ServerFailSafe in-flight recovery" started.
+◇ Suite "M2-017 EdgeDetector" started.
+◇ Suite "InputStateLedger" started.
+◇ Suite "ReleaseAllKeys plan" started.
+◇ Suite "M2-003 CaptureQueue" started.
+◇ Suite "ClientCoordinator (M1-063-FOLLOWUP-001)" started.
+◇ Suite "M2 server control path integration" started.
+◇ Suite "M2-032 ServerClipboardRouter" started.
+◇ Suite "M4-NETIF-002 server interface policy" started.
+◇ Test clipboardLoopGuardAdmitsSuccessiveDistinctPayloadsInBothDirections() started.
+◇ Test clipboardLoopGuardOversizedRejectionMatchesTheM1052Codec() started.
+◇ Suite "M1-060 Reconnect backoff and manual disconnect" started.
+◇ Suite "M1-063 FailSafeCoordinator" started.
+◇ Suite "M2-014 EmergencyEscape" started.
+◇ Test clipboardLoopGuardMeasuresUTF8BytesNotCharacters() started.
+◇ Suite "M2 ServerCoordinator" started.
+◇ Test mockTransportCleanupCompletesInsideAnAlreadyCancelledTask() started.
+◇ Test "Integration test target sees both fixture roots" started.
+◇ Suite "M1-063 FailSafeCoordinator in-flight recovery" started.
+◇ Suite "M2-033 ServerFailSafe" started.
+◇ Suite "M1-046 Modifier state ledger" started.
+◇ Suite "M2-030 SessionManager" started.
+◇ Suite "M4-NETIF-002 InterfacePreference" started.
+◇ Test mockTransportDeliversScriptedInboundChunksInOrder() started.
+◇ Suite "M2-009 InputStateReducer" started.
+◇ Suite "M2-031 ScreenRouter" started.
+◇ Suite "M2-010 EnterRemoteTrigger" started.
+◇ Suite "CleanupHooks (M1-064)" started.
+◇ Suite "M2-020 ReturnCoordinateMapper" started.
+◇ Test clipboardLoopGuardRejectionLeavesStateUnchanged() started.
+◇ Suite "M4-NETIF-002 client interface policy" started.
+◇ Suite "M2-033 ServerFailSafe active target" started.
+◇ Suite "ReleaseAllKeys execute" started.
+◇ Suite "M2-019 OutboundCoordinateMapper" started.
+◇ Suite "M4-NETIF-002 failure classification" started.
+◇ Suite "M2-012 LeaveRemoteFlow" started.
+◇ Test clipboardLoopGuardSuppressesLocalEchoOfAnAppliedInboundPayload() started.
+◇ Suite "M2-007 EventTapLifecycle" started.
+◇ Test mockTransportFailsClosedOnBoundedBufferOverflow() started.
+◇ Test clipboardLoopGuardRejectsPayloadOneByteOverTheLimitInBothDirections() started.
+◇ Test mockTransportRejectsEmptyScriptedInboundChunk() started.
+➜ Test "System test target supports explicit opt-in" skipped: "Requires explicit system-test opt-in"
+◇ Test mockTransportRejectsNonPositiveBufferLimit() started.
+◇ Test mockTransportRejectsInvalidLifecycleOperations() started.
+◇ Test "Unit test target requires no OS permission" started.
+◇ Test clipboardLoopGuardRejectionsRenderOnlyFixedTaxonomy() started.
+◇ Test mockTransportInjectsNormalEndOfStreamAfterScriptedChunks() started.
+◇ Test mockTransportRecordsOutboundBytesInCallOrder() started.
+◇ Test clipboardLoopGuardRedactsItsRememberedIdentity() started.
+◇ Test clipboardLoopGuardCopiesAreIndependentValues() started.
+◇ Test clipboardLoopGuardAdmitsFirstOutboundLocalPayload() started.
+◇ Test clipboardLoopGuardRejectsARepeatedTransactionEvenWithNewContent() started.
+◇ Test clipboardLoopGuardResetForgetsTheRememberedPayload() started.
+◇ Test clipboardLoopGuardSuppressesPeerEchoOfAnOutboundPayload() started.
+◇ Test clipboardLoopGuardIsDeterministicAcrossRepeatedRuns() started.
+◇ Test clipboardLoopGuardRejectsTheExactSamePayloadTwice() started.
+◇ Test mockTransportInjectsCancellationDomainFailure() started.
+◇ Test clipboardLoopGuardAcceptsPayloadExactlyAtTheByteLimit() started.
+◇ Test clipboardLoopGuardRunsOffTheMainThread() started.
+◇ Test clipboardLoopGuardChecksSizeBeforeOriginAndIdentity() started.
+◇ Test mockTransportInjectsTypedTransportFailure() started.
+◇ Test clipboardLoopGuardAdmitsContentAgainOnceOtherContentIntervened() started.
+◇ Test clipboardLoopGuardAdmitsFirstInboundRemotePayload() started.
+◇ Test clipboardLoopGuardResetIsIdempotent() started.
+◇ Test clipboardLoopGuardComparesHashesAsOpaqueExactValues() started.
+◇ Test clipboardLoopGuardRejectsInboundPayloadClaimingLocalOrigin() started.
+◇ Test clipboardLoopGuardAdmitsEmptyTextUnderTheSmallestLimit() started.
+◇ Test clipboardLoopGuardNeverSendsARemotePayloadBack() started.
+◇ Test clipboardLoopGuardRemembersOnlyTheLastAdmittedIdentity() started.
+◇ Test clipboardLoopGuardSerializesThroughAnOwningActor() started.
+◇ Test mockTransportTreatsZeroLengthSendAsSuccessfulNoOp() started.
+◇ Test clipboardLoopGuardSuppressesDuplicateContentFromAnotherRemoteDevice() started.
+◇ Test clipboardLoopGuardIsSendable() started.
+◇ Test clipboardLoopGuardRejectsARepeatedHashUnderANewTransaction() started.
+◇ Test mockTransportDisconnectIsIdempotentAndFinishesIncomingBytesOnce() started.
+◇ Test clipboardLoopGuardAcceptsInboundFromAnyRemoteDevice() started.
+◇ Test "boundary: before any network signal the network counts as available" started.
+◇ Test "a wake with the network available connects at once" started.
+◇ Test "ordering: a wake that arrives during the sleep cleanup waits for the sleep to finish" started.
+◇ Test "cancel: a sleep drops a wake that still waits for the network" started.
+◇ Test "duplicate wakes: one connect per outage, and one per wake while the network is up" started.
+◇ Test "cancel: callers that stop waiting still have their signals processed, in order" started.
+◇ Test "failure: losing the network while connected neither disconnects nor reconnects" started.
+◇ Test "sleep: the cleanup hook runs and returns before disconnect()" started.
+◇ Test "round trip: sleep stops ReconnectManager after the cleanup; the network reconnects it" started.
+◇ Test "the production source imports no platform module and never logs" started.
+◇ Test "recoverAll joins an in-flight recovery before remote teardown" started.
+◇ Test "round trip: a duplicate wake supersedes the first generation; one is in force at a time" started.
+◇ Test "cleanup: every sleep runs the hook before disconnect(), also a repeated one" started.
+◇ Test "reset clears pending state and is idempotent" started.
+◇ Test "boundary: a wake without network does not connect; it waits for the network" started.
+◇ Test "the network returning after a wake connects once; a later flap does not reconnect" started.
+◇ Test "recoverLocal still returns notRequired at once during an in-flight recovery" started.
+◇ Test nonModifierKeysReleaseNewestFirst() started.
+◇ Test "happy path: dwelling on a linked edge activates once after the delay" started.
+◇ Test "invalid order: network reports with no wake waiting only update the network state" started.
+◇ Test aNegativeBoundBehavesAsZero() started.
+◇ Test everyModifierKeyReleasesAfterTheButtons() started.
+◇ Test modifierKeysReleaseNewestFirst() started.
+◇ Test "re-arming requires leaving the edge after an activation" started.
+◇ Test clipboardLoopGuardIndependentOwnersDoNotInterfere() started.
+◇ Test buttonsFollowTheSameRules() started.
+◇ Test "tick activates without a new pointer sample" started.
+◇ Test "strict never names the all-interfaces listener, in either implementation" started.
+◇ Test "corner dead zone blocks and cancels activation on all four edges" started.
+◇ Test "happy path: start, enter, forward, leave, close" started.
+◇ Test anUnclassifiedKeyIsAnOrdinaryKey() started.
+◇ Test "cancellation: a cancelled queued enter sends nothing and the session stays ready" started.
+◇ Test "moving off the edge cancels a pending activation" started.
+◇ Test capsLockIsAModifierKeyAndReleasesWithTheModifiers() started.
+◇ Test "invalid: operations in the wrong state fail without side effects" started.
+◇ Test keysThenButtonsThenModifiersWithEachGroupInReversePressOrder() started.
+◇ Test everyStepIsARelease() started.
+◇ Test "cancellation: a cancelled queued forward never sends and never strands later writers" started.
+◇ Test "identical phase, listener and deadline over seeded random event sequences" started.
+◇ Test "out-of-bounds, non-finite and backwards samples fail safe" started.
+◇ Test planningIsPureAndRepeatable() started.
+◇ Test "configuration accepts only the 50...100 ms delay and 20...40 px dead zone baseline" started.
+◇ Test "cancellation of a waiting consumer throws a typed cancellation" started.
+◇ Test aReleaseOfAHeldKeyIsInjectedAndFreed() started.
+◇ Test theSnapshotCarriesNoKeyOrButtonIdentity() started.
+◇ Test "enter, pointer, buttons, wheel, keys, clipboard both ways, keepalive, leave, disconnect" started.
+◇ Test "failure: an enter failure closes the session" started.
+◇ Test "failure: connect failure closes without becoming ready" started.
+◇ Test "a server close with a key held ends the client stream; no release is synthesized" started.
+◇ Test "next resumes a waiting consumer when the producer enqueues" started.
+◇ Test aDownOfAnUnheldKeyIsInjectedAndHeld() started.
+◇ Test buttonsReleaseNewestFirst() started.
+◇ Test "a served consumer later observes overflow as a typed error" started.
+◇ Test "edge enter reaches the Barrier client, pointer input follows, unsupported input fails closed" started.
+◇ Test "a fallback connection whose handshake completes after the restore is still flagged" started.
+◇ Test injectFailureFailsClosed() started.
+◇ Test "failure: a send failure is terminal and cleans up once" started.
+◇ Test aRepeatOfAHeldKeyIsInjected() started.
+◇ Test "a stale listener failure while not listening is ignored" started.
+◇ Test "cancellation: a cancelled queued leave is still sent" started.
+◇ Test "unlinked edges never activate" started.
+◇ Test aRepeatOfAnUnheldKeyIsDropped() started.
+◇ Test randomStreamsCutAtRandomPointsKeepTheInvariants() started.
+◇ Test "consecutive moves coalesce to the latest; moves never jump a button" started.
+◇ Test newGenerationStartsOnlyAfterTheOldCleanup() started.
+◇ Test untrackedButtonsAreCountedAndSticky() started.
+◇ Test pointerMovesAndScrollsAreInjected() started.
+◇ Test "each client gets a local change once" started.
+◇ Test heldKeysMatchTheUnmatchedInjectedDowns(seed:) started.
+◇ Test "ordering: a concurrent forward waits for the in-flight send" started.
+◇ Test nothingHeldMakesAnEmptyPlan() started.
+◇ Test "a second concurrent consumer is rejected and the first keeps waiting" started.
+◇ Test "a client copy equal to the last sync is applied once the local clipboard moved on" started.
+◇ Test aDuplicateDownOfAHeldKeyIsDropped() started.
+◇ Test smallBoundsAreEnforcedForKeys() started.
+◇ Test theClipboardTransactionIsTracked() started.
+◇ Test "the path returning restores the scoped listener immediately" started.
+◇ Test "capacity below two or above the bound is rejected" started.
+◇ Test "cleanup: a forgotten client starts afresh, and forgetting twice is a no-op" started.
+◇ Test theModifierLedgerFollowsInjectedKeyEvents() started.
+◇ Test enterMovesThePointerFirstThenBecomesActive() started.
+◇ Test "boundary: text at the limit passes, one byte over is refused both ways" started.
+◇ Test inputWhileInactiveIsDroppedAndCounted() started.
+◇ Test "boundary: a full queue drops only a non-coalescible move" started.
+◇ Test "happy path: events keep their order" started.
+◇ Test "peer end: monitoring the event stream reports closure" started.
+◇ Test "peer events reach the inbound handler in arrival order before the end is reported" started.
+◇ Test "cleanup: close is idempotent and later operations fail" started.
+◇ Test eachKeyReleaseCarriesTheModifiersRecordedAtItsPress() started.
+◇ Test sweepReleasesWhatTheQueueResetDropped() started.
+◇ Test "a clock reading that goes backwards never shortens or ends a wait" started.
+◇ Test "invalid: local-origin and replayed inbound payloads are refused" started.
+◇ Test "opted-in fallback is reached only through path evidence" started.
+◇ Test "close finishes a waiting consumer and is idempotent" started.
+◇ Test "the inbound hash is recomputed, so an echo with a different hash is still caught" started.
+◇ Test aNegativeOrZeroBoundHoldsNothing() started.
+◇ Test "a scoped connection completing while a strict server waits is not flagged" started.
+◇ Test "boundary: after four failures every wait is capped at 15 seconds" started.
+◇ Test "a new connect generation cancels the old wait and attempts at once" started.
+◇ Test "port in use is fatal on the scoped and the fallback listener, never a fallback" started.
+◇ Test "ring buffer keeps order across wrap-around" started.
+◇ Test "strict never listens on all interfaces under any input sequence" started.
+◇ Test "an empty or unreadable local clipboard sends nothing and is not re-read" started.
+◇ Test "a session on the chosen interface is not flagged; ending it is idempotent" started.
+◇ Test duplicateDownIsDropped() started.
+◇ Test eventsWithoutHeldStateAreIgnored() started.
+◇ Test aReleaseOfAnUnheldKeyIsInjectedButNotRecorded() started.
+◇ Test "invalid: empty, non-positive, decreasing or under-capped schedules are refused" started.
+◇ Test "a copy whose local write failed can be admitted again" started.
+◇ Test "copying the same text again is not re-sent, and that generation is not re-read" started.
+◇ Test "drain honours its maximum count" started.
+◇ Test "the continuous time source never goes backwards; an injected one is used as is" started.
+◇ Test "during the grace, an available report followed by an absent one is an interface loss" started.
+◇ Test "consecutive scrolls sum with saturation" started.
+◇ Test "a cancelled second consumer never cancels the waiting first consumer" started.
+◇ Test "a leave during an in-flight enter closes the session instead of leaving it entered" started.
+◇ Test "no echo storm: content a client already holds is not applied again from it" started.
+◇ Test keysOverTheBoundAreInjectedCountedAndFlagged() started.
+◇ Test "local text goes to an entered client once per local change" started.
+◇ Test aButtonReleaseFreesOnlyItsOwnButton() started.
+◇ Test leaveForAnotherScreenChangesNothing() started.
+◇ Test oldGenerationStreamCannotInjectIntoTheNewSession() started.
+◇ Test "any other failure of the fallback listener is fatal; unknown failures never widen" started.
+◇ Test streamErrorReleasesEverything(error:expected:) started.
+◇ Test "the chord is never forwarded to a remote target" started.
+◇ Test "a client's copy is applied locally, never sent back to it, and reaches other clients" started.
+◇ Test "privacy: no rendering of the router contains clipboard text" started.
+◇ Test "failures are retried after 1, 2 and 4 seconds until a connection is established" started.
+◇ Test "cleanup: disconnect is idempotent and a later connect starts afresh" started.
+◇ Test runStopsReadingOnceItsGenerationIsClosed() started.
+◇ Test "an established connection resets the backoff, and a clean end is retried" started.
+◇ Test streamEndReleasesEverything() started.
+◇ Test "manual disconnect cancels the wait and the attempt, and never reconnects" started.
+◇ Test "failures that are not backoff-retryable stop without another attempt" started.
+◇ Test "escape restores local from every state without waiting for the remote side" started.
+◇ Test clipboardApplyFailureIsCountedAndTheSessionGoesOn() started.
+◇ Test "boundary: overflowed and untracked presses are released by the sweep" started.
+◇ Test "failure: a full queue never silently drops key or button events" started.
+◇ Test concurrentTerminatesRunOneCleanup() started.
+◇ Test "privacy: the report carries no key or button identity" started.
+◇ Test "happy path: an available interface is listened on, scoped" started.
+◇ Test "strict with a missing interface does not listen and waits for it" started.
+◇ Test buttonsOverTheBoundAreInjectedCountedAndFlagged() started.
+◇ Test repeatOfAHeldKeyIsInjected() started.
+◇ Test "the documented chord on key down is the escape, with Delete or Return" started.
+◇ Test "reentrant: a recovery triggered during a recovery returns notRequired without running" started.
+◇ Test "lastReport is nil before the first recovery" started.
+◇ Test "happy path: queue reset, ledger plan, injector sweep, then restore, in that order" started.
+◇ Test capsLockIsAnOrdinaryHeldKey() started.
+◇ Test failedLeaveReleaseFailsClosedAndCleanupReleases() started.
+◇ Test "idempotent: a later recovery reruns the idempotent steps with no extra effect" started.
+◇ Test "a flap shorter than 10 s restarts the hysteresis from the next absence" started.
+◇ Test cancelledRunTerminatesAsCancelled() started.
+◇ Test "a listener failure before the path update: fallback hysteresis counts from the failure" started.
+◇ Test "boundary: missing modifiers, other keys, key up and repeat do not match" started.
+◇ Test localClipboardEchoOfAppliedPayloadIsRejected() started.
+◇ Test "h.1: a release dropped with the queue is released only by the injector sweep" started.
+◇ Test pointerMoveFailureFailsClosed() started.
+◇ Test "releasePlan(for:) maps held keys and buttons in ReleaseAllKeys order" started.
+◇ Test "path absence of 9.9 s does not fall back; 10 s does" started.
+◇ Test "an opted-in server with a missing interface at start counts the hysteresis from start" started.
+◇ Test "release disposition failed: the sweep is the next step and the recovery reports partial" started.
+◇ Test localClipboardWhileInactiveIsNotSent() started.
+◇ Test "the standard backoff is 1, 2, 4 and 8 seconds, then 15 seconds" started.
+◇ Test "a listener failure before the path update: strict waits instead of exiting" started.
+◇ Test leaveReleasesInPlanOrderThenResetsAndBecomesInactive() started.
+◇ Test "without path evidence the server neither listens nor starts the hysteresis" started.
+◇ Test inboundClipboardPassesTheLoopGuardBeforeItIsApplied() started.
+◇ Test discrepancyIsEmptyOnlyWhenNoFieldDiffers() started.
+◇ Test "an enter that times out or cannot be queued rolls back to local" started.
+◇ Test reconcileReportsEveryFieldOnItsOwnAgainstEveryLedgerState() started.
+◇ Test "path evidence arriving when the grace has ended is too late: fatal" started.
+◇ Test "release disposition partial: the sweep still runs and the recovery reports partial" started.
+◇ Test "boundary: an empty plan with every other step failing reports failed" started.
+◇ Test modifierHeldAtEnterIsReportedAsImpliedAndNeverSynthesized() started.
+◇ Test "failure: a failing step does not skip later steps" started.
+◇ Test "the emergency escape recovers locally at once and leaves on a best-effort basis" started.
+◇ Test "a normal return re-arms the edge at once" started.
+◇ Test unpairedRepeatIsNeverInjected() started.
+◇ Test heldKeysKeepPressOrderAndTheModifiersAtThePress() started.
+◇ Test beginSessionWaitsForAnInFlightCleanup() started.
+◇ Test "idempotent: repeated recovery reruns the idempotent steps" started.
+◇ Test "an up or repeat whose down went to the local system goes back to it" started.
+◇ Test "remote motion moves the client pointer from the entry point, splitting large deltas" started.
+◇ Test "happy path: suppression stops first, then every step runs in order" started.
+◇ Test unheldReleaseIsInjectedButNotRecorded() started.
+◇ Test "release disposition notRequired: an empty plan still sweeps and reports completed" started.
+◇ Test "failure: every step failing reports failed and still attempts each" started.
+◇ Test runTerminatesWithTheInjectionFailureTrigger() started.
+◇ Test resetForgetsEverything() started.
+◇ Test "an invalid name on the command line is a usage error, never automatic" started.
+◇ Test "recoverAll restores local before awaiting remote teardown" started.
+◇ Test "exactly one active target; unknown screens cannot be activated" started.
+◇ Test "a live session from fallback survives the restore, flagged" started.
+◇ Test "concurrent recoveries never interleave steps" started.
+◇ Test "auto is reserved and is never a chosen interface" started.
+◇ Test "a listener failure while the path stays available is fatal after the grace, no fallback" started.
+◇ Test "while input cannot be captured, no enter starts and remote input returns to local" started.
+◇ Test "no name and auto both mean automatic, today's behaviour" started.
+◇ Test "joiners wait for the in-flight recovery and get its result; the steps run once" started.
+◇ Test terminateReleasesEverything(trigger:) started.
+◇ Test "reentrant: recovery triggered during recovery returns without recursion" started.
+◇ Test "a modifier without a named interface is a usage error, including with auto" started.
+◇ Test ledgersAreEquatableValuesThatCopyIndependently() started.
+◇ Test "invalid: duplicate ids, duplicate screens and capacity are rejected and closed" started.
+◇ Test productionSourceImportsOnlyKVMContractsAndNeverLogs() started.
+◇ Test "a forward that cannot be queued fails open to local" started.
+◇ Test eventsOtherThanKeysChangeNothingAndReportNothing() started.
+◇ Test "input the client cannot receive is swallowed while remote and never delivered" started.
+◇ Test lockBitChangesThatNoCapsLockEventExplainsAreReportedOnce() started.
+◇ Test "the name rule accepts ordinary interface names" started.
+◇ Test "after a forced return the edge stays disarmed until the pointer moves well away" started.
+◇ Test "closeAll closes every session once and is idempotent" started.
+◇ Test "boundary: stale targets and duplicate triggers are ignored" started.
+◇ Test "an async caller with nothing in flight runs the recovery itself" started.
+◇ Test "failure: a failing step does not skip later steps and reports partial" started.
+◇ Test oversizedInboundClipboardIsRejected() started.
+◇ Test "server: --interface=<name> alone is strict; --allow-interface-fallback opts in" started.
+◇ Test diagnosticsHoldNoIdentifiers() started.
+◇ Test "concurrent recoveries never interleave steps" started.
+◇ Test "the name rule rejects option-like, dot, empty and over-long names" started.
+◇ Test newLedgerHoldsNothingAndAgreesWithAnEmptyReport() started.
+◇ Test "failure: all steps failing reports failed but still attempts each" started.
+◇ Test "settings: an invalid, auto-valued or strict-without-name file is invalid" started.
+◇ Test "losing the client while remote recovers locally without sending" started.
+◇ Test "settings: empty or absent name is automatic; a valid name honours strict" started.
+◇ Test "client: --interface=<name> alone falls back; --strict-interface opts out" started.
+◇ Test "idempotency: repeating any action never re-enables suppression or leaves local" started.
+◇ Test "the name is never part of the type's description" started.
+◇ Test otherKeysNeverChangeTheHeldModifiers() started.
+◇ Test capsLockFollowsTheFramesLockBitThroughBothTogglePatterns() started.
+◇ Test "a client size the mapper cannot use is refused" started.
+◇ Test "settings: a missing strict field makes the file unreadable, whatever the name" started.
+◇ Test enterForAnotherScreenIsDroppedAndCounted() started.
+◇ Test "a corrupt, refused or invalid settings file means automatic and not strict" started.
+◇ Test "invariant: suppression is enabled only on entry to remote and derived from state" started.
+◇ Test "tick fires a pending dwell without a new sample" started.
+◇ Test "invalid configuration: degenerate local size" started.
+◇ Test randomSequencesFollowTheRulesStatedOverTheWholeHistory() started.
+◇ Test "a leave that cannot be queued still completes locally" started.
+◇ Test "mapping table: every disconnect reason maps to its trigger" started.
+◇ Test "every state and action pair has a defined deterministic result" started.
+◇ Test "happy path: an activated linked edge with a ready session selects its target" started.
+◇ Test "no switch while a local key or button is held; release re-enables it" started.
+◇ Test "rollback: enter failure and timeout return to local and cancel the timer" started.
+◇ Test "happy path: edge enters, delivery commits, return edge leaves" started.
+◇ Test "the byte limit is 15: 15 bytes pass, 16 bytes fail" started.
+◇ Test "session loss in remote disables suppression without sending" started.
+◇ Test "deduplicated: non-local states never trigger and reset the dwell" started.
+◇ Test "missing session, unlinked edge and non-adjacent screens do not switch" started.
+◇ Test "no switch: unlinked edges, missing sessions and missing remote geometry" started.
+◇ Test "emergency, capture failure and lifecycle reach local in one step from every state" started.
+◇ Test serverChainRoundTripKeepsTheLedgerOnTheServersState() started.
+◇ Test "a local screen outside the topology is rejected" started.
+◇ Test "a dwell on the linked edge sends the enter, and the delivered enter commits remote" started.
+◇ Test "invalid or missing remote targets yield a rollback, never a send" started.
+◇ Test "concurrent register and remove keep the dictionary consistent" started.
+◇ Test "round trip: a trigger's disconnect reason maps back to the same trigger" started.
+◇ Test "pushing back past the arrival edge releases held modifiers, leaves and restores the cursor" started.
+◇ Test "the recovery runs on the dedicated cleanup thread, off the cooperative pool" started.
+◇ Test "a tick completes a dwell when the pointer rests on the edge" started.
+◇ Test "linked edges of the local screen feed the edge detector" started.
+◇ Test ownBitOfAModifierPressOrReleaseIsNotComparedButItsOtherBitsAre() started.
+◇ Test staleModifierIsReportedAndStaysHeldUntilItsOwnRelease() started.
+◇ Test "a failed recovery is reported, never swallowed, and the disconnect still runs" started.
+◇ Test "a session end without an established session is ignored" started.
+◇ Test "no client, a held key or a held button keeps input local; Caps Lock does not" started.
+◇ Test bothSidesOfAModifierCollapseAndTheFirstReleaseReleases() started.
+◇ Test "routing: only committed remote routes input remotely" started.
+◇ Test "happy path: the chosen interface is used while it works" started.
+◇ Test "an absurd motion delta is bounded and lands on the far edge" started.
+◇ Test "the outcome carries no key, button or event identity" started.
+◇ Test "normalized form is relative to the local logical size" started.
+◇ Test "happy path: register, look up by screen, activate and remove" started.
+◇ Test "recoverAll reports the cleared active target as a sessionLost action" started.
+◇ Test repeatOfAModifierChangesNothingAndAnUnheldRepeatIsImplied() started.
+◇ Test "re-entry never sits on an edge, so the edge detector must re-arm" started.
+◇ Test "an older generation not yet cleaned up still cleans up after a newer one began" started.
+◇ Test "a held remote button or key keeps the pointer on the client at the arrival edge" started.
+◇ Test "re-entry lands inside the edge that was left, at the returned offset" started.
+◇ Test "each trigger runs the one cleanup in order: recovery, ledger clear, then disconnect" started.
+◇ Test ownersOnSeparateTasksAndACancelledTaskGetTheSameResults() started.
+◇ Test "happy path: a dwell on a linked edge emits one enter intent with the entry point" started.
+◇ Test "never-counted failures leave the counter unchanged" started.
+✔ Test "Integration test target sees both fixture roots" passed after 0.005 seconds.
+◇ Test "a failure is recorded once per attempt; duplicates and stray reports are ignored" started.
+✔ Test clipboardLoopGuardOversizedRejectionMatchesTheM1052Codec() passed after 0.005 seconds.
+◇ Test releasesEveryStepInPlanOrderAndReportsCompleted() started.
+◇ Test aFailureOnTheSecondStepStillAttemptsTheRest() started.
+◇ Test anEmptyPlanIsNotRequiredAndTouchesNothing() started.
+◇ Test "invalid configuration is rejected" started.
+◇ Test "a disconnect that finishes before the timeout is not reported as timed out" started.
+◇ Test clearForgetsEveryModifierAndTheLockBitAndIsIdempotent() started.
+◇ Test "only connect-phase codes count" started.
+◇ Test "leave sends then restores local; repeated and stale leaves are safe" started.
+◇ Test "reports from an attempt of a superseded generation are ignored" started.
+◇ Test eachModifierKeyHoldsItsOwnFlagFromItsPressToItsRelease() started.
+◇ Test "a missing interface connects automatically for that attempt without counting" started.
+◇ Test everyStepFailingIsFailedNotPartial() started.
+◇ Test serverReleasesBeforeLeavingLeaveNothingHeld() started.
+◇ Test "concurrent triggers for one generation: exactly one runs" started.
+◇ Test "a report for an earlier attempt of the same generation is ignored" started.
+◇ Test "the third counted failure switches to automatic; two do not" started.
+✔ Test clipboardLoopGuardRejectionLeavesStateUnchanged() passed after 0.005 seconds.
+◇ Test "entry lands on the opposite remote edge, inset, at the same normalized offset" started.
+◇ Test aFailedRunCanBeRepeatedAndRetriesEveryStep() started.
+◇ Test "return edge yields returnEdge with the local re-entry point" started.
+◇ Test "an automatic attempt during fallback never changes the counter" started.
+◇ Test runningThePlanTwiceIsHarmless() started.
+◇ Test "a new generation runs its own cleanup" started.
+◇ Test "a new ReconnectManager generation returns to the chosen interface with a fresh counter" started.
+◇ Test "boundary: offsets are clamped out of the corner dead zone" started.
+◇ Test "trust, TLS, handshake, disconnect, reset and every other code never count" started.
+◇ Test aFailureOnTheFirstStepStillAttemptsTheRest() started.
+◇ Test "pushing past the arrival edge reports a return with the offset along that edge" started.
+◇ Test "escape and session loss trigger leave without remote acknowledgement" started.
+◇ Test "an end reported for a later attempt never resets on an earlier attempt's session" started.
+◇ Test "the frozen timings and threshold" started.
+◇ Test "automatic preference always connects automatically and never counts" started.
+◇ Test aFailureOnTheLastStepIsPartial() started.
+◇ Test planAndExecuteFromHeldInputReleaseEverythingInOrder() started.
+◇ Test "start and stop are idempotent" started.
+◇ Test "terminate releases the tap and blocks later starts" started.
+✔ Test clipboardLoopGuardSuppressesLocalEchoOfAnAppliedInboundPayload() passed after 0.006 seconds.
+◇ Test "normalized form matches the remote logical point" started.
+✔ Test mockTransportDeliversScriptedInboundChunksInOrder() passed after 0.006 seconds.
+◇ Test "a fresh start resets the restart budget" started.
+◇ Test "system disable restarts within the budget, then gives up and removes the tap" started.
+◇ Test "strict never falls back under any input sequence" started.
+◇ Test aSingleStepPlanIsCompletedOrFailed() started.
+◇ Test "a stale session end does not reset a fallback reached in a later generation" started.
+◇ Test "a second trigger for the same generation runs nothing" started.
+◇ Test "pushing past a non-arrival edge clamps instead of returning" started.
+◇ Test "a disconnect that finishes in time cancels the timer, so no timer outlives it" started.
+◇ Test "invalid local sizes produce no movement" started.
+◇ Test twoFailuresInAThreeStepPlanArePartial() started.
+◇ Test eachRunAttemptsEachStepExactlyOnce() started.
+◇ Test "boundary: offsets are clamped and non-finite offsets fall back to the center" started.
+◇ Test "invalid sizes and insets are rejected" started.
+◇ Test "install failure leaves the tap stopped and rethrows" started.
+◇ Test "tracker applies local logical deltas one to one and clamps to the remote screen" started.
+◇ Test "invalid restart budgets are rejected" started.
+✔ Test "Unit test target requires no OS permission" passed after 0.006 seconds.
+✔ Test clipboardLoopGuardRejectsPayloadOneByteOverTheLimitInBothDirections() passed after 0.006 seconds.
+◇ Test "after a fallback session ends, the next attempt returns with a fresh counter" started.
+✔ Test mockTransportFailsClosedOnBoundedBufferOverflow() passed after 0.006 seconds.
+◇ Test "a generation this instance never issued runs nothing" started.
+✔ Test mockTransportRejectsEmptyScriptedInboundChunk() passed after 0.006 seconds.
+✔ Test mockTransportInjectsNormalEndOfStreamAfterScriptedChunks() passed after 0.006 seconds.
+✔ Test mockTransportRecordsOutboundBytesInCallOrder() passed after 0.006 seconds.
+◇ Test "a clock that throws at once counts as expired: the hung disconnect is abandoned" started.
+◇ Test "strict never connects without the chosen interface" started.
+◇ Test "a failure after the attempt established a session is not a connect-phase failure" started.
+✔ Test clipboardLoopGuardRedactsItsRememberedIdentity() passed after 0.006 seconds.
+◇ Test oneFailureInATwoStepPlanIsPartial() started.
+✔ Test clipboardLoopGuardMeasuresUTF8BytesNotCharacters() passed after 0.005 seconds.
+✔ Test mockTransportRejectsNonPositiveBufferLimit() passed after 0.006 seconds.
+◇ Test "the releases finish before the disconnect starts, even when the disconnect hangs" started.
+✔ Test clipboardLoopGuardAdmitsSuccessiveDistinctPayloadsInBothDirections() passed after 0.007 seconds.
+◇ Test "an empty plan still runs the sweep and the disconnect" started.
+✔ Test clipboardLoopGuardResetForgetsTheRememberedPayload() passed after 0.006 seconds.
+✔ Test clipboardLoopGuardAdmitsFirstOutboundLocalPayload() passed after 0.006 seconds.
+✔ Test clipboardLoopGuardCopiesAreIndependentValues() passed after 0.006 seconds.
+✔ Test clipboardLoopGuardRejectsARepeatedTransactionEvenWithNewContent() passed after 0.006 seconds.
+◇ Test case passing 1 argument fallbackAllowed → false to "identical phase, listener and deadline over seeded random event sequences" started.
+◇ Test case passing 1 argument fallbackAllowed → true to "identical phase, listener and deadline over seeded random event sequences" started.
+✔ Test mockTransportRejectsInvalidLifecycleOperations() passed after 0.007 seconds.
+✔ Test clipboardLoopGuardSuppressesPeerEchoOfAnOutboundPayload() passed after 0.007 seconds.
+◇ Test case passing 1 argument seed → 1 to heldKeysMatchTheUnmatchedInjectedDowns(seed:) started.
+◇ Test case passing 1 argument seed → 3 to heldKeysMatchTheUnmatchedInjectedDowns(seed:) started.
+◇ Test case passing 1 argument seed → 2026 to heldKeysMatchTheUnmatchedInjectedDowns(seed:) started.
+◇ Test case passing 1 argument seed → 42 to heldKeysMatchTheUnmatchedInjectedDowns(seed:) started.
+◇ Test case passing 1 argument seed → 2 to heldKeysMatchTheUnmatchedInjectedDowns(seed:) started.
+✔ Test clipboardLoopGuardIsDeterministicAcrossRepeatedRuns() passed after 0.007 seconds.
+✔ Test clipboardLoopGuardRejectionsRenderOnlyFixedTaxonomy() passed after 0.008 seconds.
+✔ Test clipboardLoopGuardRejectsTheExactSamePayloadTwice() passed after 0.008 seconds.
+◇ Test case passing 2 arguments error → CoreError(code: KVMContracts.CoreErrorCode.transport(KVMContracts.TransportErrorCode.reset), severity: KVMContracts.CoreErrorSeverity.error, retryDisposition: KVMContracts.RetryDisposition.backoff, cleanupDisposition: KVMContracts.CleanupDisposition.completed, underlyingDiagnosticCode: nil), expected → .failure(KVMContracts.CoreError(code: KVMContracts.CoreErrorCode.transport(KVMContracts.TransportErrorCode.reset), severity: KVMContracts.CoreErrorSeverity.error, retryDisposition: KVMContracts.RetryDisposition.backoff, cleanupDisposition: KVMContracts.CleanupDisposition.completed, underlyingDiagnosticCode: nil)) to streamErrorReleasesEverything(error:expected:) started.
+◇ Test case passing 2 arguments error → CoreError(code: KVMContracts.CoreErrorCode.protocolViolation(KVMContracts.ProtocolErrorCode.malformed), severity: KVMContracts.CoreErrorSeverity.error, retryDisposition: KVMContracts.RetryDisposition.backoff, cleanupDisposition: KVMContracts.CleanupDisposition.completed, underlyingDiagnosticCode: nil), expected → .failure(KVMContracts.CoreError(code: KVMContracts.CoreErrorCode.protocolViolation(KVMContracts.ProtocolErrorCode.malformed), severity: KVMContracts.CoreErrorSeverity.error, retryDisposition: KVMContracts.RetryDisposition.backoff, cleanupDisposition: KVMContracts.CleanupDisposition.completed, underlyingDiagnosticCode: nil)) to streamErrorReleasesEverything(error:expected:) started.
+◇ Test case passing 2 arguments error → CoreError(code: KVMContracts.CoreErrorCode.timeout(KVMContracts.TimeoutErrorCode.keepalive), severity: KVMContracts.CoreErrorSeverity.error, retryDisposition: KVMContracts.RetryDisposition.backoff, cleanupDisposition: KVMContracts.CleanupDisposition.completed, underlyingDiagnosticCode: nil), expected → .failure(KVMContracts.CoreError(code: KVMContracts.CoreErrorCode.timeout(KVMContracts.TimeoutErrorCode.keepalive), severity: KVMContracts.CoreErrorSeverity.error, retryDisposition: KVMContracts.RetryDisposition.backoff, cleanupDisposition: KVMContracts.CleanupDisposition.completed, underlyingDiagnosticCode: nil)) to streamErrorReleasesEverything(error:expected:) started.
+✔ Test clipboardLoopGuardAcceptsPayloadExactlyAtTheByteLimit() passed after 0.011 seconds.
+✔ Test mockTransportInjectsCancellationDomainFailure() passed after 0.010 seconds.
+◇ Test case passing 1 argument trigger → .cancelled to terminateReleasesEverything(trigger:) started.
+◇ Test case passing 1 argument trigger → .termination to terminateReleasesEverything(trigger:) started.
+◇ Test case passing 1 argument trigger → .keepaliveTimeout to terminateReleasesEverything(trigger:) started.
+◇ Test case passing 1 argument trigger → .transportFailure(KVMContracts.CoreError(code: KVMContracts.CoreErrorCode.transport(KVMContracts.TransportErrorCode.refused), severity: KVMContracts.CoreErrorSeverity.error, retryDisposition: KVMContracts.RetryDisposition.backoff, cleanupDisposition: KVMContracts.CleanupDisposition.completed, underlyingDiagnosticCode: nil)) to terminateReleasesEverything(trigger:) started.
+◇ Test case passing 1 argument trigger → .protocolViolation(KVMContracts.CoreError(code: KVMContracts.CoreErrorCode.protocolViolation(KVMContracts.ProtocolErrorCode.unsupportedMessage), severity: KVMContracts.CoreErrorSeverity.error, retryDisposition: KVMContracts.RetryDisposition.backoff, cleanupDisposition: KVMContracts.CleanupDisposition.completed, underlyingDiagnosticCode: nil)) to terminateReleasesEverything(trigger:) started.
+◇ Test case passing 1 argument trigger → .streamEnded(KVMContracts.DisconnectReason.transportClosed) to terminateReleasesEverything(trigger:) started.
+◇ Test case passing 1 argument trigger → .sleep to terminateReleasesEverything(trigger:) started.
+◇ Test case passing 1 argument trigger → .displayLost to terminateReleasesEverything(trigger:) started.
+◇ Test case passing 1 argument name → "en0" to "the name rule accepts ordinary interface names" started.
+◇ Test case passing 1 argument name → "eth0" to "the name rule accepts ordinary interface names" started.
+◇ Test case passing 1 argument name → "lo0" to "the name rule accepts ordinary interface names" started.
+◇ Test case passing 1 argument name → "wlan0.1" to "the name rule accepts ordinary interface names" started.
+◇ Test case passing 1 argument name → "enx001122334455" to "the name rule accepts ordinary interface names" started.
+◇ Test case passing 1 argument name → "br-lan_2" to "the name rule accepts ordinary interface names" started.
+◇ Test case passing 1 argument name → "0abc" to "the name rule accepts ordinary interface names" started.
+◇ Test case passing 1 argument name → "Auto" to "the name rule accepts ordinary interface names" started.
+✔ Test mockTransportInjectsTypedTransportFailure() passed after 0.017 seconds.
+◇ Test case passing 1 argument name → "-x" to "the name rule rejects option-like, dot, empty and over-long names" started.
+◇ Test case passing 1 argument name → "." to "the name rule rejects option-like, dot, empty and over-long names" started.
+◇ Test case passing 1 argument name → ".." to "the name rule rejects option-like, dot, empty and over-long names" started.
+◇ Test case passing 1 argument name → "--strict" to "the name rule rejects option-like, dot, empty and over-long names" started.
+◇ Test case passing 1 argument name → "--loopback-only" to "the name rule rejects option-like, dot, empty and over-long names" started.
+◇ Test case passing 1 argument name → "" to "the name rule rejects option-like, dot, empty and over-long names" started.
+◇ Test case passing 1 argument name → "abcdefghijklmnop" to "the name rule rejects option-like, dot, empty and over-long names" started.
+✔ Test clipboardLoopGuardAdmitsContentAgainOnceOtherContentIntervened() passed after 0.017 seconds.
+◇ Test case passing 1 argument name → "_eth0" to "the name rule rejects option-like, dot, empty and over-long names" started.
+◇ Test case passing 1 argument name → "eth0/1" to "the name rule rejects option-like, dot, empty and over-long names" started.
+◇ Test case passing 1 argument name → "eth0◇ Test case passing 1 argument name → "éth0" to "the name rule rejects option-like, dot, empty and over-long names" started.
+◇ Test case passing 1 argument name → "eth0
+" to "the name rule rejects option-like, dot, empty and over-long names" started.
+◇ Test case passing 1 argument name → "auto" to "the name rule rejects option-like, dot, empty and over-long names" started.
+✔ Test clipboardLoopGuardChecksSizeBeforeOriginAndIdentity() passed after 0.018 seconds.
+✔ Test clipboardLoopGuardAdmitsFirstInboundRemotePayload() passed after 0.019 seconds.
+✔ Test clipboardLoopGuardComparesHashesAsOpaqueExactValues() passed after 0.020 seconds.
+✔ Test clipboardLoopGuardRejectsInboundPayloadClaimingLocalOrigin() passed after 0.021 seconds.
+✔ Test clipboardLoopGuardResetIsIdempotent() passed after 0.021 seconds.
+◇ Test case passing 1 argument name → "eth 0" to "the name rule rejects option-like, dot, empty and over-long names" started.
+✔ Test clipboardLoopGuardNeverSendsARemotePayloadBack() passed after 0.022 seconds.
+✔ Test clipboardLoopGuardRemembersOnlyTheLastAdmittedIdentity() passed after 0.022 seconds.
+◇ Test case passing 1 argument trigger → .streamEnded(KVMContracts.DisconnectReason.transportClosed) to "round trip: a trigger's disconnect reason maps back to the same trigger" started.
+◇ Test case passing 1 argument trigger → .streamEnded(KVMContracts.DisconnectReason.userRequested) to "round trip: a trigger's disconnect reason maps back to the same trigger" started.
+✔ Test mockTransportTreatsZeroLengthSendAsSuccessfulNoOp() passed after 0.023 seconds.
+◇ Test case passing 1 argument trigger → .transportFailure(KVMContracts.CoreError(code: KVMContracts.CoreErrorCode.transport(KVMContracts.TransportErrorCode.reset), severity: KVMContracts.CoreErrorSeverity.error, retryDisposition: KVMContracts.RetryDisposition.backoff, cleanupDisposition: KVMContracts.CleanupDisposition.completed, underlyingDiagnosticCode: nil)) to "round trip: a trigger's disconnect reason maps back to the same trigger" started.
+◇ Test case passing 1 argument trigger → .transportFailure(KVMContracts.CoreError(code: KVMContracts.CoreErrorCode.security(KVMContracts.SecurityErrorCode.trustRejected), severity: KVMContracts.CoreErrorSeverity.error, retryDisposition: KVMContracts.RetryDisposition.backoff, cleanupDisposition: KVMContracts.CleanupDisposition.completed, underlyingDiagnosticCode: nil)) to "round trip: a trigger's disconnect reason maps back to the same trigger" started.
+◇ Test case passing 1 argument trigger → .protocolViolation(KVMContracts.CoreError(code: KVMContracts.CoreErrorCode.protocolViolation(KVMContracts.ProtocolErrorCode.malformed), severity: KVMContracts.CoreErrorSeverity.error, retryDisposition: KVMContracts.RetryDisposition.backoff, cleanupDisposition: KVMContracts.CleanupDisposition.completed, underlyingDiagnosticCode: nil)) to "round trip: a trigger's disconnect reason maps back to the same trigger" started.
+◇ Test case passing 1 argument trigger → .keepaliveTimeout to "round trip: a trigger's disconnect reason maps back to the same trigger" started.
+◇ Test case passing 1 argument trigger → .cancelled to "round trip: a trigger's disconnect reason maps back to the same trigger" started.
+◇ Test case passing 1 argument trigger → .sleep to "round trip: a trigger's disconnect reason maps back to the same trigger" started.
+◇ Test case passing 1 argument trigger → .termination to "round trip: a trigger's disconnect reason maps back to the same trigger" started.
+◇ Test case passing 1 argument trigger → .displayLost to "round trip: a trigger's disconnect reason maps back to the same trigger" started.
+◇ Test case passing 1 argument trigger → .streamEnded(KVMContracts.DisconnectReason.transportClosed) to "each trigger runs the one cleanup in order: recovery, ledger clear, then disconnect" started.
+◇ Test case passing 1 argument trigger → .streamEnded(KVMContracts.DisconnectReason.userRequested) to "each trigger runs the one cleanup in order: recovery, ledger clear, then disconnect" started.
+◇ Test case passing 1 argument trigger → .transportFailure(KVMContracts.CoreError(code: KVMContracts.CoreErrorCode.transport(KVMContracts.TransportErrorCode.reset), severity: KVMContracts.CoreErrorSeverity.error, retryDisposition: KVMContracts.RetryDisposition.backoff, cleanupDisposition: KVMContracts.CleanupDisposition.completed, underlyingDiagnosticCode: nil)) to "each trigger runs the one cleanup in order: recovery, ledger clear, then disconnect" started.
+✔ Test clipboardLoopGuardAdmitsEmptyTextUnderTheSmallestLimit() passed after 0.027 seconds.
+◇ Test case passing 1 argument trigger → .transportFailure(KVMContracts.CoreError(code: KVMContracts.CoreErrorCode.security(KVMContracts.SecurityErrorCode.trustRejected), severity: KVMContracts.CoreErrorSeverity.error, retryDisposition: KVMContracts.RetryDisposition.backoff, cleanupDisposition: KVMContracts.CleanupDisposition.completed, underlyingDiagnosticCode: nil)) to "each trigger runs the one cleanup in order: recovery, ledger clear, then disconnect" started.
+◇ Test case passing 1 argument trigger → .protocolViolation(KVMContracts.CoreError(code: KVMContracts.CoreErrorCode.protocolViolation(KVMContracts.ProtocolErrorCode.malformed), severity: KVMContracts.CoreErrorSeverity.error, retryDisposition: KVMContracts.RetryDisposition.backoff, cleanupDisposition: KVMContracts.CleanupDisposition.completed, underlyingDiagnosticCode: nil)) to "each trigger runs the one cleanup in order: recovery, ledger clear, then disconnect" started.
+◇ Test case passing 1 argument trigger → .keepaliveTimeout to "each trigger runs the one cleanup in order: recovery, ledger clear, then disconnect" started.
+◇ Test case passing 1 argument trigger → .cancelled to "each trigger runs the one cleanup in order: recovery, ledger clear, then disconnect" started.
+◇ Test case passing 1 argument trigger → .sleep to "each trigger runs the one cleanup in order: recovery, ledger clear, then disconnect" started.
+◇ Test case passing 1 argument trigger → .termination to "each trigger runs the one cleanup in order: recovery, ledger clear, then disconnect" started.
+◇ Test case passing 1 argument trigger → .displayLost to "each trigger runs the one cleanup in order: recovery, ledger clear, then disconnect" started.
+◇ Test case passing 1 argument code → .transport(KVMContracts.TransportErrorCode.unavailable) to "only connect-phase codes count" started.
+◇ Test case passing 1 argument code → .transport(KVMContracts.TransportErrorCode.refused) to "only connect-phase codes count" started.
+◇ Test case passing 1 argument code → .timeout(KVMContracts.TimeoutErrorCode.connect) to "only connect-phase codes count" started.
+✔ Test clipboardLoopGuardIsSendable() passed after 0.028 seconds.
+✔ Test clipboardLoopGuardSuppressesDuplicateContentFromAnotherRemoteDevice() passed after 0.029 seconds.
+◇ Test case passing 1 argument code → .transport(KVMContracts.TransportErrorCode.unavailable) to "the third counted failure switches to automatic; two do not" started.
+◇ Test case passing 1 argument code → .transport(KVMContracts.TransportErrorCode.refused) to "the third counted failure switches to automatic; two do not" started.
+◇ Test case passing 1 argument code → .timeout(KVMContracts.TimeoutErrorCode.connect) to "the third counted failure switches to automatic; two do not" started.
+✔ Test clipboardLoopGuardRejectsARepeatedHashUnderANewTransaction() passed after 0.030 seconds.
+✔ Test mockTransportDisconnectIsIdempotentAndFinishesIncomingBytesOnce() passed after 0.033 seconds.
+✔ Test clipboardLoopGuardAcceptsInboundFromAnyRemoteDevice() passed after 0.033 seconds.
+✔ Test "reset clears pending state and is idempotent" passed after 0.035 seconds.
+✔ Test everyModifierKeyReleasesAfterTheButtons() passed after 0.035 seconds.
+✔ Test "re-arming requires leaving the edge after an activation" passed after 0.035 seconds.
+✔ Test "tick activates without a new pointer sample" passed after 0.035 seconds.
+✔ Test "moving off the edge cancels a pending activation" passed after 0.035 seconds.
+✔ Test anUnclassifiedKeyIsAnOrdinaryKey() passed after 0.035 seconds.
+✔ Test buttonsFollowTheSameRules() passed after 0.035 seconds.
+✔ Test "happy path: dwelling on a linked edge activates once after the delay" passed after 0.035 seconds.
+✔ Test capsLockIsAModifierKeyAndReleasesWithTheModifiers() passed after 0.035 seconds.
+✔ Test keysThenButtonsThenModifiersWithEachGroupInReversePressOrder() passed after 0.035 seconds.
+✔ Test everyStepIsARelease() passed after 0.035 seconds.
+✔ Test aNegativeBoundBehavesAsZero() passed after 0.035 seconds.
+✔ Test "configuration accepts only the 50...100 ms delay and 20...40 px dead zone baseline" passed after 0.035 seconds.
+✔ Test "corner dead zone blocks and cancels activation on all four edges" passed after 0.035 seconds.
+✔ Test "out-of-bounds, non-finite and backwards samples fail safe" passed after 0.035 seconds.
+✔ Test nonModifierKeysReleaseNewestFirst() passed after 0.036 seconds.
+✔ Test modifierKeysReleaseNewestFirst() passed after 0.036 seconds.
+✔ Test aDownOfAnUnheldKeyIsInjectedAndHeld() passed after 0.035 seconds.
+✔ Test "failure: an enter failure closes the session" passed after 0.035 seconds.
+✔ Test aReleaseOfAHeldKeyIsInjectedAndFreed() passed after 0.035 seconds.
+✔ Test "happy path: start, enter, forward, leave, close" passed after 0.036 seconds.
+✔ Test buttonsReleaseNewestFirst() passed after 0.035 seconds.
+✔ Test planningIsPureAndRepeatable() passed after 0.036 seconds.
+✔ Test injectFailureFailsClosed() passed after 0.035 seconds.
+✔ Test "unlinked edges never activate" passed after 0.036 seconds.
+✔ Test "a fallback connection whose handshake completes after the restore is still flagged" passed after 0.036 seconds.
+✔ Test "failure: a send failure is terminal and cleans up once" passed after 0.035 seconds.
+✔ Test "failure: connect failure closes without becoming ready" passed after 0.036 seconds.
+✔ Test aRepeatOfAnUnheldKeyIsDropped() passed after 0.036 seconds.
+✔ Test "a stale listener failure while not listening is ignored" passed after 0.036 seconds.
+✔ Test aRepeatOfAHeldKeyIsInjected() passed after 0.036 seconds.
+✔ Test "consecutive moves coalesce to the latest; moves never jump a button" passed after 0.036 seconds.
+✔ Test "invalid: operations in the wrong state fail without side effects" passed after 0.036 seconds.
+✔ Test nothingHeldMakesAnEmptyPlan() passed after 0.036 seconds.
+✔ Test "each client gets a local change once" passed after 0.036 seconds.
+✔ Test aDuplicateDownOfAHeldKeyIsDropped() passed after 0.036 seconds.
+✔ Test "a client copy equal to the last sync is applied once the local clipboard moved on" passed after 0.036 seconds.
+✔ Test smallBoundsAreEnforcedForKeys() passed after 0.036 seconds.
+✔ Test theClipboardTransactionIsTracked() passed after 0.036 seconds.
+✔ Test "the path returning restores the scoped listener immediately" passed after 0.036 seconds.
+✔ Test pointerMovesAndScrollsAreInjected() passed after 0.036 seconds.
+✔ Test "cleanup: a forgotten client starts afresh, and forgetting twice is a no-op" passed after 0.036 seconds.
+✔ Test enterMovesThePointerFirstThenBecomesActive() passed after 0.036 seconds.
+✔ Test theSnapshotCarriesNoKeyOrButtonIdentity() passed after 0.036 seconds.
+✔ Test "boundary: text at the limit passes, one byte over is refused both ways" passed after 0.036 seconds.
+✔ Test untrackedButtonsAreCountedAndSticky() passed after 0.036 seconds.
+✔ Test "capacity below two or above the bound is rejected" passed after 0.036 seconds.
+✔ Test theModifierLedgerFollowsInjectedKeyEvents() passed after 0.036 seconds.
+✔ Test eachKeyReleaseCarriesTheModifiersRecordedAtItsPress() passed after 0.036 seconds.
+✔ Test inputWhileInactiveIsDroppedAndCounted() passed after 0.036 seconds.
+✔ Test "happy path: events keep their order" passed after 0.036 seconds.
+✔ Test "peer events reach the inbound handler in arrival order before the end is reported" passed after 0.036 seconds.
+✔ Test "invalid: local-origin and replayed inbound payloads are refused" passed after 0.036 seconds.
+✔ Test "cleanup: close is idempotent and later operations fail" passed after 0.036 seconds.
+✔ Test "the inbound hash is recomputed, so an echo with a different hash is still caught" passed after 0.036 seconds.
+✔ Test aNegativeOrZeroBoundHoldsNothing() passed after 0.036 seconds.
+✔ Test "a clock reading that goes backwards never shortens or ends a wait" passed after 0.036 seconds.
+✔ Test "a scoped connection completing while a strict server waits is not flagged" passed after 0.036 seconds.
+✔ Test "boundary: a full queue drops only a non-coalescible move" passed after 0.036 seconds.
+✔ Test "port in use is fatal on the scoped and the fallback listener, never a fallback" passed after 0.036 seconds.
+✔ Test "ring buffer keeps order across wrap-around" passed after 0.036 seconds.
+✔ Test eventsWithoutHeldStateAreIgnored() passed after 0.036 seconds.
+✔ Test aReleaseOfAnUnheldKeyIsInjectedButNotRecorded() passed after 0.036 seconds.
+✔ Test "a copy whose local write failed can be admitted again" passed after 0.036 seconds.
+✔ Test "copying the same text again is not re-sent, and that generation is not re-read" passed after 0.036 seconds.
+✔ Test "drain honours its maximum count" passed after 0.036 seconds.
+✔ Test "the continuous time source never goes backwards; an injected one is used as is" passed after 0.036 seconds.
+✔ Test "during the grace, an available report followed by an absent one is an interface loss" passed after 0.036 seconds.
+✔ Test "consecutive scrolls sum with saturation" passed after 0.036 seconds.
+✔ Test "no echo storm: content a client already holds is not applied again from it" passed after 0.036 seconds.
+✔ Test "a session on the chosen interface is not flagged; ending it is idempotent" passed after 0.036 seconds.
+✔ Test "local text goes to an entered client once per local change" passed after 0.036 seconds.
+✔ Test duplicateDownIsDropped() passed after 0.036 seconds.
+✔ Test leaveForAnotherScreenChangesNothing() passed after 0.036 seconds.
+✔ Test aButtonReleaseFreesOnlyItsOwnButton() passed after 0.037 seconds.
+✔ Test "any other failure of the fallback listener is fatal; unknown failures never widen" passed after 0.036 seconds.
+✔ Test "the chord is never forwarded to a remote target" passed after 0.036 seconds.
+✔ Test "a client's copy is applied locally, never sent back to it, and reaches other clients" passed after 0.036 seconds.
+✔ Test keysOverTheBoundAreInjectedCountedAndFlagged() passed after 0.036 seconds.
+✔ Test "an empty or unreadable local clipboard sends nothing and is not re-read" passed after 0.037 seconds.
+✔ Test clipboardApplyFailureIsCountedAndTheSessionGoesOn() passed after 0.036 seconds.
+✔ Test "failure: a full queue never silently drops key or button events" passed after 0.036 seconds.
+✔ Test "privacy: no rendering of the router contains clipboard text" passed after 0.036 seconds.
+✔ Test "happy path: an available interface is listened on, scoped" passed after 0.036 seconds.
+✔ Test "strict with a missing interface does not listen and waits for it" passed after 0.036 seconds.
+✔ Test repeatOfAHeldKeyIsInjected() passed after 0.036 seconds.
+✔ Test buttonsOverTheBoundAreInjectedCountedAndFlagged() passed after 0.036 seconds.
+✔ Test "the documented chord on key down is the escape, with Delete or Return" passed after 0.036 seconds.
+✔ Test capsLockIsAnOrdinaryHeldKey() passed after 0.037 seconds.
+✔ Test "a flap shorter than 10 s restarts the hysteresis from the next absence" passed after 0.037 seconds.
+✔ Test "boundary: missing modifiers, other keys, key up and repeat do not match" passed after 0.036 seconds.
+✔ Test localClipboardEchoOfAppliedPayloadIsRejected() passed after 0.036 seconds.
+✔ Test "an opted-in server with a missing interface at start counts the hysteresis from start" passed after 0.037 seconds.
+✔ Test "path absence of 9.9 s does not fall back; 10 s does" passed after 0.037 seconds.
+✔ Test localClipboardWhileInactiveIsNotSent() passed after 0.037 seconds.
+✔ Test "a listener failure before the path update: strict waits instead of exiting" passed after 0.037 seconds.
+✔ Test "without path evidence the server neither listens nor starts the hysteresis" passed after 0.037 seconds.
+✔ Test leaveReleasesInPlanOrderThenResetsAndBecomesInactive() passed after 0.037 seconds.
+✔ Test inboundClipboardPassesTheLoopGuardBeforeItIsApplied() passed after 0.037 seconds.
+✔ Test discrepancyIsEmptyOnlyWhenNoFieldDiffers() passed after 0.037 seconds.
+✔ Test "escape restores local from every state without waiting for the remote side" passed after 0.037 seconds.
+✔ Test "a listener failure before the path update: fallback hysteresis counts from the failure" passed after 0.037 seconds.
+✔ Test "path evidence arriving when the grace has ended is too late: fatal" passed after 0.037 seconds.
+✔ Test modifierHeldAtEnterIsReportedAsImpliedAndNeverSynthesized() passed after 0.037 seconds.
+✔ Test "the emergency escape recovers locally at once and leaves on a best-effort basis" passed after 0.037 seconds.
+✔ Test "an enter that times out or cannot be queued rolls back to local" passed after 0.037 seconds.
+✔ Test heldKeysKeepPressOrderAndTheModifiersAtThePress() passed after 0.037 seconds.
+✔ Test unpairedRepeatIsNeverInjected() passed after 0.037 seconds.
+✔ Test "a normal return re-arms the edge at once" passed after 0.037 seconds.
+✔ Test "idempotent: repeated recovery reruns the idempotent steps" passed after 0.037 seconds.
+✔ Test "remote motion moves the client pointer from the entry point, splitting large deltas" passed after 0.037 seconds.
+✔ Test unheldReleaseIsInjectedButNotRecorded() passed after 0.037 seconds.
+✔ Test "an up or repeat whose down went to the local system goes back to it" passed after 0.037 seconds.
+✔ Test resetForgetsEverything() passed after 0.037 seconds.
+✔ Test "recoverAll restores local before awaiting remote teardown" passed after 0.037 seconds.
+✔ Test "an invalid name on the command line is a usage error, never automatic" passed after 0.037 seconds.
+✔ Test "happy path: suppression stops first, then every step runs in order" passed after 0.037 seconds.
+✔ Test "exactly one active target; unknown screens cannot be activated" passed after 0.037 seconds.
+✔ Test "auto is reserved and is never a chosen interface" passed after 0.037 seconds.
+✔ Test "a listener failure while the path stays available is fatal after the grace, no fallback" passed after 0.037 seconds.
+✔ Test "no name and auto both mean automatic, today's behaviour" passed after 0.037 seconds.
+✔ Test "a live session from fallback survives the restore, flagged" passed after 0.038 seconds.
+✔ Test "reentrant: recovery triggered during recovery returns without recursion" passed after 0.037 seconds.
+✔ Test "a modifier without a named interface is a usage error, including with auto" passed after 0.037 seconds.
+✔ Test "invalid: duplicate ids, duplicate screens and capacity are rejected and closed" passed after 0.037 seconds.
+✔ Test ledgersAreEquatableValuesThatCopyIndependently() passed after 0.037 seconds.
+✔ Test "a forward that cannot be queued fails open to local" passed after 0.037 seconds.
+✔ Test eventsOtherThanKeysChangeNothingAndReportNothing() passed after 0.037 seconds.
+✔ Test "input the client cannot receive is swallowed while remote and never delivered" passed after 0.037 seconds.
+✔ Test "after a forced return the edge stays disarmed until the pointer moves well away" passed after 0.037 seconds.
+✔ Test lockBitChangesThatNoCapsLockEventExplainsAreReportedOnce() passed after 0.037 seconds.
+✔ Test "the name rule accepts ordinary interface names" with 8 test cases passed after 0.037 seconds.
+✔ Test "closeAll closes every session once and is idempotent" passed after 0.037 seconds.
+✔ Test "boundary: stale targets and duplicate triggers are ignored" passed after 0.037 seconds.
+✔ Test "failure: a failing step does not skip later steps and reports partial" passed after 0.037 seconds.
+✔ Test oversizedInboundClipboardIsRejected() passed after 0.037 seconds.
+✔ Test "server: --interface=<name> alone is strict; --allow-interface-fallback opts in" passed after 0.037 seconds.
+✔ Test "while input cannot be captured, no enter starts and remote input returns to local" passed after 0.037 seconds.
+✔ Test "the name rule rejects option-like, dot, empty and over-long names" with 14 test cases passed after 0.037 seconds.
+✔ Test newLedgerHoldsNothingAndAgreesWithAnEmptyReport() passed after 0.037 seconds.
+✔ Test "failure: all steps failing reports failed but still attempts each" passed after 0.037 seconds.
+✔ Test "settings: an invalid, auto-valued or strict-without-name file is invalid" passed after 0.037 seconds.
+✔ Test diagnosticsHoldNoIdentifiers() passed after 0.037 seconds.
+✔ Test productionSourceImportsOnlyKVMContractsAndNeverLogs() passed after 0.037 seconds.
+✔ Test "losing the client while remote recovers locally without sending" passed after 0.037 seconds.
+✔ Test "client: --interface=<name> alone falls back; --strict-interface opts out" passed after 0.037 seconds.
+✔ Test "settings: empty or absent name is automatic; a valid name honours strict" passed after 0.037 seconds.
+✔ Test "the name is never part of the type's description" passed after 0.037 seconds.
+✔ Test "idempotency: repeating any action never re-enables suppression or leaves local" passed after 0.037 seconds.
+✔ Test capsLockFollowsTheFramesLockBitThroughBothTogglePatterns() passed after 0.037 seconds.
+✔ Test "a client size the mapper cannot use is refused" passed after 0.037 seconds.
+✔ Test "settings: a missing strict field makes the file unreadable, whatever the name" passed after 0.037 seconds.
+✔ Test "a corrupt, refused or invalid settings file means automatic and not strict" passed after 0.037 seconds.
+✔ Test enterForAnotherScreenIsDroppedAndCounted() passed after 0.037 seconds.
+✔ Test "tick fires a pending dwell without a new sample" passed after 0.037 seconds.
+✔ Test "invalid configuration: degenerate local size" passed after 0.037 seconds.
+✔ Test "invariant: suppression is enabled only on entry to remote and derived from state" passed after 0.037 seconds.
+✔ Test "a leave that cannot be queued still completes locally" passed after 0.037 seconds.
+✔ Test "happy path: an activated linked edge with a ready session selects its target" passed after 0.037 seconds.
+✔ Test "every state and action pair has a defined deterministic result" passed after 0.037 seconds.
+✔ Test "rollback: enter failure and timeout return to local and cancel the timer" passed after 0.037 seconds.
+✔ Test "no switch while a local key or button is held; release re-enables it" passed after 0.037 seconds.
+✔ Test "happy path: edge enters, delivery commits, return edge leaves" passed after 0.037 seconds.
+✔ Test otherKeysNeverChangeTheHeldModifiers() passed after 0.037 seconds.
+✔ Test "the byte limit is 15: 15 bytes pass, 16 bytes fail" passed after 0.037 seconds.
+✔ Test "session loss in remote disables suppression without sending" passed after 0.037 seconds.
+✔ Test "deduplicated: non-local states never trigger and reset the dwell" passed after 0.037 seconds.
+✔ Test "missing session, unlinked edge and non-adjacent screens do not switch" passed after 0.037 seconds.
+✔ Test "no switch: unlinked edges, missing sessions and missing remote geometry" passed after 0.037 seconds.
+✔ Test "emergency, capture failure and lifecycle reach local in one step from every state" passed after 0.037 seconds.
+✔ Test mockTransportCleanupCompletesInsideAnAlreadyCancelledTask() passed after 0.043 seconds.
+✔ Test "a local screen outside the topology is rejected" passed after 0.037 seconds.
+✔ Test "a dwell on the linked edge sends the enter, and the delivered enter commits remote" passed after 0.037 seconds.
+✔ Test "invalid or missing remote targets yield a rollback, never a send" passed after 0.038 seconds.
+✔ Test serverChainRoundTripKeepsTheLedgerOnTheServersState() passed after 0.038 seconds.
+✔ Test "pushing back past the arrival edge releases held modifiers, leaves and restores the cursor" passed after 0.038 seconds.
+✔ Test "a tick completes a dwell when the pointer rests on the edge" passed after 0.037 seconds.
+✔ Test "linked edges of the local screen feed the edge detector" passed after 0.037 seconds.
+✔ Test ownBitOfAModifierPressOrReleaseIsNotComparedButItsOtherBitsAre() passed after 0.038 seconds.
+✔ Test staleModifierIsReportedAndStaysHeldUntilItsOwnRelease() passed after 0.037 seconds.
+✔ Test "a session end without an established session is ignored" passed after 0.037 seconds.
+✔ Test "no client, a held key or a held button keeps input local; Caps Lock does not" passed after 0.038 seconds.
+✔ Test "routing: only committed remote routes input remotely" passed after 0.038 seconds.
+✔ Test "happy path: the chosen interface is used while it works" passed after 0.038 seconds.
+✔ Test "normalized form is relative to the local logical size" passed after 0.038 seconds.
+✔ Test "happy path: register, look up by screen, activate and remove" passed after 0.038 seconds.
+✔ Test "recoverAll reports the cleared active target as a sessionLost action" passed after 0.038 seconds.
+✔ Test repeatOfAModifierChangesNothingAndAnUnheldRepeatIsImplied() passed after 0.038 seconds.
+✔ Test "re-entry never sits on an edge, so the edge detector must re-arm" passed after 0.038 seconds.
+✔ Test "re-entry lands inside the edge that was left, at the returned offset" passed after 0.038 seconds.
+✔ Test "a held remote button or key keeps the pointer on the client at the arrival edge" passed after 0.038 seconds.
+✔ Test "happy path: a dwell on a linked edge emits one enter intent with the entry point" passed after 0.038 seconds.
+✔ Test bothSidesOfAModifierCollapseAndTheFirstReleaseReleases() passed after 0.038 seconds.
+✔ Test "a failure is recorded once per attempt; duplicates and stray reports are ignored" passed after 0.038 seconds.
+✔ Test releasesEveryStepInPlanOrderAndReportsCompleted() passed after 0.038 seconds.
+✔ Test "never-counted failures leave the counter unchanged" passed after 0.038 seconds.
+✔ Test aFailureOnTheSecondStepStillAttemptsTheRest() passed after 0.038 seconds.
+✔ Test anEmptyPlanIsNotRequiredAndTouchesNothing() passed after 0.038 seconds.
+✔ Test "invalid configuration is rejected" passed after 0.038 seconds.
+✔ Test clearForgetsEveryModifierAndTheLockBitAndIsIdempotent() passed after 0.038 seconds.
+✔ Test "reports from an attempt of a superseded generation are ignored" passed after 0.038 seconds.
+✔ Test "leave sends then restores local; repeated and stale leaves are safe" passed after 0.038 seconds.
+✔ Test "only connect-phase codes count" with 3 test cases passed after 0.038 seconds.
+✔ Test eachModifierKeyHoldsItsOwnFlagFromItsPressToItsRelease() passed after 0.038 seconds.
+✔ Test everyStepFailingIsFailedNotPartial() passed after 0.038 seconds.
+✔ Test serverReleasesBeforeLeavingLeaveNothingHeld() passed after 0.038 seconds.
+✔ Test "a report for an earlier attempt of the same generation is ignored" passed after 0.038 seconds.
+✔ Test "the third counted failure switches to automatic; two do not" with 3 test cases passed after 0.038 seconds.
+✔ Test "a missing interface connects automatically for that attempt without counting" passed after 0.038 seconds.
+✔ Test aFailedRunCanBeRepeatedAndRetriesEveryStep() passed after 0.038 seconds.
+✔ Test "return edge yields returnEdge with the local re-entry point" passed after 0.038 seconds.
+✔ Test "an automatic attempt during fallback never changes the counter" passed after 0.038 seconds.
+✔ Test runningThePlanTwiceIsHarmless() passed after 0.038 seconds.
+✔ Test "a new ReconnectManager generation returns to the chosen interface with a fresh counter" passed after 0.038 seconds.
+✔ Test reconcileReportsEveryFieldOnItsOwnAgainstEveryLedgerState() passed after 0.040 seconds.
+✔ Test "boundary: offsets are clamped out of the corner dead zone" passed after 0.038 seconds.
+✔ Test aFailureOnTheFirstStepStillAttemptsTheRest() passed after 0.038 seconds.
+✔ Test "pushing past the arrival edge reports a return with the offset along that edge" passed after 0.038 seconds.
+✔ Test "escape and session loss trigger leave without remote acknowledgement" passed after 0.038 seconds.
+✔ Test "an end reported for a later attempt never resets on an earlier attempt's session" passed after 0.038 seconds.
+✔ Test "trust, TLS, handshake, disconnect, reset and every other code never count" passed after 0.038 seconds.
+✔ Test "automatic preference always connects automatically and never counts" passed after 0.038 seconds.
+✔ Test aFailureOnTheLastStepIsPartial() passed after 0.038 seconds.
+✔ Test planAndExecuteFromHeldInputReleaseEverythingInOrder() passed after 0.038 seconds.
+✔ Test "start and stop are idempotent" passed after 0.038 seconds.
+✔ Test "terminate releases the tap and blocks later starts" passed after 0.038 seconds.
+✔ Test "normalized form matches the remote logical point" passed after 0.038 seconds.
+✔ Test "a fresh start resets the restart budget" passed after 0.038 seconds.
+✔ Test "system disable restarts within the budget, then gives up and removes the tap" passed after 0.038 seconds.
+✔ Test aSingleStepPlanIsCompletedOrFailed() passed after 0.038 seconds.
+✔ Test "entry lands on the opposite remote edge, inset, at the same normalized offset" passed after 0.038 seconds.
+✔ Test "a stale session end does not reset a fallback reached in a later generation" passed after 0.038 seconds.
+✔ Test "pushing past a non-arrival edge clamps instead of returning" passed after 0.038 seconds.
+✔ Test "identical phase, listener and deadline over seeded random event sequences" with 2 test cases passed after 0.042 seconds.
+✔ Test "invalid local sizes produce no movement" passed after 0.038 seconds.
+✔ Test twoFailuresInAThreeStepPlanArePartial() passed after 0.038 seconds.
+✔ Test eachRunAttemptsEachStepExactlyOnce() passed after 0.038 seconds.
+✔ Test "invalid sizes and insets are rejected" passed after 0.038 seconds.
+✔ Test "tracker applies local logical deltas one to one and clamps to the remote screen" passed after 0.038 seconds.
+✔ Test "the frozen timings and threshold" passed after 0.039 seconds.
+✔ Test "install failure leaves the tap stopped and rethrows" passed after 0.038 seconds.
+✔ Test "after a fallback session ends, the next attempt returns with a fresh counter" passed after 0.038 seconds.
+✔ Test "invalid restart budgets are rejected" passed after 0.038 seconds.
+✔ Test "boundary: offsets are clamped and non-finite offsets fall back to the center" passed after 0.039 seconds.
+✔ Test "strict never connects without the chosen interface" passed after 0.039 seconds.
+✔ Test "a failure after the attempt established a session is not a connect-phase failure" passed after 0.039 seconds.
+✔ Test oneFailureInATwoStepPlanIsPartial() passed after 0.039 seconds.
+✔ Test clipboardLoopGuardRunsOffTheMainThread() passed after 0.044 seconds.
+✔ Test clipboardLoopGuardSerializesThroughAnOwningActor() passed after 0.044 seconds.
+✔ Suite "M2-017 EdgeDetector" passed after 0.046 seconds.
+✔ Suite "ReleaseAllKeys plan" passed after 0.046 seconds.
+✔ Test "peer end: monitoring the event stream reports closure" passed after 0.044 seconds.
+✔ Suite "M2-032 ServerClipboardRouter" passed after 0.047 seconds.
+✔ Test clipboardLoopGuardIndependentOwnersDoNotInterfere() passed after 0.045 seconds.
+✔ Suite "M2-014 EmergencyEscape" passed after 0.047 seconds.
+✔ Suite "M4-NETIF-002 InterfacePreference" passed after 0.049 seconds.
+✔ Suite "M2-009 InputStateReducer" passed after 0.049 seconds.
+✔ Suite "M2-010 EnterRemoteTrigger" passed after 0.051 seconds.
+✔ Suite "M2-031 ScreenRouter" passed after 0.051 seconds.
+✔ Test "concurrent recoveries never interleave steps" passed after 0.046 seconds.
+✔ Suite "M2-020 ReturnCoordinateMapper" passed after 0.051 seconds.
+✔ Suite "ReleaseAllKeys execute" passed after 0.051 seconds.
+✔ Suite "M2-012 LeaveRemoteFlow" passed after 0.051 seconds.
+✔ Suite "M4-NETIF-002 failure classification" passed after 0.051 seconds.
+✔ Suite "M2-019 OutboundCoordinateMapper" passed after 0.051 seconds.
+✔ Suite "M2-007 EventTapLifecycle" passed after 0.051 seconds.
+✔ Test "recoverLocal still returns notRequired at once during an in-flight recovery" passed after 0.050 seconds.
+✔ Suite "M2-033 ServerFailSafe active target" passed after 0.052 seconds.
+✔ Test sweepReleasesWhatTheQueueResetDropped() passed after 0.049 seconds.
+✔ Test failedLeaveReleaseFailsClosedAndCleanupReleases() passed after 0.049 seconds.
+✔ Test streamErrorReleasesEverything(error:expected:) with 3 test cases passed after 0.049 seconds.
+✔ Test streamEndReleasesEverything() passed after 0.049 seconds.
+✔ Test pointerMoveFailureFailsClosed() passed after 0.049 seconds.
+✔ Test terminateReleasesEverything(trigger:) with 8 test cases passed after 0.048 seconds.
+✔ Test runTerminatesWithTheInjectionFailureTrigger() passed after 0.049 seconds.
+✔ Test "next resumes a waiting consumer when the producer enqueues" passed after 0.051 seconds.
+✔ Test "cancellation of a waiting consumer throws a typed cancellation" passed after 0.051 seconds.
+✔ Test "a served consumer later observes overflow as a typed error" passed after 0.051 seconds.
+✔ Test "close finishes a waiting consumer and is idempotent" passed after 0.050 seconds.
+✔ Test "a second concurrent consumer is rejected and the first keeps waiting" passed after 0.051 seconds.
+✔ Test "invalid: empty, non-positive, decreasing or under-capped schedules are refused" passed after 0.050 seconds.
+✔ Test "the production source imports no platform module and never logs" passed after 0.052 seconds.
+✔ Test "boundary: overflowed and untracked presses are released by the sweep" passed after 0.050 seconds.
+✔ Test "a leave during an in-flight enter closes the session instead of leaving it entered" passed after 0.050 seconds.
+✔ Test "privacy: the report carries no key or button identity" passed after 0.050 seconds.
+✔ Test "lastReport is nil before the first recovery" passed after 0.050 seconds.
+✔ Test "idempotent: a later recovery reruns the idempotent steps with no extra effect" passed after 0.050 seconds.
+✔ Test "release disposition failed: the sweep is the next step and the recovery reports partial" passed after 0.050 seconds.
+✔ Test "happy path: queue reset, ledger plan, injector sweep, then restore, in that order" passed after 0.050 seconds.
+✔ Test "the standard backoff is 1, 2, 4 and 8 seconds, then 15 seconds" passed after 0.050 seconds.
+✔ Test "release disposition partial: the sweep still runs and the recovery reports partial" passed after 0.050 seconds.
+✔ Test "boundary: an empty plan with every other step failing reports failed" passed after 0.050 seconds.
+✔ Test "release disposition notRequired: an empty plan still sweeps and reports completed" passed after 0.050 seconds.
+✔ Test "releasePlan(for:) maps held keys and buttons in ReleaseAllKeys order" passed after 0.050 seconds.
+✔ Test "failure: every step failing reports failed and still attempts each" passed after 0.050 seconds.
+✔ Test "failure: a failing step does not skip later steps" passed after 0.050 seconds.
+✔ Test "mapping table: every disconnect reason maps to its trigger" passed after 0.049 seconds.
+✔ Suite "M2-033 ServerFailSafe" passed after 0.054 seconds.
+✔ Test "round trip: a trigger's disconnect reason maps back to the same trigger" with 10 test cases passed after 0.049 seconds.
+✔ Test "the outcome carries no key, button or event identity" passed after 0.048 seconds.
+✔ Test "an absurd motion delta is bounded and lands on the far edge" passed after 0.048 seconds.
+✔ Test "a generation this instance never issued runs nothing" passed after 0.047 seconds.
+✔ Test ownersOnSeparateTasksAndACancelledTaskGetTheSameResults() passed after 0.048 seconds.
+✔ Test "reentrant: a recovery triggered during a recovery returns notRequired without running" passed after 0.050 seconds.
+✔ Test concurrentTerminatesRunOneCleanup() passed after 0.051 seconds.
+✔ Test "boundary: before any network signal the network counts as available" passed after 0.053 seconds.
+✔ Test "h.1: a release dropped with the queue is released only by the injector sweep" passed after 0.051 seconds.
+✔ Test "cancellation: a cancelled queued forward never sends and never strands later writers" passed after 0.052 seconds.
+✔ Test "cancellation: a cancelled queued leave is still sent" passed after 0.052 seconds.
+✔ Test "ordering: a concurrent forward waits for the in-flight send" passed after 0.052 seconds.
+✔ Test "a cancelled second consumer never cancels the waiting first consumer" passed after 0.052 seconds.
+✔ Test "recoverAll joins an in-flight recovery before remote teardown" passed after 0.053 seconds.
+✔ Test newGenerationStartsOnlyAfterTheOldCleanup() passed after 0.052 seconds.
+✔ Test "concurrent recoveries never interleave steps" passed after 0.051 seconds.
+✔ Test "an async caller with nothing in flight runs the recovery itself" passed after 0.051 seconds.
+✔ Suite "M2 ServerCoordinator" passed after 0.055 seconds.
+✔ Test beginSessionWaitsForAnInFlightCleanup() passed after 0.052 seconds.
+✔ Test "the recovery runs on the dedicated cleanup thread, off the cooperative pool" passed after 0.051 seconds.
+✔ Test "an older generation not yet cleaned up still cleans up after a newer one began" passed after 0.051 seconds.
+✔ Test "a failed recovery is reported, never swallowed, and the disconnect still runs" passed after 0.050 seconds.
+✔ Test "a disconnect that finishes before the timeout is not reported as timed out" passed after 0.050 seconds.
+✔ Test "a wake with the network available connects at once" passed after 0.054 seconds.
+✔ Test "cleanup: every sleep runs the hook before disconnect(), also a repeated one" passed after 0.054 seconds.
+✔ Test "a second trigger for the same generation runs nothing" passed after 0.050 seconds.
+✔ Suite "M1-063 FailSafeCoordinator" passed after 0.056 seconds.
+✔ Test "a clock that throws at once counts as expired: the hung disconnect is abandoned" passed after 0.049 seconds.
+✔ Test oldGenerationStreamCannotInjectIntoTheNewSession() passed after 0.053 seconds.
+✔ Test runStopsReadingOnceItsGenerationIsClosed() passed after 0.053 seconds.
+✔ Test "cancellation: a cancelled queued enter sends nothing and the session stays ready" passed after 0.054 seconds.
+✔ Test "an empty plan still runs the sweep and the disconnect" passed after 0.049 seconds.
+✔ Test "boundary: a wake without network does not connect; it waits for the network" passed after 0.054 seconds.
+✔ Test "a disconnect that finishes in time cancels the timer, so no timer outlives it" passed after 0.050 seconds.
+✔ Suite "M2-003 CaptureQueue" passed after 0.056 seconds.
+✔ Suite "M2-033 ServerFailSafe in-flight recovery" passed after 0.057 seconds.
+✔ Test "cleanup: disconnect is idempotent and a later connect starts afresh" passed after 0.053 seconds.
+✔ Test cancelledRunTerminatesAsCancelled() passed after 0.052 seconds.
+✔ Test "concurrent register and remove keep the dictionary consistent" passed after 0.052 seconds.
+✔ Test "each trigger runs the one cleanup in order: recovery, ledger clear, then disconnect" with 10 test cases passed after 0.051 seconds.
+✔ Test "sleep: the cleanup hook runs and returns before disconnect()" passed after 0.055 seconds.
+✔ Test "failure: losing the network while connected neither disconnects nor reconnects" passed after 0.055 seconds.
+✔ Suite "M2-029 ServerSession" passed after 0.057 seconds.
+✔ Test "a new connect generation cancels the old wait and attempts at once" passed after 0.054 seconds.
+✔ Test "failures that are not backoff-retryable stop without another attempt" passed after 0.053 seconds.
+✔ Test "concurrent triggers for one generation: exactly one runs" passed after 0.051 seconds.
+✔ Suite "M2-030 SessionManager" passed after 0.057 seconds.
+✔ Test "edge enter reaches the Barrier client, pointer input follows, unsupported input fails closed" passed after 0.054 seconds.
+✔ Test "a new generation runs its own cleanup" passed after 0.051 seconds.
+✔ Test "ordering: a wake that arrives during the sleep cleanup waits for the sleep to finish" passed after 0.055 seconds.
+✔ Test "round trip: a duplicate wake supersedes the first generation; one is in force at a time" passed after 0.055 seconds.
+✔ Test "the releases finish before the disconnect starts, even when the disconnect hangs" passed after 0.051 seconds.
+✔ Test "failures are retried after 1, 2 and 4 seconds until a connection is established" passed after 0.054 seconds.
+✔ Suite "M2 server control path integration" passed after 0.058 seconds.
+✔ Test "cancel: callers that stop waiting still have their signals processed, in order" passed after 0.056 seconds.
+✔ Test "cancel: a sleep drops a wake that still waits for the network" passed after 0.056 seconds.
+✔ Suite "CleanupHooks (M1-064)" passed after 0.057 seconds.
+✔ Test "the network returning after a wake connects once; a later flap does not reconnect" passed after 0.056 seconds.
+✔ Test "an established connection resets the backoff, and a clean end is retried" passed after 0.054 seconds.
+✔ Test "manual disconnect cancels the wait and the attempt, and never reconnects" passed after 0.054 seconds.
+✔ Test "round trip: sleep stops ReconnectManager after the cleanup; the network reconnects it" passed after 0.056 seconds.
+✔ Test "duplicate wakes: one connect per outage, and one per wake while the network is up" passed after 0.056 seconds.
+✔ Test "joiners wait for the in-flight recovery and get its result; the steps run once" passed after 0.053 seconds.
+✔ Test "boundary: after four failures every wait is capped at 15 seconds" passed after 0.054 seconds.
+✔ Suite "M1-063 FailSafeCoordinator in-flight recovery" passed after 0.058 seconds.
+✔ Suite "M1-060 Reconnect backoff and manual disconnect" passed after 0.058 seconds.
+✔ Test "invalid order: network reports with no wake waiting only update the network state" passed after 0.056 seconds.
+✔ Suite "M1-061 Network change and sleep/wake recovery" passed after 0.058 seconds.
+✔ Test "a server close with a key held ends the client stream; no release is synthesized" passed after 0.055 seconds.
+✔ Test "strict never falls back under any input sequence" passed after 0.056 seconds.
+✔ Suite "M4-NETIF-002 client interface policy" passed after 0.062 seconds.
+✔ Test "strict never listens on all interfaces under any input sequence" passed after 0.062 seconds.
+✔ Test heldKeysMatchTheUnmatchedInjectedDowns(seed:) with 5 test cases passed after 0.063 seconds.
+✔ Suite "InputStateLedger" passed after 0.066 seconds.
+✔ Test "opted-in fallback is reached only through path evidence" passed after 0.090 seconds.
+✔ Suite "M4-NETIF-002 server interface policy" passed after 0.094 seconds.
+✔ Test "strict never names the all-interfaces listener, in either implementation" passed after 0.123 seconds.
+✔ Suite "M4-NETIF-004 adapter over KVMCore matches the supervisor tests' reference policy" passed after 0.126 seconds.
+✔ Test randomSequencesFollowTheRulesStatedOverTheWholeHistory() passed after 0.171 seconds.
+✔ Suite "M1-046 Modifier state ledger" passed after 0.176 seconds.
+✔ Test "enter, pointer, buttons, wheel, keys, clipboard both ways, keepalive, leave, disconnect" passed after 0.179 seconds.
+✔ Suite "M1-029-FOLLOWUP-001 Barrier client and server loopback" passed after 0.182 seconds.
+✔ Test randomStreamsCutAtRandomPointsKeepTheInvariants() passed after 0.205 seconds.
+✔ Suite "ClientCoordinator (M1-063-FOLLOWUP-001)" passed after 0.208 seconds.
+✔ Test run with 391 tests in 34 suites passed after 0.209 seconds.
