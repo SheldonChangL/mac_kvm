@@ -10,6 +10,8 @@ struct ServerConfiguration: Equatable {
     case fingerprint
     /// Delete the server identity; clients must trust the next one again.
     case forgetIdentity
+    /// List the network interfaces (M4-NETIF-003); `json` selects the launcher's schema.
+    case interfaces(json: Bool)
     #if DEBUG
       /// Run the server without an event tap, driven by stdin commands.
       case smoke
@@ -22,6 +24,7 @@ struct ServerConfiguration: Equatable {
                         [--port <port>] [--loopback-only]
            MacKVM fingerprint
            MacKVM forget-identity
+           MacKVM interfaces [--json]
     """
 
   var command: Command
@@ -43,6 +46,13 @@ struct ServerConfiguration: Equatable {
   /// Parses `arguments` without the executable name; `nil` means usage error.
   static func parse(_ arguments: [String]) -> ServerConfiguration? {
     guard let first = arguments.first else { return nil }
+    if first == "interfaces" {
+      switch arguments.dropFirst() {
+      case []: return ServerConfiguration(command: .interfaces(json: false))
+      case ["--json"]: return ServerConfiguration(command: .interfaces(json: true))
+      default: return nil
+      }
+    }
     var configuration: ServerConfiguration
     switch first {
     case "serve": configuration = ServerConfiguration(command: .serve)
@@ -87,7 +97,7 @@ struct ServerConfiguration: Equatable {
       case .smoke:
         return isScreenName(configuration.clientName) ? configuration : nil
     #endif
-    case .fingerprint, .forgetIdentity:
+    case .fingerprint, .forgetIdentity, .interfaces:
       return configuration
     }
   }

@@ -28,6 +28,8 @@ struct MacKVMApplication {
     case .fingerprint:
       reportFingerprint(loadIdentity(store))
       exit(0)
+    case .interfaces(let json):
+      listInterfaces(json: json)
     case .serve:
       serve(configuration, store: store)
     #if DEBUG
@@ -35,6 +37,28 @@ struct MacKVMApplication {
         SmokeDriver.run(configuration, identity: loadIdentity(store))
     #endif
     }
+  }
+
+  /// `MacKVM interfaces [--json]` (M4-NETIF-003). Names reach stdout only, never `report`.
+  private static func listInterfaces(json: Bool) -> Never {
+    let catalog = MacNetworkInterfaceCatalog(
+      probe: MacSystemNetworkInterfaceProbe(), isValidName: { InterfaceName.isValid($0) })
+    Task {
+      do throws(MacNetworkInterfaceCatalogError) {
+        let entries = try await catalog.entries()
+        let output =
+          json
+          ? MacNetworkInterfaceCatalogOutput.json(entries) + "\n"
+          : MacNetworkInterfaceCatalogOutput.text(entries)
+        FileHandle.standardOutput.write(Data(output.utf8))
+        exit(0)
+      } catch {
+        report("could not list the network interfaces")
+        flushReports()
+        exit(1)
+      }
+    }
+    dispatchMain()
   }
 
   private static func serve(_ configuration: ServerConfiguration, store: MacServerIdentityStore)
