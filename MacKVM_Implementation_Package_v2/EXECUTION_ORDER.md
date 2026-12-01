@@ -245,3 +245,21 @@ Barrier wire contract 順序為 M1-WIRE-001 → M1-025 → M1-021 → M1-022（[
 | 215 | [M5-025](issues/M5/M5-025-production-soak.md) | H | critical | 執行 72-hour Multi-device／Multi-monitor Soak | M5-009, M5-024 |
 | 216 | [M5-027](issues/M5/M5-027-release-candidate-checklist.md) | C/S/H | critical | 完成 Release Candidate Checklist／Evidence Index | M5-022, M5-025, M5-026 |
 | 217 | [M5-028](issues/M5/M5-028-release10-gate.md) | C/S/H | critical | 完成 1.0 Release Gate：確認真正取代 Barrier | M5-027 |
+
+## M4-NETIF — Network interface selection（M4 附加）
+
+依 [`docs/adr/M4-NETIF-001-interface-selection.md`](../docs/adr/M4-NETIF-001-interface-selection.md)（GitHub Issue #379）。這 11 張 Issue 在原 217 張 topological order 之後追加，只相依本系列，可立即開始；Mac（003 → 004 → 008）與 Linux（005、006 → 007 → 009）兩線可平行，tooling 的 M4-NETIF-011 只相依 001，M4-NETIF-010 最後。
+
+| Order | Issue | Tier | Risk | Title | Depends on |
+|---:|---|---|---|---|---|
+| 218 | [M4-NETIF-001](issues/M4/M4-NETIF-001-interface-selection-adr.md) | S | high | ADR: network interface selection, fallback and settings UI | — |
+| 219 | [M4-NETIF-002](issues/M4/M4-NETIF-002-interface-preference.md) | B | high | KVMCore InterfacePreference + InterfaceFallbackPolicy | M4-NETIF-001 |
+| 220 | [M4-NETIF-003](issues/M4/M4-NETIF-003-mac-interface-catalog.md) | B | medium | Mac interface catalog + MacKVM interfaces [--json] | M4-NETIF-002 |
+| 221 | [M4-NETIF-004](issues/M4/M4-NETIF-004-mac-listener-interface-scope.md) | S | critical | Mac listener interface scope + supervisor fallback/restore + serve --interface | M4-NETIF-002, M4-NETIF-003 |
+| 222 | [M4-NETIF-005](issues/M4/M4-NETIF-005-linux-interface-settings.md) | S | high | Linux interface catalog, mackvm-client interfaces and settings, connect --interface, settings file | M4-NETIF-002 |
+| 223 | [M4-NETIF-006](issues/M4/M4-NETIF-006-linux-bind-to-interface.md) | S | critical | LinuxTLSTransport optional interfaceIndex → SO_BINDTOIFINDEX, TCP/TLS phase split | M4-NETIF-001 |
+| 224 | [M4-NETIF-007](issues/M4/M4-NETIF-007-linux-runtime-fallback.md) | S | critical | Linux runtime: policy-driven attempts, fallback, status file, in-unit resolution without AF_NETLINK | M4-NETIF-002, M4-NETIF-005, M4-NETIF-006 |
+| 225 | [M4-NETIF-008](issues/M4/M4-NETIF-008-launcher-interface-picker.md) | A/H | medium | MacKVMLauncher interface picker, fallback opt-in, indicators, disconnect and return | M4-NETIF-003, M4-NETIF-004 |
+| 226 | [M4-NETIF-009](issues/M4/M4-NETIF-009-linux-zenity-settings.md) | A/H | medium | Linux zenity settings GUI + .desktop + packaging | M4-NETIF-005, M4-NETIF-007 |
+| 227 | [M4-NETIF-011](issues/M4/M4-NETIF-011-evidence-id-pattern.md) | B | medium | Evidence tools accept M4-NETIF issue IDs | M4-NETIF-001 |
+| 228 | [M4-NETIF-010](issues/M4/M4-NETIF-010-interface-selection-e2e.md) | H | high | Owner-hardware E2E: interface selection and fallback | M4-NETIF-001, M4-NETIF-002, M4-NETIF-003, M4-NETIF-004, M4-NETIF-005, M4-NETIF-006, M4-NETIF-007, M4-NETIF-008, M4-NETIF-009, M4-NETIF-011 |
