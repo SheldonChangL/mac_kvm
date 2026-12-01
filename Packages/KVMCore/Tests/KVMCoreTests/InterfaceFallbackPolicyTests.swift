@@ -69,11 +69,46 @@ struct InterfaceFailureClassificationTests {
 
 // MARK: - Client
 
+/// Drives a `ClientInterfacePolicy` the way a runtime does: every report carries the
+/// token of the latest planned attempt.
+private struct Driver {
+  var policy: ClientInterfacePolicy
+  var token: ClientAttemptToken?
+
+  init(preference: InterfacePreference) {
+    policy = ClientInterfacePolicy(preference: preference)
+  }
+
+  var countedFailures: Int { policy.countedFailures }
+
+  mutating func nextAttempt(chosenInterfaceAvailable: Bool) -> ClientInterfaceAttempt {
+    let plan = policy.nextAttempt(chosenInterfaceAvailable: chosenInterfaceAvailable)
+    token = plan.token
+    return plan.attempt
+  }
+
+  mutating func attemptFailed(_ code: CoreErrorCode) {
+    if let token { policy.attemptFailed(code, token: token) }
+  }
+
+  mutating func sessionEstablished() {
+    if let token { policy.sessionEstablished(token: token) }
+  }
+
+  mutating func sessionEnded() {
+    if let token { policy.sessionEnded(token: token) }
+  }
+
+  mutating func beginGeneration() {
+    policy.beginGeneration()
+  }
+}
+
 @Suite("M4-NETIF-002 client interface policy")
 struct ClientInterfacePolicyTests {
   @Test("automatic preference always connects automatically and never counts")
   func automaticPreference() {
-    var policy = ClientInterfacePolicy(preference: .automatic)
+    var policy = Driver(preference: .automatic)
     for _ in 0..<5 {
       #expect(policy.nextAttempt(chosenInterfaceAvailable: true) == .automatic)
       policy.attemptFailed(.transport(.refused))
@@ -83,7 +118,7 @@ struct ClientInterfacePolicyTests {
 
   @Test("happy path: the chosen interface is used while it works")
   func happyPath() {
-    var policy = ClientInterfacePolicy(preference: .named(eth0, fallback: true))
+    var policy = Driver(preference: .named(eth0, fallback: true))
     #expect(policy.nextAttempt(chosenInterfaceAvailable: true) == .chosenInterface(eth0))
     policy.sessionEstablished()
     policy.sessionEnded()
@@ -92,7 +127,7 @@ struct ClientInterfacePolicyTests {
 
   @Test("the third counted failure switches to automatic; two do not", arguments: countedCodes)
   func thresholdBoundary(_ code: CoreErrorCode) {
-    var policy = ClientInterfacePolicy(preference: .named(eth0, fallback: true))
+    var policy = Driver(preference: .named(eth0, fallback: true))
     for expected in 1...2 {
       #expect(policy.nextAttempt(chosenInterfaceAvailable: true) == .chosenInterface(eth0))
       policy.attemptFailed(code)
@@ -108,7 +143,7 @@ struct ClientInterfacePolicyTests {
 
   @Test("never-counted failures leave the counter unchanged")
   func neverCountedLeavesCounter() {
-    var policy = ClientInterfacePolicy(preference: .named(eth0, fallback: true))
+    var policy = Driver(preference: .named(eth0, fallback: true))
     _ = policy.nextAttempt(chosenInterfaceAvailable: true)
     policy.attemptFailed(.transport(.unavailable))
     #expect(policy.countedFailures == 1)
@@ -126,7 +161,7 @@ struct ClientInterfacePolicyTests {
 
   @Test("a missing interface connects automatically for that attempt without counting")
   func missingInterfaceIsAutomatic() {
-    var policy = ClientInterfacePolicy(preference: .named(eth0, fallback: true))
+    var policy = Driver(preference: .named(eth0, fallback: true))
     _ = policy.nextAttempt(chosenInterfaceAvailable: true)
     policy.attemptFailed(.transport(.refused))
     for _ in 0..<5 {
@@ -169,7 +204,7 @@ struct ClientInterfacePolicyTests {
     #expect(policy.countedFailures == 0)
     #expect(policy.nextAttempt(chosenInterfaceAvailable: true) == .chosenInterface(eth0))
 
-    var partial = ClientInterfacePolicy(preference: .named(eth0, fallback: true))
+    var partial = Driver(preference: .named(eth0, fallback: true))
     _ = partial.nextAttempt(chosenInterfaceAvailable: true)
     partial.attemptFailed(.transport(.refused))
     _ = partial.nextAttempt(chosenInterfaceAvailable: true)
@@ -183,7 +218,7 @@ struct ClientInterfacePolicyTests {
 
   @Test("a failure is recorded once per attempt; duplicates and stray reports are ignored")
   func failureIdempotency() {
-    var policy = ClientInterfacePolicy(preference: .named(eth0, fallback: true))
+    var policy = Driver(preference: .named(eth0, fallback: true))
     policy.attemptFailed(.transport(.refused))
     #expect(policy.countedFailures == 0)
     _ = policy.nextAttempt(chosenInterfaceAvailable: true)
@@ -195,7 +230,7 @@ struct ClientInterfacePolicyTests {
 
   @Test("a failure after the attempt established a session is not a connect-phase failure")
   func failureAfterEstablishedIsIgnored() {
-    var policy = ClientInterfacePolicy(preference: .named(eth0, fallback: true))
+    var policy = Driver(preference: .named(eth0, fallback: true))
     _ = policy.nextAttempt(chosenInterfaceAvailable: true)
     policy.sessionEstablished()
     policy.attemptFailed(.transport(.unavailable))
@@ -205,7 +240,7 @@ struct ClientInterfacePolicyTests {
 
   @Test("strict never connects without the chosen interface")
   func strictWaits() {
-    var policy = ClientInterfacePolicy(preference: .named(eth0, fallback: false))
+    var policy = Driver(preference: .named(eth0, fallback: false))
     #expect(policy.nextAttempt(chosenInterfaceAvailable: false) == .strictWaitingForInterface)
     for _ in 0..<10 {
       #expect(policy.nextAttempt(chosenInterfaceAvailable: true) == .chosenInterface(eth0))
@@ -219,7 +254,7 @@ struct ClientInterfacePolicyTests {
     var rng = SeededGenerator(state: 0x4E45_5449_4630_3032)
     let allCodes = countedCodes + neverCountedCodes
     for _ in 0..<200 {
-      var policy = ClientInterfacePolicy(preference: .named(eth0, fallback: false))
+      var policy = Driver(preference: .named(eth0, fallback: false))
       for _ in 0..<60 {
         switch Int.random(in: 0..<6, using: &rng) {
         case 0, 1:
@@ -234,8 +269,74 @@ struct ClientInterfacePolicyTests {
     }
   }
 
-  private func failedOver() -> ClientInterfacePolicy {
+  @Test("reports from an attempt of a superseded generation are ignored")
+  func staleGenerationReportsIgnored() {
     var policy = ClientInterfacePolicy(preference: .named(eth0, fallback: true))
+    var old = policy.nextAttempt(chosenInterfaceAvailable: true)
+    policy.attemptFailed(.transport(.refused), token: old.token)
+    old = policy.nextAttempt(chosenInterfaceAvailable: true)
+    policy.beginGeneration()
+    let fresh = policy.nextAttempt(chosenInterfaceAvailable: true)
+    #expect(fresh.attempt == .chosenInterface(eth0))
+    #expect(fresh.token != old.token)
+    // The cancelled attempt reports late: it must not count against the new generation.
+    policy.attemptFailed(.transport(.refused), token: old.token)
+    #expect(policy.countedFailures == 0)
+    policy.sessionEstablished(token: old.token)
+    policy.attemptFailed(.transport(.refused), token: fresh.token)
+    #expect(policy.countedFailures == 1)
+    // Two more real failures are still needed for the switch.
+    var next = policy.nextAttempt(chosenInterfaceAvailable: true)
+    policy.attemptFailed(.timeout(.connect), token: next.token)
+    next = policy.nextAttempt(chosenInterfaceAvailable: true)
+    #expect(next.attempt == .chosenInterface(eth0))
+  }
+
+  @Test("a report for an earlier attempt of the same generation is ignored")
+  func staleAttemptReportsIgnored() {
+    var policy = ClientInterfacePolicy(preference: .named(eth0, fallback: true))
+    let first = policy.nextAttempt(chosenInterfaceAvailable: true)
+    let second = policy.nextAttempt(chosenInterfaceAvailable: true)
+    policy.attemptFailed(.transport(.refused), token: first.token)
+    #expect(policy.countedFailures == 0)
+    policy.attemptFailed(.transport(.refused), token: second.token)
+    #expect(policy.countedFailures == 1)
+  }
+
+  @Test("a stale session end does not reset a fallback reached in a later generation")
+  func staleSessionEndIgnored() {
+    var policy = ClientInterfacePolicy(preference: .named(eth0, fallback: true))
+    let old = policy.nextAttempt(chosenInterfaceAvailable: true)
+    policy.sessionEstablished(token: old.token)
+    policy.beginGeneration()
+    for _ in 0..<3 {
+      let plan = policy.nextAttempt(chosenInterfaceAvailable: true)
+      policy.attemptFailed(.transport(.unavailable), token: plan.token)
+    }
+    let fallback = policy.nextAttempt(chosenInterfaceAvailable: true)
+    #expect(fallback.attempt == .automaticAfterFailures)
+    policy.sessionEstablished(token: fallback.token)
+    policy.sessionEnded(token: old.token)
+    #expect(policy.countedFailures == 3)
+    policy.sessionEnded(token: fallback.token)
+    #expect(policy.countedFailures == 0)
+    #expect(policy.nextAttempt(chosenInterfaceAvailable: true).attempt == .chosenInterface(eth0))
+  }
+
+  @Test("a session end without an established session is ignored")
+  func sessionEndWithoutEstablishIgnored() {
+    var policy = ClientInterfacePolicy(preference: .named(eth0, fallback: true))
+    for _ in 0..<3 {
+      let plan = policy.nextAttempt(chosenInterfaceAvailable: true)
+      policy.attemptFailed(.transport(.unavailable), token: plan.token)
+    }
+    let plan = policy.nextAttempt(chosenInterfaceAvailable: true)
+    policy.sessionEnded(token: plan.token)
+    #expect(policy.countedFailures == 3)
+  }
+
+  private func failedOver() -> Driver {
+    var policy = Driver(preference: .named(eth0, fallback: true))
     for _ in 0..<3 {
       _ = policy.nextAttempt(chosenInterfaceAvailable: true)
       policy.attemptFailed(.transport(.unavailable))
@@ -319,7 +420,7 @@ struct ServerInterfacePolicyTests {
   @Test("a live session from fallback survives the restore, flagged")
   func liveSessionFlaggedAcrossRestore() {
     var policy = inFallback()
-    policy.liveSessionStarted()
+    policy.liveSessionStarted(acceptedBy: .allInterfaces)
     #expect(policy.liveSession == .acceptedDuringFallback)
     policy.pathChanged(chosenInterfaceAvailable: true, now: at(30))
     #expect(policy.listener == .chosenInterface)
@@ -330,15 +431,90 @@ struct ServerInterfacePolicyTests {
     #expect(policy.liveSession == .acceptedDuringFallback)
     policy.liveSessionEnded()
     #expect(policy.liveSession == nil)
-    policy.liveSessionStarted()
+    policy.liveSessionStarted(acceptedBy: .chosenInterface)
     #expect(policy.liveSession == .chosenInterface)
+  }
+
+  @Test("a fallback connection whose handshake completes after the restore is still flagged")
+  func fallbackSessionCompletingAfterRestoreIsFlagged() {
+    var policy = inFallback()
+    // Accepted by the all-interfaces listener; the path returns mid-handshake.
+    policy.pathChanged(chosenInterfaceAvailable: true, now: at(12))
+    #expect(policy.listener == .chosenInterface)
+    policy.liveSessionStarted(acceptedBy: .allInterfaces)
+    #expect(policy.liveSession == .acceptedDuringFallback)
+  }
+
+  @Test("a scoped connection completing while a strict server waits is not flagged")
+  func scopedSessionCompletingWhileWaitingIsNotFlagged() {
+    var waiting = ServerInterfacePolicy(
+      fallbackAllowed: false, chosenInterfaceAvailable: true, now: .zero)
+    waiting.pathChanged(chosenInterfaceAvailable: false, now: at(1))
+    #expect(waiting.state == .strictWaiting)
+    waiting.liveSessionStarted(acceptedBy: .chosenInterface)
+    #expect(waiting.liveSession == .chosenInterface)
+
+    var classifying = ServerInterfacePolicy(
+      fallbackAllowed: false, chosenInterfaceAvailable: true, now: .zero)
+    classifying.listenerFailed(addressInUse: false, now: at(1))
+    #expect(classifying.state == .classifyingListenerFailure(since: at(1)))
+    classifying.liveSessionStarted(acceptedBy: .chosenInterface)
+    #expect(classifying.liveSession == .chosenInterface)
+  }
+
+  @Test("without path evidence the server neither listens nor starts the hysteresis")
+  func awaitingPathStartsNothing() {
+    for fallback in [false, true] {
+      var policy = ServerInterfacePolicy(fallbackAllowed: fallback, now: at(1))
+      #expect(policy.state == .awaitingPath)
+      #expect(policy.listener == .none)
+      #expect(policy.nextDeadline == nil)
+      policy.advance(to: at(3600))
+      policy.listenerFailed(addressInUse: false, now: at(3601))
+      #expect(policy.state == .awaitingPath)
+      policy.pathChanged(chosenInterfaceAvailable: true, now: at(3602))
+      #expect(policy.state == .listening)
+    }
+    var opted = ServerInterfacePolicy(fallbackAllowed: true, now: .zero)
+    opted.advance(to: at(60))
+    opted.pathChanged(chosenInterfaceAvailable: false, now: at(60))
+    // The hysteresis counts from the first evidence, not from construction.
+    #expect(opted.state == .waitingBeforeFallback(since: at(60)))
+    opted.advance(to: at(69.9))
+    #expect(opted.listener == .none)
+    opted.advance(to: at(70))
+    #expect(opted.listener == .allInterfaces)
+    var strict = ServerInterfacePolicy(fallbackAllowed: false, now: .zero)
+    strict.pathChanged(chosenInterfaceAvailable: false, now: at(1))
+    #expect(strict.state == .strictWaiting)
+  }
+
+  @Test("during the grace, an available report followed by an absent one is an interface loss")
+  func graceAvailableThenAbsent() {
+    var policy = ServerInterfacePolicy(
+      fallbackAllowed: true, chosenInterfaceAvailable: true, now: .zero)
+    policy.listenerFailed(addressInUse: false, now: at(1))
+    policy.pathChanged(chosenInterfaceAvailable: true, now: at(1.5))
+    policy.pathChanged(chosenInterfaceAvailable: false, now: at(2.9))
+    #expect(policy.state == .waitingBeforeFallback(since: at(1)))
+  }
+
+  @Test("the continuous time source never goes backwards; an injected one is used as is")
+  func timeSource() {
+    let source = InterfacePolicyTimeSource.continuous()
+    let first = source.now()
+    let second = source.now()
+    #expect(first >= .zero)
+    #expect(second >= first)
+    let fixed = InterfacePolicyTimeSource { .seconds(42) }
+    #expect(fixed.now() == .seconds(42))
   }
 
   @Test("a session on the chosen interface is not flagged; ending it is idempotent")
   func liveSessionOnChosenInterface() {
     var policy = ServerInterfacePolicy(
       fallbackAllowed: true, chosenInterfaceAvailable: true, now: .zero)
-    policy.liveSessionStarted()
+    policy.liveSessionStarted(acceptedBy: .chosenInterface)
     #expect(policy.liveSession == .chosenInterface)
     policy.liveSessionEnded()
     policy.liveSessionEnded()
@@ -471,7 +647,7 @@ struct ServerInterfacePolicyTests {
           policy.pathChanged(chosenInterfaceAvailable: Bool.random(using: &rng), now: now)
         case 2: policy.listenerFailed(addressInUse: Bool.random(using: &rng), now: now)
         case 3: policy.advance(to: now)
-        case 4: policy.liveSessionStarted()
+        case 4: policy.liveSessionStarted(acceptedBy: .chosenInterface)
         default: policy.liveSessionEnded()
         }
         #expect(policy.listener != .allInterfaces)
@@ -488,16 +664,30 @@ struct ServerInterfacePolicyTests {
       var now = Duration.zero
       var policy = ServerInterfacePolicy(
         fallbackAllowed: true, chosenInterfaceAvailable: true, now: now)
-      // Only listener failures and time: the path never reports the interface gone.
-      for _ in 0..<40 {
-        now += .milliseconds(Int64.random(in: 0...15_000, using: &rng))
-        if Bool.random(using: &rng) {
-          policy.listenerFailed(addressInUse: Bool.random(using: &rng), now: now)
-        } else {
-          policy.advance(to: now)
+      var stops = 0
+      // Listener failures, time and "available" reports only: the path never reports the
+      // interface gone. A stopped server is restarted so long sequences keep exercising
+      // every state.
+      for _ in 0..<120 {
+        now += .milliseconds(Int64.random(in: 0...4_000, using: &rng))
+        switch Int.random(in: 0..<4, using: &rng) {
+        case 0:
+          policy.listenerFailed(addressInUse: Int.random(in: 0..<8, using: &rng) == 0, now: now)
+        case 1: policy.pathChanged(chosenInterfaceAvailable: true, now: now)
+        case 2: policy.liveSessionStarted(acceptedBy: .chosenInterface)
+        default: policy.advance(to: now)
         }
         #expect(policy.listener != .allInterfaces)
+        if case .waitingBeforeFallback = policy.state {
+          Issue.record("hysteresis without evidence")
+        }
+        if case .stopped = policy.state {
+          stops += 1
+          policy = ServerInterfacePolicy(fallbackAllowed: true, now: now)
+          policy.pathChanged(chosenInterfaceAvailable: true, now: now)
+        }
       }
+      #expect(stops > 0)
     }
   }
 

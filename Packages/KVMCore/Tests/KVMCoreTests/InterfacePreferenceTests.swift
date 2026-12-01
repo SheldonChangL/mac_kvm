@@ -103,11 +103,8 @@ struct InterfacePreferenceTests {
   @Test("settings: empty or absent name is automatic; a valid name honours strict")
   func settingsValues() throws {
     let eth0 = try #require(InterfaceName("eth0"))
-    #expect(InterfacePreference.settings(interface: nil, strict: nil) == .automatic)
-    #expect(InterfacePreference.settings(interface: "", strict: nil) == .automatic)
+    #expect(InterfacePreference.settings(interface: nil, strict: false) == .automatic)
     #expect(InterfacePreference.settings(interface: "", strict: false) == .automatic)
-    #expect(
-      InterfacePreference.settings(interface: "eth0", strict: nil) == .named(eth0, fallback: true))
     #expect(
       InterfacePreference.settings(interface: "eth0", strict: false)
         == .named(eth0, fallback: true))
@@ -118,11 +115,18 @@ struct InterfacePreferenceTests {
 
   @Test("settings: an invalid, auto-valued or strict-without-name file is invalid")
   func settingsInvalid() {
-    #expect(InterfacePreference.settings(interface: "auto", strict: nil) == nil)
-    #expect(InterfacePreference.settings(interface: "-x", strict: nil) == nil)
+    #expect(InterfacePreference.settings(interface: "auto", strict: false) == nil)
+    #expect(InterfacePreference.settings(interface: "-x", strict: false) == nil)
     #expect(InterfacePreference.settings(interface: "abcdefghijklmnop", strict: false) == nil)
     #expect(InterfacePreference.settings(interface: nil, strict: true) == nil)
     #expect(InterfacePreference.settings(interface: "", strict: true) == nil)
+  }
+
+  @Test("settings: a missing strict field makes the file unreadable, whatever the name")
+  func settingsMissingStrict() {
+    #expect(InterfacePreference.settings(interface: nil, strict: nil) == nil)
+    #expect(InterfacePreference.settings(interface: "", strict: nil) == nil)
+    #expect(InterfacePreference.settings(interface: "eth0", strict: nil) == nil)
   }
 
   @Test("a corrupt, refused or invalid settings file means automatic and not strict")

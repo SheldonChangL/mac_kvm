@@ -100,11 +100,12 @@ package enum InterfacePreference: Hashable, Sendable, CustomStringConvertible {
   }
 
   /// Builds the preference from the Linux settings file fields. An empty or absent
-  /// `interface` is automatic; `strict` absent is false. Returns `nil` when the values
-  /// are invalid (a bad name, the string `auto`, or strict without a name); the caller
-  /// then uses `unusableSettingsFile`.
+  /// `interface` is automatic; `strict` is a required field. Returns `nil` when the file
+  /// is unreadable in the ADR's sense (a missing `strict`, a bad name, the string `auto`,
+  /// or strict without a name); the caller then uses `unusableSettingsFile` and the
+  /// "unreadable" status line.
   package static func settings(interface: String?, strict: Bool?) -> InterfacePreference? {
-    let strict = strict ?? false
+    guard let strict else { return nil }
     guard let interface, !interface.isEmpty else { return strict ? nil : .automatic }
     guard let name = InterfaceName(interface) else { return nil }
     return .named(name, fallback: !strict)

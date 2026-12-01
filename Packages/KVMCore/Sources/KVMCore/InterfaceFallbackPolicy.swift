@@ -93,20 +93,40 @@ package enum ClientInterfaceAttempt: Equatable, Sendable {
   case strictWaitingForInterface
 }
 
+/// Identifies one planned attempt within one `ReconnectManager` generation. Reports that
+/// carry a superseded token are ignored.
+package struct ClientAttemptToken: Hashable, Sendable {
+  fileprivate let generation: UInt64
+  fileprivate let attempt: UInt64
+}
+
+/// The next attempt and the token its outcome reports must carry.
+package struct ClientInterfacePlan: Equatable, Sendable {
+  package let token: ClientAttemptToken
+  package let attempt: ClientInterfaceAttempt
+}
+
 /// The Linux client's interface choice per attempt (M4-NETIF-001, "Client semantics").
 ///
-/// The owner reports each attempt's outcome. A failure counts only when the attempt
-/// used the chosen interface, failed before any session was established, and its code
-/// is counted. The chosen interface is preferred again, with a fresh counter, after an
-/// established session ends and at every new `ReconnectManager` generation. Strict
-/// never connects without the chosen interface. A live session is never dropped: this
-/// type only decides the next attempt.
+/// The owner reports each attempt's outcome with the token from `nextAttempt`. A report
+/// for anything but the latest planned attempt of the current generation is stale and
+/// ignored, so an attempt cancelled by a new generation can never count against it. A
+/// failure counts only when the attempt used the chosen interface, failed before any
+/// session was established, and its code is counted. The chosen interface is preferred
+/// again, with a fresh counter, after an established session ends and at every new
+/// `ReconnectManager` generation. Strict never connects without the chosen interface.
+/// A live session is never dropped: this type only decides the next attempt.
 package struct ClientInterfacePolicy: Sendable {
   package let preference: InterfacePreference
   package private(set) var countedFailures = 0
   private var fellBack = false
+  private var generation: UInt64 = 0
+  private var attemptSerial: UInt64 = 0
+  private var current: ClientAttemptToken?
   /// True between an attempt on the chosen interface and its first outcome report.
-  private var attemptOnChosenInterfacePending = false
+  private var failureMayCount = false
+  /// True between `sessionEstablished` and `sessionEnded` for `current`.
+  private var sessionLive = false
 
   package init(preference: InterfacePreference) {
     self.preference = preference
@@ -114,25 +134,30 @@ package struct ClientInterfacePolicy: Sendable {
 
   /// Plans the next attempt. `chosenInterfaceAvailable` is the run-time resolution of
   /// the chosen name; it is ignored for an automatic preference.
-  package mutating func nextAttempt(chosenInterfaceAvailable: Bool) -> ClientInterfaceAttempt {
-    attemptOnChosenInterfacePending = false
-    guard case .named(let name, let fallback) = preference else { return .automatic }
-    guard fallback else {
-      guard chosenInterfaceAvailable else { return .strictWaitingForInterface }
-      attemptOnChosenInterfacePending = true
-      return .chosenInterface(name)
-    }
-    if fellBack { return .automaticAfterFailures }
-    guard chosenInterfaceAvailable else { return .automaticInterfaceMissing }
-    attemptOnChosenInterfacePending = true
-    return .chosenInterface(name)
+  package mutating func nextAttempt(chosenInterfaceAvailable: Bool) -> ClientInterfacePlan {
+    attemptSerial += 1
+    let token = ClientAttemptToken(generation: generation, attempt: attemptSerial)
+    current = token
+    sessionLive = false
+    let attempt = plan(chosenInterfaceAvailable: chosenInterfaceAvailable)
+    if case .chosenInterface = attempt { failureMayCount = true } else { failureMayCount = false }
+    return ClientInterfacePlan(token: token, attempt: attempt)
   }
 
-  /// Reports that the last planned attempt failed with `code` before establishing a
-  /// session. Later or repeated reports for the same attempt are ignored.
-  package mutating func attemptFailed(_ code: CoreErrorCode) {
-    guard attemptOnChosenInterfacePending else { return }
-    attemptOnChosenInterfacePending = false
+  private func plan(chosenInterfaceAvailable: Bool) -> ClientInterfaceAttempt {
+    guard case .named(let name, let fallback) = preference else { return .automatic }
+    guard fallback else {
+      return chosenInterfaceAvailable ? .chosenInterface(name) : .strictWaitingForInterface
+    }
+    if fellBack { return .automaticAfterFailures }
+    return chosenInterfaceAvailable ? .chosenInterface(name) : .automaticInterfaceMissing
+  }
+
+  /// Reports that attempt `token` failed with `code` before establishing a session.
+  /// Repeated or stale reports are ignored.
+  package mutating func attemptFailed(_ code: CoreErrorCode, token: ClientAttemptToken) {
+    guard token == current, failureMayCount else { return }
+    failureMayCount = false
     switch InterfaceFallbackPolicy.counting(for: code) {
     case .neverCounted:
       return
@@ -144,22 +169,29 @@ package struct ClientInterfacePolicy: Sendable {
     }
   }
 
-  /// Reports that the last planned attempt established a session.
-  package mutating func sessionEstablished() {
-    attemptOnChosenInterfacePending = false
+  /// Reports that attempt `token` established a session. Stale reports are ignored.
+  package mutating func sessionEstablished(token: ClientAttemptToken) {
+    guard token == current else { return }
+    failureMayCount = false
+    sessionLive = true
   }
 
-  /// Reports that an established session ended: the next attempt prefers the chosen
-  /// interface again with a fresh counter.
-  package mutating func sessionEnded() {
-    attemptOnChosenInterfacePending = false
+  /// Reports that the session established by attempt `token` ended: the next attempt
+  /// prefers the chosen interface again with a fresh counter. Stale reports, and reports
+  /// for an attempt that never established a session, are ignored.
+  package mutating func sessionEnded(token: ClientAttemptToken) {
+    guard token == current, sessionLive else { return }
+    sessionLive = false
     reset()
   }
 
   /// Reports a new `ReconnectManager` generation (run start, trust accepted, recovery on
-  /// wake or a network change).
+  /// wake or a network change). Every earlier token becomes stale.
   package mutating func beginGeneration() {
-    attemptOnChosenInterfacePending = false
+    generation += 1
+    current = nil
+    failureMayCount = false
+    sessionLive = false
     reset()
   }
 
@@ -181,6 +213,8 @@ package enum ServerInterfaceStop: Equatable, Sendable {
 
 /// Where an interface-scoped server is. Each case maps to one fixed status line.
 package enum ServerInterfaceState: Equatable, Sendable {
+  /// No path evidence yet: not listening, and no hysteresis running.
+  case awaitingPath
   /// Listening on the chosen interface.
   case listening
   /// Strict, and the chosen interface is unavailable: not listening.
@@ -204,12 +238,34 @@ package enum ServerInterfaceListener: Equatable, Sendable {
   case allInterfaces
 }
 
+/// The listener that accepted a connection.
+package enum ServerAcceptingListener: Equatable, Sendable {
+  case chosenInterface
+  case allInterfaces
+}
+
 /// Where the live session arrived. It is never torn down by this policy.
 package enum ServerLiveSession: Equatable, Sendable {
   case chosenInterface
-  /// Accepted while not listening on the chosen interface; stays flagged after a
-  /// restore until it ends.
+  /// Accepted by the fallback (all-interfaces) listener; stays flagged after a restore
+  /// until it ends.
   case acceptedDuringFallback
+}
+
+/// Monotonic readings for `ServerInterfacePolicy`, as durations since an origin taken
+/// when the source is made. Tests inject their own closure; `KVMClock` is unchanged.
+package struct InterfacePolicyTimeSource: Sendable {
+  package let now: @Sendable () -> Duration
+
+  package init(now: @escaping @Sendable () -> Duration) {
+    self.now = now
+  }
+
+  /// Readings from `ContinuousClock`, which keeps counting across sleep.
+  package static func continuous() -> InterfacePolicyTimeSource {
+    let origin = ContinuousClock.now
+    return InterfacePolicyTimeSource { ContinuousClock.now - origin }
+  }
 }
 
 /// The macOS server's listener choice for a named interface (M4-NETIF-001, "Server
@@ -218,7 +274,10 @@ package enum ServerLiveSession: Equatable, Sendable {
 /// Times are readings of one monotonic clock, as durations since an arbitrary origin;
 /// the owner supplies them, so tests need no real time. A reading earlier than one
 /// already seen counts as no time passing. The owner calls `advance(to:)` at
-/// `nextDeadline`, and every event first advances to its own time.
+/// `nextDeadline`, and every event first advances to its own time. The owner compares
+/// `listener` before and after each call: a change from `allInterfaces` to
+/// `chosenInterface` is a restore, when it closes every fallback connection that is not
+/// the live session.
 ///
 /// Fallback (opt-in only) is triggered only by path evidence of continuous absence for
 /// at least `serverFallbackHysteresis`. A listener failure is never a trigger by
@@ -231,6 +290,15 @@ package struct ServerInterfacePolicy: Sendable {
   package private(set) var liveSession: ServerLiveSession?
   private var latest: Duration
 
+  /// Starts in `awaitingPath`: only the first path update decides, so no hysteresis
+  /// starts on non-evidence.
+  package init(fallbackAllowed: Bool, now: Duration) {
+    self.fallbackAllowed = fallbackAllowed
+    self.latest = now
+    state = .awaitingPath
+  }
+
+  /// Starts from a path reading already in hand.
   package init(fallbackAllowed: Bool, chosenInterfaceAvailable: Bool, now: Duration) {
     self.fallbackAllowed = fallbackAllowed
     self.latest = now
@@ -245,7 +313,9 @@ package struct ServerInterfacePolicy: Sendable {
     switch state {
     case .listening: .chosenInterface
     case .fallbackListening: .allInterfaces
-    case .strictWaiting, .waitingBeforeFallback, .classifyingListenerFailure, .stopped: .none
+    case .awaitingPath, .strictWaiting, .waitingBeforeFallback, .classifyingListenerFailure,
+      .stopped:
+      .none
     }
   }
 
@@ -256,7 +326,7 @@ package struct ServerInterfacePolicy: Sendable {
       since + InterfaceFallbackPolicy.serverFallbackHysteresis
     case .classifyingListenerFailure(let since):
       since + InterfaceFallbackPolicy.listenerFailureGrace
-    case .listening, .strictWaiting, .fallbackListening, .stopped:
+    case .awaitingPath, .listening, .strictWaiting, .fallbackListening, .stopped:
       nil
     }
   }
@@ -286,13 +356,14 @@ package struct ServerInterfacePolicy: Sendable {
     case (.classifyingListenerFailure, true):
       // The path still shows the interface: the grace runs out to a fatal stop.
       return
-    case (.strictWaiting, true), (.waitingBeforeFallback, true), (.fallbackListening, true):
+    case (.awaitingPath, true), (.strictWaiting, true), (.waitingBeforeFallback, true),
+      (.fallbackListening, true):
       // Restore without delay; a live session is kept and keeps its flag.
       state = .listening
     case (.strictWaiting, false), (.waitingBeforeFallback, false), (.fallbackListening, false):
       // Already waiting or in fallback; a repeated absence never restarts the hysteresis.
       return
-    case (.listening, false):
+    case (.awaitingPath, false), (.listening, false):
       state = fallbackAllowed ? .waitingBeforeFallback(since: latest) : .strictWaiting
     case (.classifyingListenerFailure(let since), false):
       // The failure was an interface loss; the hysteresis counts from the failure.
@@ -309,16 +380,21 @@ package struct ServerInterfacePolicy: Sendable {
       state = addressInUse ? .stopped(.addressInUse) : .classifyingListenerFailure(since: latest)
     case .fallbackListening:
       state = .stopped(addressInUse ? .addressInUse : .listenerFailed)
-    case .strictWaiting, .waitingBeforeFallback, .classifyingListenerFailure, .stopped:
+    case .awaitingPath, .strictWaiting, .waitingBeforeFallback, .classifyingListenerFailure,
+      .stopped:
       return
     }
   }
 
   /// A session completed its handshake, passed the `--client` allowlist and claimed the
-  /// client slot. Unless the server was listening on the chosen interface, it is
-  /// flagged as accepted during fallback.
-  package mutating func liveSessionStarted() {
-    liveSession = state == .listening ? .chosenInterface : .acceptedDuringFallback
+  /// client slot. `acceptedBy` is the listener that accepted its connection, whatever
+  /// the state is now: a fallback connection that completes after a restore is still
+  /// flagged, and a scoped one that completes while the server waits is not.
+  package mutating func liveSessionStarted(acceptedBy listener: ServerAcceptingListener) {
+    switch listener {
+    case .chosenInterface: liveSession = .chosenInterface
+    case .allInterfaces: liveSession = .acceptedDuringFallback
+    }
   }
 
   /// The live session ended. Idempotent.
