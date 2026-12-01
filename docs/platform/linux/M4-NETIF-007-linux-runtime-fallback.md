@@ -26,8 +26,18 @@ Exact Files:
 - `evidence/issues/M4-NETIF-007/` (`security-review.md` is written by the fresh-context security
   reviewer, not by the implementer)
 
-No file outside the Exact Files changed. The systemd unit is unchanged; its structure test now
-also pins that it has no `AF_NETLINK` and no `--interface` in `ExecStart`.
+Files outside the Exact Files, changed after the PR #398 reviews with the host's acceptance:
+
+- `Packages/LinuxPlatform/Sources/LinuxPlatform/LinuxTLSTransport.swift` and its tests
+  (M4-NETIF-006's files): read and write errors of an established connection never map to a
+  connect-phase code (security review L-1, see "Attempt routing").
+- `docs/adr/M4-NETIF-001-interface-selection.md`: the `EPERM` line joins the client rows of the
+  status vocabulary table (owner decision O1).
+- `docs/platform/linux/M4-NETIF-005-linux-interface-settings.md`: the interim exit-69 text is
+  replaced by the real connect behaviour (Tier C review F2, owner decision O6).
+
+The systemd unit is unchanged; its structure test now also pins that it has no `AF_NETLINK` and
+no `--interface` in `ExecStart`.
 
 The GitHub issue's title still says "unit gains AF_NETLINK". The ADR (decision 9) and the issue
 file both say it does not, and the issue body defers to them; this change follows the ADR.
@@ -38,7 +48,7 @@ file both say it does not, and the issue body defers to them; this change follow
 | --- | --- | --- |
 | M4-NETIF-005 (#383) | Remove the interim strict refusal (exit 69) and the "not applied" line | Both `ClientStatus` cases and the refusal are gone. The resolved preference goes to the runtime (`ClientMain.run(_:process:interface:)`). Tests that pinned the interim behaviour now pin the preference that reaches the runtime and that no output contains either old line. |
 | M4-NETIF-005 | The settings file's status line must reach the status file | `connect` wraps its output in `ClientStatusFileOutput` before the line is printed, so `settingsRefused` and `settingsUnreadable` are written to the file and stay there while the preference is automatic. |
-| M4-NETIF-005 | Address state, if used | Not used: the resolver decides on up/down only, as the ADR says. The catalog keeps excluding tentative and DAD-failed addresses. |
+| M4-NETIF-005 | Address state, if used | Used (owner decision O2 on PR #398): available is the catalog's `up`, so a link without a usable address is missing. The catalog's address rule is reused unchanged and keeps excluding link-local, tentative and DAD-failed addresses. |
 | M4-NETIF-006 (#384) | Kernel before 5.7 / `EPERM` must not be a silent fallback | The resolver probes `SO_BINDTOIFINDEX` on a fresh socket. `EPERM` gives the distinct line "the chosen interface cannot be applied: the kernel refused to bind to it" and the state `bindingNotPermitted` in the status file (see below). |
 | M4-NETIF-006 | Wire the interface index and strict verification | `ClientTLSConnector` passes `interfaceIndex` and `strictInterface` to `LinuxTLSConnectionRequest`. |
 
@@ -50,7 +60,13 @@ file both say it does not, and the issue body defers to them; this change follow
    socket.
 2. `SIOCGIFFLAGS` on an `AF_INET` datagram socket (`LinuxNetworkInterfaceCatalog.liveFlags`).
    Both `IFF_UP` and `IFF_RUNNING` must be set. A failed ioctl is missing.
-3. A probe: `SO_BINDTOIFINDEX` set on a fresh, unconnected `AF_INET` stream socket, which is then
+3. A usable address, by the catalog's rule (`LinuxNetworkInterfaceCatalog.liveHasAddress`:
+   `SIOCGIFCONF` on an `AF_INET` socket and `/proc/net/if_inet6`): an IPv4 address outside
+   169.254/16, or an IPv6 address that is not link-local, tentative or DAD-failed. Without one
+   the interface is missing, so a fallback preference connects automatically at once for that
+   attempt and a strict one waits (owner decision O2). Available is therefore exactly the
+   catalog's `up`; a live test pins that for every interface in the test container.
+4. A probe: `SO_BINDTOIFINDEX` set on a fresh, unconnected `AF_INET` stream socket, which is then
    closed. No packet is sent.
    - `EPERM` → `bindingNotPermitted(index)`.
    - `ENODEV` → missing.
@@ -92,6 +108,11 @@ Outcome reports, each with the attempt's token:
   `timeout(.connect)`; its switch is exhaustive with no `default`. A failure caused by a cleanup
   claimed elsewhere (a wake, a sleep or a signal; `slot.superseded`) is never reported as a
   failure.
+  - The window between the TLS handshake and the Barrier hello is not a connect phase either.
+    `LinuxTLSTransport` maps a read or write error of an established connection that would
+    have been `transport(.unavailable)` or `transport(.refused)` (for example `EHOSTUNREACH`,
+    `EIO`, or a non-errno error) to `transport(.disconnected)`, so it never counts (security
+    review L-1; timeouts keep their read or write code).
 - Nothing is reported once the attempt's task is cancelled: its generation was retired.
 
 New generations: `ClientRuntime.connect()` is the only path to `ReconnectManager.connect()`. It
@@ -125,8 +146,14 @@ even after two counted failures, and shows that no automatic attempt is made.
   - An existing directory's mode is never changed.
   - It is checked with `fstatat(AT_SYMLINK_NOFOLLOW)`: a directory owned by the effective user,
     mode exactly 0700.
-  - It is opened `O_DIRECTORY|O_NOFOLLOW`, re-checked with `fstat`, and locked with `flock`
-    (exclusive to write, shared to read).
+  - It is opened `O_DIRECTORY|O_NOFOLLOW`, re-checked with `fstat`, and locked with a
+    non-blocking `flock` (`LOCK_NB`; exclusive to write, shared to read). The client never
+    waits for the lock (security review L-2): a write that finds it held is skipped, and
+    `ClientStatusFileOutput` writes the pending record at its next status line. A read
+    (`mackvm-client status`) retries for at most about 200 ms and then reports busy.
+    The lock is released with `LOCK_UN` before the directory is closed: a child forked in the
+    meantime shares the open file description until it execs and would otherwise keep the
+    lock (seen as a 4-in-15 flake in the Xvfb pass before the explicit unlock, 0 in 20 after).
 - Write:
   1. Remove stale `.status.*.tmp` files under the lock.
   2. Create a 0600 temporary file with `O_CREAT|O_EXCL|O_NOFOLLOW` and `fchmod` it to 0600.
@@ -147,8 +174,8 @@ even after two counted failures, and shows that no automatic attempt is made.
 `ClientStatusFileOutput` wraps `connect`'s output.
 
 - Each status line that names a connection or interface state updates that field.
-- The file is rewritten under a lock when the record changes. A failed write is retried on the
-  next change, and the status lines still go out.
+- The file is rewritten when the record changes. A failed or skipped write is retried at the
+  next status line, whether or not it changes the record, and the status lines still go out.
 - `stopping`, `displayLost` and `shutdownTimedOut` freeze the connection field at `stopped`, so
   the cleanup's last lines do not overwrite it.
 - `stopped(code)` does not freeze the field, because an interactive trust decision can still
@@ -164,9 +191,15 @@ Reads the file with the checks above and prints only fixed text on standard outp
 | absent | `no status: the client has not written one` | 1 |
 | refused | `status refused: the runtime directory or the status file is not private to you` | 1 |
 | unreadable | `status unreadable` | 1 |
+| busy (lock held for the whole bounded wait) | `status busy: try again` | 1 |
 
 `status` with any argument is a usage error (64). As root it is refused like the other commands.
 The zenity GUI (M4-NETIF-009) matches these lines exactly and never reads the JSON.
+
+Neither the status file nor `mackvm-client status` carries the interface name, index or
+address (security review I-1): the file holds only the closed vocabulary above. The GUI must
+not expect a name from `status`; it gets the stored name from `settings show` and the current
+names from `interfaces`.
 
 ## `LinuxSystemProbes.network` under the unit (recorded, not changed)
 
@@ -182,13 +215,15 @@ keeps moving the probe to sysfs `operstate` as a separate follow-up.
 
 LinuxPlatform:
 
-- `LinuxInterfaceResolverTests` (8 tests):
+- `LinuxInterfaceResolverTests` (10 tests):
   - live `lo` and `eth0`, an unknown name, and the live probe on `lo`;
   - the flag matrix;
   - index bounds;
   - the probe matrix (`EPERM`, `ENODEV`, others);
-  - the probe is skipped when the interface is down, and it receives the resolved index.
-- `LinuxClientStatusFileTests` (15 tests, 29 cases):
+  - the probe is skipped when the interface is down, and it receives the resolved index;
+  - no usable address (including only link-local, tentative or DAD-failed IPv6) is missing;
+  - live: available exactly when the catalog says `up`, for every interface.
+- `LinuxClientStatusFileTests` (16 tests, 30 cases):
   - round trip with 0700 and 0600 modes and a new inode on each write;
   - the full vocabulary;
   - absent and unset;
@@ -199,14 +234,22 @@ LinuxPlatform:
   - refused file modes, owner and size;
   - 10 malformed contents;
   - stale temporary files;
-  - concurrent writers.
+  - concurrent writers (a writer that finds the lock held skips; one complete file remains);
+  - a lock held elsewhere never blocks: the write is skipped at once, the read reports busy
+    within the bounded wait, and a shared holder never blocks a reader.
+- `LinuxTLSTransportTests` (M4-NETIF-006's file): after the TLS handshake, injected
+  `EHOSTUNREACH`, `ENETUNREACH`, `ECONNREFUSED`, `EIO` and a non-errno error end the stream with
+  `transport(.disconnected)`, never a connect-phase code (5 cases).
 
 `Tests/Integration/LinuxClientRuntimeTests.swift`:
 
 - M4-NETIF-007 fallback, with fake transports and a manual clock:
   - automatic binds nothing;
   - 3 failures → fallback → connected, with the status file showing it;
-  - return after the session ends with a fresh counter;
+  - return after the session ends with a fresh counter, and after it ends with
+    `transport(.disconnected)` or `transport(.reset)` through the attempt's error path (Tier C
+    review F1; the mutant without that report fails, `tests/red-4-review-f1-mutant.txt`);
+  - a chosen interface that is up without a usable address is automatic at once;
   - return on a new generation (a wake), with a fresh counter, also after two failures;
   - a TLS stall, disconnect or reset never counts;
   - trust-unknown exits 78 with no fallback;
@@ -220,8 +263,9 @@ LinuxPlatform:
   the TLS server listens on 127.0.0.1. The result is 3 × `timeout(.connect)`, then fallback,
   then connected through the real transport, with the status file showing the fallback and no
   name.
-- M4-NETIF-007 `status`: the fixed texts; one text per state; absent, refused and unreadable;
-  root; `connect` writing `settingsRefused` and `settingsUnreadable`.
+- M4-NETIF-007 `status`: the fixed texts; one text per state; absent, refused, unreadable and
+  busy; root; `connect` writing `settingsRefused` and `settingsUnreadable`; a held lock never
+  blocks a status line, and the next line writes the pending record.
 - Updated M4-NETIF-005 tests:
   - `connectPrecedence` now checks the preference that reaches the runtime;
   - `strictReachesRuntime` replaces `strictFailsClosed`;
@@ -233,12 +277,13 @@ LinuxPlatform:
 - **Not run under a real systemd user unit.** No host with a user session was used, and the
   owner's Ubuntu host was not touched. The address-family filter was emulated with seccomp (see
   "Evidence"). The ADR's risk "if_nametoindex or SIOCGIFFLAGS failing under the unit's
-  address-family filter" is covered by that emulation, not by the real unit. M4-NETIF-010
-  (owner-hardware E2E) should confirm it.
+  address-family filter" is covered by that emulation, not by the real unit. The real user-unit
+  check is deferred to M4-NETIF-010 (owner-hardware E2E; owner decision O5).
 - `EPERM` is reproduced only through the injected probe. Docker Desktop's 6.12 kernel accepts
   the option without `CAP_NET_RAW`.
-- The status file survives a `SIGKILL` or a crash with its last state. systemd restarts the unit
-  on failure, and the restart writes a fresh state. `XDG_RUNTIME_DIR` is cleared at logout.
+- A crashed or killed client leaves a stale status file with its last state; there is no pid
+  or staleness marker (owner decision O3: no change). systemd restarts the unit on failure, and
+  the restart writes a fresh state. `XDG_RUNTIME_DIR` is cleared at logout.
 - Strict covers only the KVM TCP connection. Name resolution can still use another network
   (ADR); strict users should give an address.
 - A failed status-file write is silent: the status lines still go out, as the ADR specifies.

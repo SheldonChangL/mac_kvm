@@ -5,7 +5,7 @@
 set -o pipefail
 OUT=/work/evidence/issues/M4-NETIF-007/tests
 BIN=/scratch/debug/MacKVMPackageTests.xctest
-FILTER='LinuxInterfaceResolverTests|LinuxClientStatusFileTests|LinuxClientInterfaceFallbackTests|LinuxClientTLSInterfaceFallbackTests|LinuxClientStatusCommandTests|LinuxClientInterfaceSettingsTests|LinuxClientInterfaceCommandLineTests|LinuxClientPlatformTests'
+FILTER='LinuxInterfaceResolverTests|LinuxClientStatusFileTests|LinuxClientInterfaceFallbackTests|LinuxClientTLSInterfaceFallbackTests|LinuxClientStatusCommandTests|LinuxClientInterfaceSettingsTests|LinuxClientInterfaceCommandLineTests|LinuxClientPlatformTests|LinuxTLSTransportInterfaceBindingTests'
 chmod -R a+rwX /scratch /vwork
 echo "== new suites as non-root: $(su tester -c id)"
 su tester -c "cd /vwork && HOME=/home/tester $BIN --testing-library swift-testing --filter '$FILTER' --xunit-output /tmp/nonroot.xml" 2>&1 | grep -E "^(✔|✘) Test run|^✘" | tail -8

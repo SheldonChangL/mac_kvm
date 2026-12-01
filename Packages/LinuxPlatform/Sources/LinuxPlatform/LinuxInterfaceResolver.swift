@@ -5,11 +5,14 @@ import Glibc
 //
 // - Inside the systemd user unit, whose `RestrictAddressFamilies` is `AF_UNIX AF_INET AF_INET6`
 //   (no `AF_NETLINK`, ADR decision 9): `if_nametoindex` for the index and the `SIOCGIFFLAGS`
-//   ioctl on an `AF_INET` socket for up/down. Neither needs netlink. `getifaddrs` is never used
-//   here; it belongs to `mackvm-client interfaces`, which runs outside the unit.
-// - Available means an index in `1...Int32.max` (index 0 would unbind the socket and connect
-//   automatically) and both `IFF_UP` and `IFF_RUNNING`. Anything else, including a failed ioctl,
-//   is missing. Addresses are not read: the ADR decides on up/down only.
+//   ioctl on an `AF_INET` socket for up/down, and the catalog's address check (`SIOCGIFCONF` on
+//   an `AF_INET` socket and `/proc/net/if_inet6`). None needs netlink; `getifaddrs` is never
+//   used here.
+// - Available is the catalog's `up` (owner decision O2 on PR #398): an index in `1...Int32.max`
+//   (index 0 would unbind the socket and connect automatically), both `IFF_UP` and
+//   `IFF_RUNNING`, and a usable address (an IPv4 address outside 169.254/16, or an IPv6 address
+//   that is not link-local, tentative or DAD-failed). Anything else, including a failed ioctl,
+//   is missing, so a link with no usable address connects automatically at once.
 // - A binding probe: `SO_BINDTOIFINDEX` on a fresh, unconnected `AF_INET` socket that is closed
 //   at once, so no packet is sent. `EPERM` means the kernel refuses the binding (Linux before
 //   5.7 without `CAP_NET_RAW`); it is reported as `bindingNotPermitted` so the client can show a
@@ -26,7 +29,8 @@ package enum LinuxInterfaceResolution: Equatable, Sendable {
   /// uses the interface (the transport then fails with `transport(.unavailable)`, a counted
   /// code), and the client shows that the choice cannot be applied.
   case bindingNotPermitted(index: UInt32)
-  /// No such interface, index 0 or out of range, down, not running, or its flags unreadable.
+  /// No such interface, index 0 or out of range, down, not running, its flags unreadable, or
+  /// no usable address.
   case missing
 }
 
@@ -36,17 +40,23 @@ package struct LinuxInterfaceResolver: Sendable {
 
   private let index: @Sendable (String) -> UInt32
   private let flags: @Sendable (String) -> Int32?
+  private let hasAddress: @Sendable (String) -> Bool
   private let bindProbe: @Sendable (UInt32) -> Int32
 
-  /// `index`, `flags` and `bindProbe` replace `if_nametoindex`, `SIOCGIFFLAGS` and the
-  /// `SO_BINDTOIFINDEX` probe (which returns 0 or an errno) in tests.
+  /// `index`, `flags`, `hasAddress` and `bindProbe` replace `if_nametoindex`, `SIOCGIFFLAGS`,
+  /// the catalog's address check and the `SO_BINDTOIFINDEX` probe (which returns 0 or an
+  /// errno) in tests.
   package init(
     index: @escaping @Sendable (String) -> UInt32 = { if_nametoindex($0) },
     flags: @escaping @Sendable (String) -> Int32? = { LinuxNetworkInterfaceCatalog.liveFlags($0) },
+    hasAddress: @escaping @Sendable (String) -> Bool = {
+      LinuxNetworkInterfaceCatalog.liveHasAddress($0)
+    },
     bindProbe: @escaping @Sendable (UInt32) -> Int32 = { LinuxInterfaceResolver.liveBindProbe($0) }
   ) {
     self.index = index
     self.flags = flags
+    self.hasAddress = hasAddress
     self.bindProbe = bindProbe
   }
 
@@ -57,6 +67,7 @@ package struct LinuxInterfaceResolver: Sendable {
     guard let value = flags(name), value & Self.requiredFlags == Self.requiredFlags else {
       return .missing
     }
+    guard hasAddress(name) else { return .missing }
     switch bindProbe(resolved) {
     case EPERM: return .bindingNotPermitted(index: resolved)
     case ENODEV: return .missing

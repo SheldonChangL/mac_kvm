@@ -296,6 +296,7 @@ enum ClientInterfaceText {
   static let statusRefused =
     "status refused: the runtime directory or the status file is not private to you"
   static let statusUnreadable = "status unreadable"
+  static let statusBusy = "status busy: try again"
 
   static let saved = "saved; the client uses it from its next start"
   static let saveFailed =

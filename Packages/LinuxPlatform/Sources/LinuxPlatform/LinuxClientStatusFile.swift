@@ -12,7 +12,10 @@ import Glibc
 //   set to 0700 with `fchmod`, whatever the umask), checked with `fstatat(AT_SYMLINK_NOFOLLOW)`:
 //   a directory owned by the effective user with mode exactly 0700. An existing directory's
 //   mode is never changed. It is opened `O_DIRECTORY|O_NOFOLLOW`, checked with `fstat`, and
-//   locked with `flock` (exclusive to write, shared to read).
+//   locked with a non-blocking `flock` (exclusive to write, shared to read). The client never
+//   waits for the lock (security review L-2 of PR #398): a write that finds it held is skipped
+//   and the caller writes again at its next status line; a read retries for at most about
+//   200 ms and then reports `busy`.
 // - Write: a 0600 temporary file created with `O_CREAT|O_EXCL|O_NOFOLLOW`, written, `fsync`ed
 //   and `renameat`ed over `status`, then the directory is `fsync`ed. A link at `status` is
 //   replaced, never followed. Stale temporary files are removed under the lock.
@@ -74,6 +77,8 @@ package enum LinuxClientStatusReadResult: Equatable, Sendable {
   case loaded(LinuxClientStatusRecord)
   /// The file passed the checks but is not exactly the format.
   case unreadable
+  /// Another process held the directory's lock for the whole bounded wait.
+  case busy
   /// A relative or unsafe `XDG_RUNTIME_DIR`, an unsafe directory, or an unsafe file.
   case refused
 }
@@ -117,7 +122,7 @@ package struct LinuxClientStatusFile: Sendable {
     let bytes = Self.serialize(record)
     switch withDirectory(create: true, exclusive: true, { replace(with: bytes, in: $0) }) {
     case .opened(let written): return written
-    case .missing, .unsafe: return false
+    case .missing, .unsafe, .busy: return false
     }
   }
 
@@ -170,6 +175,7 @@ package struct LinuxClientStatusFile: Sendable {
     switch withDirectory(create: false, exclusive: false, readFile) {
     case .missing: .absent
     case .unsafe: .refused
+    case .busy: .busy
     case .opened(let result): result
     }
   }
@@ -216,6 +222,8 @@ package struct LinuxClientStatusFile: Sendable {
   private enum DirectoryOutcome<T> {
     case missing
     case unsafe
+    /// The lock is held elsewhere.
+    case busy
     case opened(T)
   }
 
@@ -262,10 +270,16 @@ package struct LinuxClientStatusFile: Sendable {
         return .unsafe
       }
     }
-    guard isPrivateDirectory(current), lock(directory, exclusive: exclusive) else {
-      return .unsafe
+    guard isPrivateDirectory(current) else { return .unsafe }
+    switch lock(directory, exclusive: exclusive) {
+    case .locked:
+      // Unlock explicitly before the close: a child forked meanwhile shares the open file
+      // description until it execs, and would otherwise keep the lock held after the close.
+      defer { flock(directory, LOCK_UN) }
+      return .opened(body(directory))
+    case .busy: return .busy
+    case .failed: return .unsafe
     }
-    return .opened(body(directory))
   }
 
   private func isPrivateDirectory(_ status: stat) -> Bool {
@@ -277,11 +291,28 @@ package struct LinuxClientStatusFile: Sendable {
     first.st_dev == second.st_dev && first.st_ino == second.st_ino
   }
 
-  private func lock(_ descriptor: Int32, exclusive: Bool) -> Bool {
-    while flock(descriptor, exclusive ? LOCK_EX : LOCK_SH) != 0 {
-      guard errno == EINTR else { return false }
+  private enum LockOutcome {
+    case locked
+    case busy
+    case failed
+  }
+
+  /// Never blocks: a writer tries once, a reader up to 20 times 10 ms apart.
+  private func lock(_ descriptor: Int32, exclusive: Bool) -> LockOutcome {
+    var tries = exclusive ? 1 : 20
+    while true {
+      if flock(descriptor, (exclusive ? LOCK_EX : LOCK_SH) | LOCK_NB) == 0 { return .locked }
+      switch errno {
+      case EINTR:
+        continue
+      case EWOULDBLOCK:
+        tries -= 1
+        guard tries > 0 else { return .busy }
+        usleep(10_000)
+      default:
+        return .failed
+      }
     }
-    return true
   }
 
   private static func readAtMost(_ limit: Int, from descriptor: Int32) -> [UInt8]? {

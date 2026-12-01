@@ -499,6 +499,8 @@ enum ClientCommandLine {
         process.output.message(ClientInterfaceText.statusRefused)
       case .unreadable:
         process.output.message(ClientInterfaceText.statusUnreadable)
+      case .busy:
+        process.output.message(ClientInterfaceText.statusBusy)
       }
       return .failure
     case .settingsSetInterface(let preference):

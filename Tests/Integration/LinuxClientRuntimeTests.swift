@@ -318,6 +318,14 @@
       outbox.finish()
       disconnects.append(true)
     }
+
+    /// Ends this end's inbound stream with `code`, as a transport whose connection broke.
+    func fail(_ code: CoreErrorCode) {
+      inbox.finish(
+        throwing: CoreError(
+          code: code, severity: .error, retryDisposition: .backoff,
+          cleanupDisposition: .notRequired))
+    }
   }
 
   /// The client end with the TLS trust step in front: `connect()` asks the evaluator about the
@@ -2372,6 +2380,42 @@
     }
 
     @Test(
+      "review F1: a fallback session that ends with an error also returns to the chosen interface",
+      arguments: [CoreErrorCode.transport(.disconnected), .transport(.reset)])
+    func returnsAfterSessionFails(_ code: CoreErrorCode) async throws {
+      let harness = Harness(interface: fallbackPreference)
+      harness.connector.scriptBound([], then: .timeout(.connect))
+      let run = harness.start()
+      #expect(try await harness.attempts(4) == [bound, bound, bound, nil])
+      let first = try await harness.readyServer(0)
+
+      // The connection breaks: the session ends through the attempt's error path.
+      first.client.fail(code)
+      #expect(try await harness.attempts(5)[4] == bound)
+      #expect(harness.output.text.contains("connection ended (\(ClientReport.name(of: code)))"))
+      #expect(try await harness.attempts(8)[5...] == [bound, bound, nil])
+      _ = try await harness.readyServer(1)
+      #expect(harness.count(fallbackLine) == 2)
+      harness.runtime.requestTermination(signal: SIGTERM)
+      #expect(await finished(run) == .success)
+    }
+
+    @Test("O2: a chosen interface that is up without a usable address is automatic at once")
+    func noUsableAddressIsAutomatic() async throws {
+      let resolver = LinuxInterfaceResolver(
+        index: { _ in 2 }, flags: { _ in 0x1 | 0x40 }, hasAddress: { _ in false },
+        bindProbe: { _ in 0 })
+      let harness = Harness(
+        interface: fallbackPreference, resolve: { resolver.resolve($0.rawValue) })
+      let run = harness.start()
+      _ = try await harness.readyServer(0)
+      #expect(harness.connector.bindings.all == [nil])
+      #expect(harness.count(missingLine) == 1)
+      harness.runtime.requestTermination(signal: SIGTERM)
+      #expect(await finished(run) == .success)
+    }
+
+    @Test(
       "RED: a new ReconnectManager generation (a wake) returns to the chosen interface with a fresh counter"
     )
     func returnsOnNewGeneration() async throws {
@@ -2679,13 +2723,45 @@
       #expect(
         Set([
           ClientInterfaceText.statusAbsent, ClientInterfaceText.statusRefused,
-          ClientInterfaceText.statusUnreadable,
-        ]).count == 3)
+          ClientInterfaceText.statusUnreadable, ClientInterfaceText.statusBusy,
+        ]).count == 4)
+
+      // L-2: a lock held elsewhere for longer than the bounded wait reads as busy.
+      let busy = RuntimeDirectory()
+      #expect(
+        busy.statusFile.write(
+          LinuxClientStatusRecord(connection: .connected, interface: .automatic)))
+      let holder = open(busy.base + "/mackvm-client", O_RDONLY | O_DIRECTORY | O_CLOEXEC)
+      precondition(holder >= 0 && flock(holder, LOCK_EX) == 0)
+      #expect(await harness.run(["status"], interfaces: environment(busy)) == .failure)
+      #expect(harness.output.lines.all.last == .message(ClientInterfaceText.statusBusy))
+      close(holder)
 
       var root = ProcessHarness()
       root.euid = 0
       #expect(await root.run(["status"], interfaces: environment(missing)) == .failure)
       #expect(root.output.lines.all == [.error(ClientTrustText.rootUnsupported)])
+    }
+
+    @Test("L-2: a held status-file lock never blocks a status line; the next line writes it")
+    func statusLineNeverBlocks() async {
+      let directory = RuntimeDirectory()
+      let inner = RecordingOutput()
+      let output = ClientStatusFileOutput(inner: inner, file: directory.statusFile)
+      output.status(.starting)
+      #expect(
+        directory.record == LinuxClientStatusRecord(connection: .starting, interface: .automatic))
+      let holder = open(directory.base + "/mackvm-client", O_RDONLY | O_DIRECTORY | O_CLOEXEC)
+      precondition(holder >= 0 && flock(holder, LOCK_EX) == 0)
+      let started = ContinuousClock.now
+      output.status(.connected)
+      #expect(ContinuousClock.now - started < .milliseconds(200))
+      #expect(inner.lines.all.last == .status(ClientStatus.connected.text))
+      close(holder)
+      // Any later line, even one that changes no state, writes the pending record.
+      output.status(.screenActive)
+      #expect(
+        directory.record == LinuxClientStatusRecord(connection: .connected, interface: .automatic))
     }
 
     @Test("connect writes the status file; a refused settings file is visible in it")

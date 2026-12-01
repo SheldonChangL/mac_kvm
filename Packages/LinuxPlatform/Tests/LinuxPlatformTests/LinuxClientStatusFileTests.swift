@@ -303,19 +303,51 @@ struct LinuxClientStatusFileTests {
     let records = LinuxClientInterfaceState.allCases.map {
       LinuxClientStatusRecord(connection: .connecting, interface: $0)
     }
-    await withTaskGroup(of: Bool.self) { group in
+    // A writer that finds the lock held skips its write (L-2); at least one gets through.
+    let written = await withTaskGroup(of: Bool.self) { group in
       for round in 0..<8 {
         for record in records {
           group.addTask { file.write(record) || round < 0 }
         }
       }
-      for await written in group { #expect(written) }
+      var count = 0
+      for await success in group where success { count += 1 }
+      return count
     }
+    #expect(written >= 1)
     guard case .loaded(let record) = file.read() else {
       Issue.record("not loaded")
       return
     }
     #expect(records.contains(record))
     #expect(runtime.entries() == ["status"])
+  }
+
+  @Test("L-2: a lock held elsewhere never blocks: the write is skipped, the read reports busy")
+  func heldLockNeverBlocks() throws {
+    let runtime = TemporaryRuntime()
+    #expect(runtime.statusFile().write(fallback))
+    let holder = open(runtime.directory, O_RDONLY | O_DIRECTORY | O_CLOEXEC)
+    try #require(holder >= 0)
+    defer { close(holder) }
+    try #require(flock(holder, LOCK_EX) == 0)
+
+    let next = LinuxClientStatusRecord(connection: .stopped, interface: .automatic)
+    var started = ContinuousClock.now
+    #expect(runtime.statusFile().write(next) == false)
+    #expect(ContinuousClock.now - started < .milliseconds(100))
+    started = ContinuousClock.now
+    #expect(runtime.statusFile().read() == .busy)
+    #expect(ContinuousClock.now - started < .seconds(2))
+    #expect(runtime.entries() == ["status"])
+
+    // A shared holder (a reader) still blocks a writer, never a reader.
+    try #require(flock(holder, LOCK_SH) == 0)
+    #expect(runtime.statusFile().write(next) == false)
+    #expect(runtime.statusFile().read() == .loaded(fallback))
+
+    try #require(flock(holder, LOCK_UN) == 0)
+    #expect(runtime.statusFile().write(next))
+    #expect(runtime.statusFile().read() == .loaded(next))
   }
 }

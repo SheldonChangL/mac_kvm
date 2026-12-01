@@ -3,7 +3,7 @@
   "issue": "M4-NETIF-007",
   "githubIssue": 385,
   "baseCommit": "3990a5e",
-  "implementationCommitNote": "All runs below are on the working tree that is committed as the first commit of the PR branch (the source, tests and docs are unchanged after these runs; only evidence files were added).",
+  "implementationCommitNote": "Round 1 runs are on the working tree committed as acdf411. Round 2 (PR #398 review fixes: Tier C F1, security L-1 and L-2, owner O1/O2/O3/O5/O6, I-1) runs are on the working tree of the following commit; round 1 entries keep their round 1 numbers, r2 entries give the current ones.",
   "status": "author_verified",
   "authorship": {
     "implementationAuthor": "Claude Code (Opus)",
@@ -117,6 +117,64 @@
       "command": "make architecture-check",
       "exitCode": 0,
       "result": "architecture check OK"
+    },
+    {
+      "name": "r2-red-l1",
+      "phase": "red",
+      "command": "swift test --filter connectedReadErrorsRemapped (new LinuxTLSTransport test, transport unchanged)",
+      "exitCode": 1,
+      "expectedFailure": true,
+      "result": "All 5 cases fail: after the TLS handshake, EHOSTUNREACH, ENETUNREACH, ECONNREFUSED, EIO and a non-errno error ended the stream with transport(.unavailable), a counted code. See tests/red-3-review-l1.txt."
+    },
+    {
+      "name": "r2-red-f1-mutant",
+      "phase": "red",
+      "command": "ClientRuntime.swift with the catch-path sessionEnded (line 398) removed; swift test --filter LinuxClientInterfaceFallbackTests",
+      "exitCode": 1,
+      "expectedFailure": true,
+      "result": "The new test 'review F1: a fallback session that ends with an error also returns to the chosen interface' fails in both cases (disconnected, reset). See tests/red-4-review-f1-mutant.txt. The mutant was reverted."
+    },
+    {
+      "name": "r2-flake-found",
+      "phase": "green",
+      "command": "15 repeated Xvfb LinuxPlatformTests runs after LOCK_NB",
+      "exitCode": 1,
+      "result": "4 of 15 runs failed LinuxClientStatusFileTests.vocabulary: a child forked by another test (openssl) shared the directory's open file description until exec and kept the flock after our close. Fixed with an explicit flock(LOCK_UN) before close; then 0 of 20 runs failed."
+    },
+    {
+      "name": "r2-linux-root",
+      "phase": "green",
+      "command": "tests/verify-linux-native.sh (as root)",
+      "exitCode": 0,
+      "result": "Build complete; root package tests 692 tests in 68 suites passed (linux-root-xunit: 692 cases, 0 failures); KVMContracts 118; BarrierCompatibility 374; Xvfb LinuxPlatformTests 241 tests in 25 suites passed (241 cases, minimum 15, 0 failures)."
+    },
+    {
+      "name": "r2-linux-nonroot",
+      "phase": "green",
+      "command": "tests/verify-linux-nonroot.sh (uid 1500; the 9 new or changed suites incl. LinuxTLSTransportInterfaceBindingTests; then the resolver suite under the address-family filter)",
+      "exitCode": 0,
+      "result": "81 tests in 9 suites passed (linux-nonroot-xunit: 81 cases, 0 failures). Under the filter: getifaddrs EAFNOSUPPORT; if_nametoindex, SIOCGIFFLAGS, SO_BINDTOIFINDEX ok; LinuxInterfaceResolverTests 10 tests passed (incl. the address check through SIOCGIFCONF and /proc/net/if_inet6)."
+    },
+    {
+      "name": "r2-macos-swift-test",
+      "phase": "green",
+      "command": "swift test (macOS host)",
+      "exitCode": 0,
+      "result": "389 tests in 33 suites passed."
+    },
+    {
+      "name": "r2-make-verify",
+      "phase": "green",
+      "command": "make verify",
+      "exitCode": 0,
+      "result": "24 of 24 gates passed (incl. swift format lint --strict and swift test -warnings-as-errors)."
+    },
+    {
+      "name": "r2-backlog-validate",
+      "phase": "green",
+      "command": "python3 Tools/Backlog/validate_package.py",
+      "exitCode": 0,
+      "result": "PACKAGE OK: 228 issues, 5 milestones, 17 epics"
     }
   ]
 }
