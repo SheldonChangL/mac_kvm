@@ -3,8 +3,9 @@
 // supervisor (M4-NETIF-004) scopes to. The platform calls (`getifaddrs`, `NWPathMonitor`)
 // sit behind `MacNetworkInterfaceProbe`, so tests use a fake probe.
 //
-// Output carries name, kind and state only. The probe never reads an address: a record
-// keeps the address family and the flags, nothing else. Nothing here logs, and no error
+// Output carries name, kind and state only. The probe reads only the address prefix, to
+// classify link-local; it never stores or outputs an address. A record keeps the address
+// family and the flags, nothing else. Nothing here logs, and no error
 // carries a name, an index, an address or an errno.
 
 import Darwin
