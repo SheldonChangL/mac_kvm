@@ -254,7 +254,7 @@ private final class Harness: @unchecked Sendable {
   /// The path monitor offers the interface or not; by default the kernel agrees.
   func path(available: Bool, kernelReportsUp: Bool? = nil) {
     supervisor.pathChanged(
-      available ? Self.chosenName : nil, kernelReportsUp: kernelReportsUp ?? available)
+      available ? Self.chosenName : nil, kernelConfirmsAbsence: !(kernelReportsUp ?? available))
   }
 
   func nextStatus() async -> ServerInterfaceStatus? { await statusIterator.next() }
@@ -280,6 +280,7 @@ struct ServerListenerSupervisorTests {
         "a client connected during fallback",
         "the chosen interface is back; listening on it again",
         "the live session did not arrive on the chosen interface",
+        "the chosen interface is unavailable; not listening",
       ])
   }
 
@@ -556,7 +557,8 @@ struct ServerListenerSupervisorTests {
     let harness = Harness(fallbackAllowed: true)
     // A direct cable without a router: no monitor offers it, the kernel reports it up.
     harness.path(available: false, kernelReportsUp: true)
-    #expect(await harness.nextStatus() == .waitingBeforeFallback)
+    // No hysteresis runs, so the line does not say "waiting before fallback".
+    #expect(await harness.nextStatus() == .unconfirmedNotListening)
     harness.clock.advance(by: .seconds(3_600))
     await harness.settle()
     #expect(harness.log.all.isEmpty)
@@ -603,7 +605,7 @@ struct ServerListenerSupervisorTests {
     #expect(await harness.nextStatus() == .waitingBeforeFallback)
     harness.clock.advance(by: .seconds(5))
     harness.path(available: false, kernelReportsUp: true)
-    #expect(await harness.nextStatus() == .waitingBeforeFallback)
+    #expect(await harness.nextStatus() == .unconfirmedNotListening)
     harness.clock.advance(by: .seconds(1))
     harness.path(available: false, kernelReportsUp: false)
     #expect(await harness.nextStatus() == .waitingBeforeFallback)
@@ -632,7 +634,7 @@ struct ServerListenerSupervisorTests {
     #expect(await harness.nextStatus() == .clientConnectedDuringFallback)
 
     harness.path(available: false, kernelReportsUp: true)
-    #expect(await harness.nextStatus() == .waitingBeforeFallback)
+    #expect(await harness.nextStatus() == .unconfirmedNotListening)
     #expect(harness.log.all == [.started(.allInterfaces), .released(.allInterfaces)])
     #expect(pending.closed)
     #expect(!liveConnection.closed)
@@ -689,11 +691,70 @@ struct ServerListenerSupervisorTests {
 
   // MARK: Kernel probe
 
-  @Test("the kernel probe reports loopback up and a missing or invalid name not up")
+  @Test("the kernel probe: loopback up; a missing name confirms absence")
   func kernelProbe() {
-    #expect(MacKernelInterfaceState.isUp("lo0"))
-    #expect(!MacKernelInterfaceState.isUp("zz9"))
-    #expect(!MacKernelInterfaceState.isUp(""))
-    #expect(!MacKernelInterfaceState.isUp(String(repeating: "a", count: 40)))
+    #expect(MacKernelInterfaceState.read("lo0") == .up)
+    #expect(MacKernelInterfaceState.read("zz9") == .missing)
+    #expect(MacKernelInterfaceState.read("") == .missing)
+    #expect(MacKernelInterfaceState.read("zz9").confirmsAbsence)
+    #expect(!MacKernelInterfaceState.read("lo0").confirmsAbsence)
+  }
+
+  // MARK: Kernel read failures never confirm absence (security re-review R1 of PR #397)
+
+  private static func system(
+    socket: Int32 = 7, ioctlResult: Int32 = 0, flags: Int32 = 0
+  ) -> MacKernelInterfaceState.System {
+    MacKernelInterfaceState.System(
+      nameToIndex: { _ in 9 },
+      openSocket: { socket },
+      getFlags: { _, request in
+        request.ifr_ifru.ifru_flags = Int16(truncatingIfNeeded: flags)
+        return ioctlResult
+      },
+      closeSocket: { _ in })
+  }
+
+  @Test("RED: a socket() failure (EMFILE) is unknown and does not confirm absence")
+  func socketFailureIsUnknown() {
+    let state = MacKernelInterfaceState.read("en9", system: Self.system(socket: -1))
+    #expect(state == .unknown)
+    #expect(!state.confirmsAbsence)
+  }
+
+  @Test("RED: an ioctl failure is unknown and does not confirm absence")
+  func ioctlFailureIsUnknown() {
+    let state = MacKernelInterfaceState.read("en9", system: Self.system(ioctlResult: -1))
+    #expect(state == .unknown)
+    #expect(!state.confirmsAbsence)
+  }
+
+  @Test("only a successful read without IFF_UP or IFF_RUNNING is down")
+  func flagsDecideUpOrDown() {
+    let running = Int32(IFF_UP | IFF_RUNNING)
+    #expect(MacKernelInterfaceState.read("en9", system: Self.system(flags: running)) == .up)
+    #expect(MacKernelInterfaceState.read("en9", system: Self.system(flags: Int32(IFF_UP))) == .down)
+    #expect(
+      MacKernelInterfaceState.read("en9", system: Self.system(flags: Int32(IFF_RUNNING)))
+        == .down)
+    #expect(
+      MacKernelInterfaceState.read("en9", system: Self.system(flags: running)).confirmsAbsence
+        == false)
+    #expect(MacKernelInterfaceState.read("en9", system: Self.system(flags: 0)).confirmsAbsence)
+  }
+
+  @Test("RED: socket or ioctl failure readings never widen, even after an hour")
+  func kernelReadFailuresNeverWiden() async {
+    for system in [Self.system(socket: -1), Self.system(ioctlResult: -1)] {
+      let harness = Harness(fallbackAllowed: true)
+      let state = MacKernelInterfaceState.read(Harness.chosenName, system: system)
+      harness.supervisor.pathChanged(nil, kernelConfirmsAbsence: state.confirmsAbsence)
+      #expect(await harness.nextStatus() == .unconfirmedNotListening)
+      harness.clock.advance(by: .seconds(3_600))
+      await harness.settle()
+      #expect(harness.log.all.isEmpty)
+      harness.supervisor.stop()
+      #expect(await harness.run.value == nil)
+    }
   }
 }

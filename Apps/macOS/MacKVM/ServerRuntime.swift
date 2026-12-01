@@ -126,7 +126,8 @@ final class ServerRuntime: @unchecked Sendable {
     }
     let paths = Task {
       for await evidence in pathMonitor.updates {
-        supervisor.pathChanged(evidence.handle, kernelReportsUp: evidence.kernelReportsUp)
+        supervisor.pathChanged(
+          evidence.handle, kernelConfirmsAbsence: evidence.kernelConfirmsAbsence)
       }
     }
     let run = Task { [self] in

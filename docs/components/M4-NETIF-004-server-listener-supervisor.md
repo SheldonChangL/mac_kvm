@@ -18,7 +18,7 @@ listener, on every interface or, with `--loopback-only`, on loopback.
 | `ServerListenerSupervisor` | `ServerListenerSupervisor.swift` | Runs the one listener the policy names, tags accepted connections, closes the fallback listener's connections whenever it stops, emits the fixed status lines. |
 | `ServerListenerPolicy` | same | The calls of KVMCore's `ServerInterfacePolicy`. MacPlatform is a separate package and cannot see KVMCore's `package` declarations; `ServerPolicyAdapter` (`Apps/macOS/MacKVM/ServerPolicyAdapter.swift`) maps the real policy one to one. |
 | `MacInterfacePathMonitor` | same | One `NWPathMonitor` per interface type, as in the catalog, plus the kernel state of the name (`MacKernelInterfaceState`), re-read every second while no monitor offers the interface. Reports both on every change. Resolution goes through this monitor rather than the catalog's `interface(named:)`; both use the same per-type monitors. |
-| `MacKernelInterfaceState` | same | `if_nametoindex` and `SIOCGIFFLAGS`: present with `IFF_UP` and `IFF_RUNNING`, or not. |
+| `MacKernelInterfaceState` | same | `if_nametoindex` and `SIOCGIFFLAGS`: `missing`, `down`, `up` or `unknown`. Only `missing` and `down` (a successful read without `IFF_UP` or `IFF_RUNNING`) confirm an absence; a failed `socket()` or `ioctl` is `unknown`. |
 
 ## Command line
 
@@ -42,11 +42,13 @@ listener, on every interface or, with `--loopback-only`, on loopback.
 - Before the first path update nothing listens and no hysteresis runs.
 - Absence needs kernel confirmation (security review F1 of PR #397). A path report with a
   handle means available. A report without a handle means absent only when the kernel
-  also reports the name missing or without `IFF_UP`/`IFF_RUNNING`. When the kernel
-  reports it present and up, the evidence is unconfirmed: it never starts or continues
+  also reports the name missing, or reads its flags without `IFF_UP`/`IFF_RUNNING`. When
+  the kernel reports it present and up, or cannot be read (no socket under `EMFILE`, a
+  failed `ioctl`), the evidence is unconfirmed: it never starts or continues
   the hysteresis, and a running hysteresis or fallback ends (the policy starts over in
   `awaitingPath`, keeping the live session's flag; the fallback listener stops). The
-  server then does not listen and says so with the strict or the waiting line. So a lost
+  server then does not listen and says so: strict with the strict line, opted in with
+  "the chosen interface is unavailable; not listening" (no hysteresis is running). So a lost
   gateway (path `.unsatisfied`, link up) or a direct cable without a router (never offered
   by the path monitor, tracked as #399) never widens exposure.
 - A swap stops the old listener and awaits `stopped()` before the new one starts, so two
@@ -80,6 +82,7 @@ name, an index or an address.
 | `a client connected during fallback` | a fallback connection became the live session during fallback |
 | `the chosen interface is back; listening on it again` | the chosen listener is ready after a wait or a fallback |
 | `the live session did not arrive on the chosen interface` | after a restore with a flagged live session, or when a fallback connection becomes live after the restore |
+| `the chosen interface is unavailable; not listening` | opted in, and the absence is unconfirmed (kernel up or unreadable): not listening, no fallback pending |
 
 ## Verified platform behaviour (this Mac, macOS 26.7.3)
 

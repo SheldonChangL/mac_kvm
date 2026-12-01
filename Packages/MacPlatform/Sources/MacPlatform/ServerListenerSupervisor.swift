@@ -12,9 +12,10 @@
 //
 // "Absent" is evidence only when the kernel confirms it (security review F1 of PR #397):
 // the path monitor misses an up interface that has no default route, and reports
-// `.unsatisfied` when only the gateway is lost. When the path monitor offers no handle but
-// the kernel reports the interface present and up, the evidence is unconfirmed: it never
-// starts or continues the hysteresis, and it ends a running hysteresis or fallback.
+// `.unsatisfied` when only the gateway is lost. When the path monitor offers no handle and
+// the kernel does not confirm the absence (it reports the interface up, or could not be
+// read), the evidence is unconfirmed: it never starts or continues the hysteresis, and it
+// ends a running hysteresis or fallback.
 //
 // Two listeners never run at once: the old one is stopped and its port released before
 // the next one starts. Every event is handled in order on one task, so path updates,
@@ -103,6 +104,9 @@ package enum ServerInterfaceStatus: String, CaseIterable, Sendable {
   case restored = "the chosen interface is back; listening on it again"
   case liveSessionNotOnChosenInterface =
     "the live session did not arrive on the chosen interface"
+  /// Opted in, but the absence is unconfirmed (the kernel reports the interface up, or
+  /// could not be read): not listening, and no fallback is pending.
+  case unconfirmedNotListening = "the chosen interface is unavailable; not listening"
 }
 
 /// A listener the supervisor can run. `MacTLSServerListener` in production.
@@ -151,7 +155,7 @@ package final class ServerListenerSupervisor<
   package let connections: AsyncStream<SupervisedConnection<Listener.Connection>>
 
   private enum Event {
-    case path(Handle?, kernelReportsUp: Bool, Duration)
+    case path(Handle?, kernelConfirmsAbsence: Bool, Duration)
     case started(generation: UInt64, failure: MacTLSServerListenerFailure?)
     case ended(generation: UInt64, failure: MacTLSServerListenerFailure?, Duration)
     case accepted(generation: UInt64, Listener.Connection)
@@ -238,11 +242,11 @@ package final class ServerListenerSupervisor<
   // MARK: Inputs (any thread)
 
   /// The evidence about the chosen interface: the path monitor's handle (`nil` when it does
-  /// not offer the interface) and whether the kernel reports the name present with
-  /// `IFF_UP` and `IFF_RUNNING`. A handle means available; no handle is absence only when
-  /// the kernel agrees.
-  package func pathChanged(_ handle: Handle?, kernelReportsUp: Bool) {
-    eventSink.yield(.path(handle, kernelReportsUp: kernelReportsUp, now()))
+  /// not offer the interface) and whether the kernel confirms the interface absent
+  /// (`MacKernelInterfaceState.confirmsAbsence`). A handle means available; no handle is
+  /// absence only when the kernel confirms it.
+  package func pathChanged(_ handle: Handle?, kernelConfirmsAbsence: Bool) {
+    eventSink.yield(.path(handle, kernelConfirmsAbsence: kernelConfirmsAbsence, now()))
   }
 
   /// The connection `id` became the live session.
@@ -301,12 +305,12 @@ package final class ServerListenerSupervisor<
 
   private func process(_ event: Event) async -> Outcome {
     switch event {
-    case .path(let handle, let kernelReportsUp, let time):
+    case .path(let handle, let kernelConfirmsAbsence, let time):
       chosenHandle = handle
       if handle != nil {
         return await apply { $0.pathChanged(chosenInterfaceAvailable: true, now: time) }
       }
-      if !kernelReportsUp {
+      if kernelConfirmsAbsence {
         return await apply { $0.pathChanged(chosenInterfaceAvailable: false, now: time) }
       }
       return await unconfirmedAbsence(at: time)
@@ -360,7 +364,8 @@ package final class ServerListenerSupervisor<
     }
   }
 
-  /// The path monitor offers no handle but the kernel reports the interface up. A running
+  /// The path monitor offers no handle and the kernel does not confirm the absence (it
+  /// reports the interface up, or could not be read). A running
   /// hysteresis or fallback ends (a fresh policy, keeping the live session's flag); every
   /// other state is unchanged. Not listening is announced once.
   private func unconfirmedAbsence(at time: Duration) async -> Outcome {
@@ -377,7 +382,8 @@ package final class ServerListenerSupervisor<
     }
     if policy.phase == .awaitingPath, !unconfirmedAnnounced {
       unconfirmedAnnounced = true
-      status(policy.fallbackAllowed ? .waitingBeforeFallback : .strictNotListening)
+      // No hysteresis runs, so the opted-in line is not "waiting before fallback".
+      status(policy.fallbackAllowed ? .unconfirmedNotListening : .strictNotListening)
     }
     return outcome
   }
@@ -544,28 +550,68 @@ package final class ServerListenerSupervisor<
   }
 }
 
-/// The kernel's view of an interface name: present (`if_nametoindex` finds it) with
-/// `IFF_UP` and `IFF_RUNNING` (`SIOCGIFFLAGS`). Any failure reads as not up, which only
-/// confirms an absence the path monitor already reports.
-package enum MacKernelInterfaceState {
+/// The kernel's view of an interface name.
+///
+/// Only two readings confirm an absence: `if_nametoindex` does not find the name
+/// (`missing`), or `SIOCGIFFLAGS` succeeds and lacks `IFF_UP` or `IFF_RUNNING` (`down`).
+/// Every other failure (no socket, for example under `EMFILE`; a failed `ioctl`) is
+/// `unknown`, which does NOT confirm an absence: treating a failure as "down" would
+/// confirm it and could let an attacker who exhausts descriptors force a fallback
+/// (security re-review R1 of PR #397). `unknown` therefore takes the unconfirmed path, with
+/// no hysteresis.
+package enum MacKernelInterfaceState: Equatable, Sendable {
+  case missing
+  case down
+  case up
+  case unknown
+
+  /// True only for `missing` and `down`.
+  package var confirmsAbsence: Bool {
+    switch self {
+    case .missing, .down: true
+    case .up, .unknown: false
+    }
+  }
+
   /// `_IOWR('i', 17, struct ifreq)`.
   private static let getFlagsRequest: UInt = 0xC020_6911
 
-  package static func isUp(_ name: String) -> Bool {
-    guard if_nametoindex(name) != 0 else { return false }
-    let socketDescriptor = socket(AF_INET, SOCK_DGRAM, 0)
-    guard socketDescriptor >= 0 else { return false }
-    defer { close(socketDescriptor) }
+  /// The system calls behind `read`, replaceable in tests.
+  struct System: Sendable {
+    var nameToIndex: @Sendable (String) -> UInt32
+    var openSocket: @Sendable () -> Int32
+    /// `ioctl(SIOCGIFFLAGS)`: 0 on success, with the flags written into the request.
+    var getFlags: @Sendable (Int32, inout ifreq) -> Int32
+    var closeSocket: @Sendable (Int32) -> Void
+
+    static let live = System(
+      nameToIndex: { if_nametoindex($0) },
+      openSocket: { socket(AF_INET, SOCK_DGRAM, 0) },
+      getFlags: { descriptor, request in
+        ioctl(descriptor, MacKernelInterfaceState.getFlagsRequest, &request)
+      },
+      closeSocket: { _ = close($0) })
+  }
+
+  package static func read(_ name: String) -> MacKernelInterfaceState {
+    read(name, system: .live)
+  }
+
+  static func read(_ name: String, system: System) -> MacKernelInterfaceState {
+    guard system.nameToIndex(name) != 0 else { return .missing }
     var request = ifreq()
     let bytes = Array(name.utf8)
-    guard bytes.count < MemoryLayout.size(ofValue: request.ifr_name) else { return false }
+    guard bytes.count < MemoryLayout.size(ofValue: request.ifr_name) else { return .unknown }
+    let socketDescriptor = system.openSocket()
+    guard socketDescriptor >= 0 else { return .unknown }
+    defer { system.closeSocket(socketDescriptor) }
     withUnsafeMutableBytes(of: &request.ifr_name) { buffer in
       for (index, byte) in bytes.enumerated() { buffer[index] = byte }
     }
-    guard ioctl(socketDescriptor, getFlagsRequest, &request) == 0 else { return false }
+    guard system.getFlags(socketDescriptor, &request) == 0 else { return .unknown }
     let flags = Int32(request.ifr_ifru.ifru_flags)
     let required = Int32(IFF_UP | IFF_RUNNING)
-    return flags & required == required
+    return flags & required == required ? .up : .down
   }
 }
 
@@ -573,15 +619,16 @@ package enum MacKernelInterfaceState {
 package struct MacInterfaceEvidence: Equatable, Sendable {
   /// The path monitor's handle, `nil` when no monitor offers the interface.
   package let handle: NWInterface?
-  /// `MacKernelInterfaceState.isUp` for the name.
-  package let kernelReportsUp: Bool
+  /// `MacKernelInterfaceState.read(name).confirmsAbsence`.
+  package let kernelConfirmsAbsence: Bool
 }
 
 /// Watches the path monitors and the kernel for one interface name. One `NWPathMonitor`
 /// per interface type, as in the catalog (M4-NETIF-003); the first report waits for every
-/// monitor's first update. While no monitor offers the interface the kernel state is
-/// re-read every second, because the path monitor may never update again. Nothing here
-/// logs; the name never leaves this type.
+/// monitor's first update. The kernel state is read on every path update and, from a
+/// timer, every second whatever the path monitors report, because they may never update
+/// again; an unchanged reading is not reported. Nothing here logs; the name never leaves
+/// this type.
 package final class MacInterfacePathMonitor: @unchecked Sendable {
   private static let monitoredTypes: [NWInterface.InterfaceType] = [
     .wifi, .wiredEthernet, .cellular, .loopback, .other,
@@ -628,14 +675,15 @@ package final class MacInterfacePathMonitor: @unchecked Sendable {
 
   /// `index` is the monitor that delivered `interfaces`; `nil` for a kernel poll.
   private func update(_ index: Int?, _ interfaces: [NWInterface]) {
-    let kernelReportsUp = MacKernelInterfaceState.isUp(name)
+    let kernelConfirmsAbsence = MacKernelInterfaceState.read(name).confirmsAbsence
     let next: MacInterfaceEvidence? = lock.withLock {
       if let index { latest[index] = interfaces }
       guard latest.count == monitors.count else { return nil }
       let handle = monitors.indices.lazy.compactMap { [latest, name] in
         latest[$0]?.first { $0.name == name }
       }.first
-      let evidence = MacInterfaceEvidence(handle: handle, kernelReportsUp: kernelReportsUp)
+      let evidence = MacInterfaceEvidence(
+        handle: handle, kernelConfirmsAbsence: kernelConfirmsAbsence)
       if reported == evidence { return nil }
       reported = evidence
       return evidence
