@@ -5,8 +5,9 @@ import LinuxPlatform
 import NIOPosix
 
 // M4-020-FOLLOWUP-001: `mackvm-client`, the first-party Barrier-compatible client for Linux
-// (X11). The command dispatch and the composition root live in ClientRuntime.swift; this file
-// only builds the live process and exits with the code it returns.
+// (X11). The command dispatch and the composition root live in ClientRuntime.swift, the
+// interface commands in ClientConfiguration.swift; this file only builds the live process and
+// exits with the code it returns.
 
 /// Reads one line from standard input on a dedicated thread, never on the cooperative pool.
 @Sendable func readAnswer() async -> String? {
@@ -45,7 +46,11 @@ let process = ClientProcess(
 
 let arguments = Array(CommandLine.arguments.dropFirst())
 Task {
-  let code = await ClientMain.run(arguments, process: process)
+  // M4-NETIF-005: `interfaces` and `settings`, and `connect`'s interface preference, then the
+  // rest through `ClientMain`.
+  let code = await ClientCommandLine.run(
+    arguments, process: process,
+    interfaces: .live(variables: ProcessInfo.processInfo.environment))
   output.flush()
   exit(code.rawValue)
 }

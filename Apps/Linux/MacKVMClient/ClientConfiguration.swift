@@ -1,5 +1,6 @@
 import Foundation
 import KVMContracts
+import KVMCore
 import LinuxPlatform
 
 // M4-020-FOLLOWUP-001: the command line of `mackvm-client` (plan b.16), in the shape of the Mac
@@ -9,15 +10,22 @@ import LinuxPlatform
 /// names 64, 69 and 78, so none of them restart-loops.
 enum ClientExitCode: Int32, Equatable, Sendable {
   case success = 0
-  /// Any failure no other code names.
+  /// Any failure no other code names, including an unreadable interface list (as the Mac's
+  /// `interfaces` command).
   case failure = 1
   /// The command line is wrong (`EX_USAGE`).
   case usage = 64
-  /// No X11 display, no XTest, or the display was lost (`EX_UNAVAILABLE`).
+  /// No X11 display, no XTest, or the display was lost; or `connect` was asked for strict
+  /// interface selection, which this build cannot enforce yet (`EX_UNAVAILABLE`).
   case unavailable = 69
   /// A trust decision is needed: unknown or changed server identity, or an unusable trust
-  /// store (`EX_CONFIG`).
+  /// store; also an interface settings file that cannot be written in the same `mackvm`
+  /// directory (`EX_CONFIG`).
   case trustDecisionNeeded = 78
+
+  /// The `mackvm` directory cannot hold the settings file: the trust store's code for the same
+  /// directory.
+  static let configurationUnusable = ClientExitCode.trustDecisionNeeded
 }
 
 /// A server named on the command line: `host`, `host:port`, `[ipv6]` or `[ipv6]:port`.
@@ -81,6 +89,9 @@ struct ClientConnectOptions: Equatable, Sendable {
   var displayName: String?
   /// `--non-interactive`: never prompt; print instructions and exit 78 instead.
   var nonInteractive = false
+  /// `--interface=<name|auto>` with `--strict-interface` (M4-NETIF-005), or `nil` when no
+  /// `--interface=` was given: the settings file then decides.
+  var interface: InterfacePreference? = nil
 }
 
 /// What the command line asks for.
@@ -98,12 +109,19 @@ enum ClientConfiguration {
   static let usage = """
     usage: mackvm-client connect <host>[:port] --name <screen-name> [--display <:n>]
                                  [--non-interactive]
+                                 [--interface=<name|auto> [--strict-interface]]
            mackvm-client fingerprint show <host>[:port]
            mackvm-client fingerprint trust <host>[:port] <sha256>
            mackvm-client fingerprint forget <host>[:port]
+           mackvm-client interfaces
+           mackvm-client settings show
+           mackvm-client settings set-interface [--strict] [--] <name|auto>
     The default port is 24800. The screen name is 1 to 64 of [A-Za-z0-9_-] and must equal
-    the Mac's --client. <sha256> is AA:BB:... or 64 hex digits. Running as root is not
-    supported.
+    the Mac's --client. <sha256> is AA:BB:... or 64 hex digits. An interface name is 1 to 15
+    of [A-Za-z0-9._-] starting with a letter or digit; auto means automatic selection and
+    takes no strict flag. --interface= overrides the settings file. This build does not bind
+    to the chosen interface yet: a strict choice refuses to connect (exit 69). Running as root
+    is not supported.
     """
 
   /// A Barrier screen name the Mac server accepts: 1...64 of `[A-Za-z0-9_-]`.
@@ -167,8 +185,19 @@ enum ClientConfiguration {
     var name: String?
     var display: String?
     var nonInteractive = false
+    var interface: String?
+    var strictInterface = false
     while let option = remaining.popFirst() {
+      if option.hasPrefix(interfaceOption) {
+        // One token only (M4-NETIF-001): `--interface <name>` is not accepted.
+        guard interface == nil else { return nil }
+        interface = String(option.dropFirst(interfaceOption.count))
+        continue
+      }
       switch option {
+      case "--strict-interface":
+        guard !strictInterface else { return nil }
+        strictInterface = true
       case "--name":
         guard name == nil, let value = remaining.popFirst(), isScreenName(value) else {
           return nil
@@ -187,9 +216,66 @@ enum ClientConfiguration {
       }
     }
     guard let name else { return nil }
+    var preference: InterfacePreference?
+    if interface != nil || strictInterface {
+      guard
+        case .success(let value) = InterfacePreference.commandLine(
+          interface: interface, modifier: strictInterface, end: .client)
+      else { return nil }
+      preference = value
+    }
     return .connect(
       ClientConnectOptions(
-        server: server, screenName: name, displayName: display, nonInteractive: nonInteractive))
+        server: server, screenName: name, displayName: display, nonInteractive: nonInteractive,
+        interface: preference))
+  }
+
+  /// The one-token interface option of `connect`.
+  static let interfaceOption = "--interface="
+
+  // MARK: Interface commands (M4-NETIF-005)
+
+  /// Parses `interfaces` and `settings …`. Any other first word is `.notInterfaceCommand`,
+  /// left to `parse(_:)`.
+  static func parseInterfaceCommand(_ arguments: [String]) -> ClientInterfaceParse {
+    var remaining = arguments[...]
+    switch remaining.popFirst() {
+    case "interfaces":
+      return remaining.isEmpty ? .command(.interfaces) : .usage
+    case "settings":
+      break
+    default:
+      return .notInterfaceCommand
+    }
+    switch remaining.popFirst() {
+    case "show":
+      return remaining.isEmpty ? .command(.settingsShow) : .usage
+    case "set-interface":
+      // One positional name and an optional `--strict`, in any order; `--` ends the options
+      // (the zenity script passes the name after it). The name still goes through the rule, so
+      // a hostile one (`-x`, `--strict` after `--`, too long) is a usage error.
+      var name: String?
+      var strict = false
+      var endOfOptions = false
+      while let token = remaining.popFirst() {
+        if !endOfOptions, token == "--" {
+          endOfOptions = true
+        } else if !endOfOptions, token == "--strict" {
+          guard !strict else { return .usage }
+          strict = true
+        } else {
+          guard name == nil else { return .usage }
+          name = token
+        }
+      }
+      guard let value = name,
+        case .success(let preference) = InterfacePreference.commandLine(
+          interface: value, modifier: strict, end: .client)
+      else { return .usage }
+      return .command(.settingsSetInterface(preference))
+    default:
+      return .usage
+    }
   }
 
   private static func parseFingerprint(_ remaining: inout ArraySlice<String>) -> ClientCommand? {
@@ -209,6 +295,205 @@ enum ClientConfiguration {
       return nil
     }
     return remaining.isEmpty ? command : nil
+  }
+}
+
+/// `mackvm-client interfaces` and `settings …` (M4-NETIF-005).
+enum ClientInterfaceCommand: Equatable, Sendable {
+  /// List the interfaces: name, kind and state.
+  case interfaces
+  /// Print the stored interface, kind and strict flag.
+  case settingsShow
+  /// Store the preference, with the kind the catalog reports for the name now.
+  case settingsSetInterface(InterfacePreference)
+}
+
+enum ClientInterfaceParse: Equatable, Sendable {
+  case notInterfaceCommand
+  case usage
+  case command(ClientInterfaceCommand)
+}
+
+/// What the interface commands and `connect`'s preference read from the process.
+struct ClientInterfaceEnvironment: Sendable {
+  var readSettings: @Sendable () -> LinuxClientSettingsReadResult
+  var writeSettings: @Sendable (LinuxClientSettingsRecord) -> Bool
+  var catalog: @Sendable () -> [LinuxNetworkInterface]?
+
+  init(
+    readSettings: @escaping @Sendable () -> LinuxClientSettingsReadResult,
+    writeSettings: @escaping @Sendable (LinuxClientSettingsRecord) -> Bool,
+    catalog: @escaping @Sendable () -> [LinuxNetworkInterface]?
+  ) {
+    self.readSettings = readSettings
+    self.writeSettings = writeSettings
+    self.catalog = catalog
+  }
+
+  /// Over a settings store and a catalog.
+  init(store: LinuxClientSettingsStore, catalog: LinuxNetworkInterfaceCatalog) {
+    self.init(
+      readSettings: { store.read() }, writeSettings: { store.write($0) },
+      catalog: { catalog.interfaces() })
+  }
+
+  /// The catalog lists only names KVMCore's rule accepts (`auto` included in the rejects).
+  /// `root` and `index` replace sysfs and `if_nametoindex` in tests.
+  static func catalog(
+    root: String = LinuxNetworkInterfaceCatalog.systemRoot,
+    index: @escaping @Sendable (String) -> UInt32 = { if_nametoindex($0) }
+  ) -> LinuxNetworkInterfaceCatalog {
+    LinuxNetworkInterfaceCatalog(
+      root: root, isValidName: { InterfaceName.isValid($0) }, index: index)
+  }
+
+  /// The running process's settings file and `/sys/class/net`.
+  static func live(variables: [String: String]) -> Self {
+    Self(
+      store: LinuxClientSettingsStore(
+        environment: LinuxClientSettingsEnvironment(variables: variables)),
+      catalog: catalog())
+  }
+}
+
+/// The interface preference `connect` uses, and the fixed status line that explains it.
+struct ClientInterfaceResolution: Equatable, Sendable {
+  var preference: InterfacePreference
+  var status: ClientStatus?
+
+  /// What the settings file means once KVMCore has validated its name and `strict`.
+  enum Stored: Equatable, Sendable {
+    /// No file: automatic, no status line.
+    case noFile
+    /// A valid file; the kind only accompanies a named interface.
+    case stored(InterfacePreference, LinuxNetworkInterfaceKind?)
+    /// Unsafe owner, mode, type or size.
+    case refused
+    /// Bad JSON, missing `strict`, a bad name, `auto`, strict without a name.
+    case unreadable
+  }
+
+  static func stored(_ result: LinuxClientSettingsReadResult) -> Stored {
+    switch result {
+    case .absent:
+      return .noFile
+    case .refused:
+      return .refused
+    case .unreadable:
+      return .unreadable
+    case .loaded(let record):
+      guard
+        let preference = InterfacePreference.settings(
+          interface: record.interface, strict: record.strict)
+      else { return .unreadable }
+      return .stored(preference, preference.name == nil ? nil : record.interfaceKind)
+    }
+  }
+
+  /// Flag > settings file > automatic, taken as one unit. With a flag the file is not read at
+  /// all; a refused or unreadable file is automatic and not strict, with its own status line.
+  static func resolve(
+    flag: InterfacePreference?, readSettings: () -> LinuxClientSettingsReadResult
+  ) -> Self {
+    if let flag { return Self(preference: flag, status: nil) }
+    switch stored(readSettings()) {
+    case .noFile:
+      return Self(preference: .automatic, status: nil)
+    case .stored(let preference, _):
+      return Self(preference: preference, status: nil)
+    case .refused:
+      return Self(
+        preference: InterfacePreference.unusableSettingsFile, status: .interfaceSettingsRefused)
+    case .unreadable:
+      return Self(
+        preference: InterfacePreference.unusableSettingsFile, status: .interfaceSettingsUnreadable)
+    }
+  }
+}
+
+/// The entry point `main.swift` calls (M4-NETIF-005): the interface commands here, everything
+/// else through `ClientMain`. `connect` first resolves its interface preference and prints the
+/// settings file's status line; binding to the interface belongs to M4-NETIF-006/007.
+enum ClientCommandLine {
+  static func run(
+    _ arguments: [String], process: ClientProcess, interfaces: ClientInterfaceEnvironment
+  ) async -> ClientExitCode {
+    let command: ClientInterfaceCommand
+    switch ClientConfiguration.parseInterfaceCommand(arguments) {
+    case .usage:
+      process.output.error(ClientConfiguration.usage)
+      return .usage
+    case .notInterfaceCommand:
+      // Root is refused by `ClientMain` before anything is read; the settings file is not read
+      // for root either.
+      if case .connect(let options)? = ClientConfiguration.parse(arguments),
+        process.effectiveUserID != 0
+      {
+        let resolution = ClientInterfaceResolution.resolve(
+          flag: options.interface, readSettings: interfaces.readSettings)
+        if let status = resolution.status { process.output.status(status) }
+        // Until M4-NETIF-007 hands the preference to the runtime, this build cannot bind to an
+        // interface. Strict never falls back, so it refuses to start (fail closed); a named
+        // preference that may fall back connects automatically and says so. 007 removes this.
+        switch resolution.preference {
+        case .automatic:
+          break
+        case .named(_, fallback: false):
+          process.output.status(.strictInterfaceUnavailable)
+          return .unavailable
+        case .named(_, fallback: true):
+          process.output.status(.chosenInterfaceNotApplied)
+        }
+      }
+      return await ClientMain.run(arguments, process: process)
+    case .command(let value):
+      command = value
+    }
+    // The settings file accepts only the effective user's files; as root that is root's.
+    guard process.effectiveUserID != 0 else {
+      process.output.error(ClientTrustText.rootUnsupported)
+      return .failure
+    }
+    switch command {
+    case .interfaces:
+      guard let list = interfaces.catalog() else {
+        process.output.error(ClientInterfaceText.catalogUnavailable)
+        return .failure
+      }
+      if !list.isEmpty { process.output.message(ClientInterfaceText.list(list)) }
+      return .success
+    case .settingsShow:
+      // `file=` tells the GUI that a refused or unreadable file is not the same as automatic,
+      // so it never overwrites the stored choice by mistake.
+      switch ClientInterfaceResolution.stored(interfaces.readSettings()) {
+      case .noFile:
+        process.output.message(ClientInterfaceText.show(.automatic, kind: nil, file: .missing))
+      case .stored(let preference, let kind):
+        process.output.message(ClientInterfaceText.show(preference, kind: kind, file: .ok))
+      case .refused:
+        process.output.error(ClientStatus.interfaceSettingsRefused.text)
+        process.output.message(
+          ClientInterfaceText.show(.unusableSettingsFile, kind: nil, file: .refused))
+      case .unreadable:
+        process.output.error(ClientStatus.interfaceSettingsUnreadable.text)
+        process.output.message(
+          ClientInterfaceText.show(.unusableSettingsFile, kind: nil, file: .unreadable))
+      }
+      return .success
+    case .settingsSetInterface(let preference):
+      var kind: LinuxNetworkInterfaceKind?
+      if let name = preference.name {
+        kind = interfaces.catalog()?.first { $0.name == name.rawValue }?.kind
+      }
+      let record = LinuxClientSettingsRecord(
+        interface: preference.name?.rawValue, strict: preference.isStrict, interfaceKind: kind)
+      guard interfaces.writeSettings(record) else {
+        process.output.error(ClientInterfaceText.saveFailed)
+        return .configurationUnusable
+      }
+      process.output.message(ClientInterfaceText.saved)
+      return .success
+    }
   }
 }
 

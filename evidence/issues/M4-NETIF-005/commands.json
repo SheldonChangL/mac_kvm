@@ -1,0 +1,244 @@
+{
+  "schemaVersion": 1,
+  "issue": "M4-NETIF-005",
+  "githubIssue": 383,
+  "baseCommit": "d33cdc1b3aeae731958a3e1174b55c07d072c0a1",
+  "sourceCommit": "c6432d940a2494b62e1675cd2fff3583eb02fe9d",
+  "round2SourceCommit": "a9edd6e4ee4d8a8731311620629e7a239e65894f",
+  "round3Note": "Round 3 addresses the PR #395 re-reviews (Tier C N1: 169.254/16 is not an address; security R2: tentative and DAD-failed IPv6 excluded). The r3-* runs used the working tree committed unchanged as sourceCommit; r2-* entries ran at round2SourceCommit; the test reports are the round-3 ones.",
+  "round1SourceCommit": "e29dd6ec4e0d66de70eae07e3f43c65c7b895b25",
+  "date": "2026-12-01",
+  "round2Note": "Round 2 addresses the PR #395 Tier C and security reviews (M1-M3, L1-L4, F1, F4, F5). The r2-* runs used the working tree committed unchanged as sourceCommit; the round-1 entries below ran at round1SourceCommit, and their test reports were replaced by the round-2 reports.",
+  "note": "Run by the implementing agent (Claude Opus). The GREEN runs used the working tree that was then committed unchanged as sourceCommit, except the make-verify and Linux GREEN runs noted below. The Linux runs mirror the Makefile's VERIFY_LINUX_SCRIPT in the pinned image natively on linux/arm64; `make verify-linux` itself forces --platform linux/amd64 and was not used. Paths masked.",
+  "commands": [
+    {
+      "name": "r3-mutations",
+      "command": "3 mutations of LinuxNetworkInterfaceCatalog.swift, each followed by swift build --build-tests and swift test --filter 'LinuxClientSettingsStoreTests|LinuxNetworkInterfaceCatalogTests|LinuxClientInterface', then restored (linux/arm64)",
+      "startedAt": "2026-12-01T03:26:25Z",
+      "endedAt": "2026-12-01T03:28:17Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "169.254 counts as routable => exit 1, failed with 4 issues (killed)\ntentative/DAD-failed flags ignored => exit 1, failed with 4 issues (killed)\nfe80::/10 prefix check removed => exit 1, failed with 1 issue (killed)",
+      "note": "The bounds cover the whole container run, including the r3 Linux entries below."
+    },
+    {
+      "name": "r3-linux-root-tests",
+      "command": "swift build --build-tests && swift test --skip-build --xunit-output linux-xunit.xml (uid 0)",
+      "startedAt": "2026-12-01T03:26:25Z",
+      "endedAt": "2026-12-01T03:28:17Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "Test run with 627 tests in 62 suites passed\nnew suites alone (uid 0): Test run with 48 tests in 4 suites passed",
+      "report": "tests/linux-arm64-xunit-swift-testing.xml"
+    },
+    {
+      "name": "r3-linux-x11-tests-xvfb",
+      "command": "MACKVM_X11_TESTS=1 xvfb-run ... swift test --skip-build --filter LinuxPlatformTests",
+      "startedAt": "2026-12-01T03:26:25Z",
+      "endedAt": "2026-12-01T03:28:17Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "Test run with 195 tests in 22 suites passed",
+      "report": "tests/linux-arm64-x11-xunit-swift-testing.xml"
+    },
+    {
+      "name": "r3-linux-new-suites-non-root",
+      "command": "MacKVMPackageTests.xctest --testing-library swift-testing --filter 'LinuxClientSettingsStoreTests|LinuxNetworkInterfaceCatalogTests|LinuxClientInterface' (as uid 1500)",
+      "startedAt": "2026-12-01T03:26:25Z",
+      "endedAt": "2026-12-01T03:28:17Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "uid 1500\nTest \"as root: files really chowned to another uid are refused (the reader is uid 0)\" skipped\nTest run with 48 tests in 4 suites passed",
+      "report": "tests/linux-arm64-nonroot-xunit-swift-testing.xml"
+    },
+    {
+      "name": "r3-make-verify",
+      "command": "make verify",
+      "startedAt": "2026-12-01T03:26:30Z",
+      "endedAt": "2026-12-01T03:28:51Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "24 gates PASSED"
+    },
+    {
+      "name": "r3-swift-test-macos",
+      "command": "swift test --xunit-output evidence/issues/M4-NETIF-005/tests/macos-xunit.xml",
+      "startedAt": "2026-12-01T03:29:01Z",
+      "endedAt": "2026-12-01T03:29:14Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "Test run with 389 tests in 33 suites passed",
+      "report": "tests/macos-xunit-swift-testing.xml"
+    },
+    {
+      "name": "r2-linux-build-failure",
+      "command": "swift build --build-tests (linux/arm64)",
+      "startedAt": "2026-12-01T03:07:57Z",
+      "endedAt": "2026-12-01T03:08:25Z",
+      "exitCode": 1,
+      "expectedFailure": false,
+      "stdout": "LinuxNetworkInterfaceCatalogTests.swift: error: expect a compile-time constant literal (a concatenated @Test display name)",
+      "note": "Fixed by a literal display name; the runs below include the fix."
+    },
+    {
+      "name": "r2-linux-root-tests",
+      "command": "swift build --build-tests && swift test --skip-build --xunit-output linux-xunit.xml (uid 0)",
+      "startedAt": "2026-12-01T03:08:52Z",
+      "endedAt": "2026-12-01T03:10:15Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "Test run with 625 tests in 62 suites passed",
+      "report": "tests/linux-arm64-xunit-swift-testing.xml",
+      "note": "New suites: LinuxClientSettingsStoreTests 25, LinuxNetworkInterfaceCatalogTests 7, LinuxClientInterfaceCommandLineTests 5, LinuxClientInterfaceSettingsTests 9 (parameterized tests count once). The bounds cover the whole container run, including the entries below up to the CLI smoke."
+    },
+    {
+      "name": "r2-linux-x11-tests-xvfb",
+      "command": "MACKVM_X11_TESTS=1 xvfb-run ... swift test --skip-build --filter LinuxPlatformTests --xunit-output linux-x11-xunit.xml",
+      "startedAt": "2026-12-01T03:08:52Z",
+      "endedAt": "2026-12-01T03:10:15Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "Test run with 193 tests in 22 suites passed",
+      "report": "tests/linux-arm64-x11-xunit-swift-testing.xml"
+    },
+    {
+      "name": "r2-linux-package-tests",
+      "command": "swift test --package-path Packages/KVMContracts; swift test --package-path Packages/BarrierCompatibility",
+      "startedAt": "2026-12-01T03:08:52Z",
+      "endedAt": "2026-12-01T03:10:15Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "KVMContracts: Test run with 118 tests in 2 suites passed\nBarrierCompatibility: Test run with 374 tests in 15 suites passed"
+    },
+    {
+      "name": "r2-linux-cli-smoke-non-root",
+      "command": "mackvm-client interfaces | settings show | set-interface lo --strict | show | auto --strict | -x | show (0666) | show (corrupt) | set-interface --strict -- lo | show (0644) | connect (file strict) | connect --interface=lo --strict-interface | set-interface with an unusable XDG_CONFIG_HOME",
+      "startedAt": "2026-12-01T03:08:52Z",
+      "endedAt": "2026-12-01T03:10:15Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "interfaces: 11 lines incl. 'lo\\tloopback\\tup', 'eth0\\tvirtual\\tup'; exit 0\nshow: ... file=missing; exit 0\nset lo --strict: exit 0; 700/600; {\"interface\":\"lo\",\"interfaceKind\":\"loopback\",\"strict\":true}\nshow: interface=lo kind=loopback strict=true file=ok\nauto --strict: 64; -x: 64\nshow (0666): refused line on stderr, file=refused; exit 0\nshow (corrupt): unreadable line on stderr, file=unreadable; exit 0\nset --strict -- lo: exit 0\nshow (0644): file=refused; exit 0\nconnect (file strict): 'strict interface selection is not available in this build; not connecting'; exit 69\nconnect (flag strict): same line; exit 69\nset (unusable directory): exit 78",
+      "note": "Debug build run as a fresh non-root user; connect targets 127.0.0.1:1 and exits before any network or X11 work."
+    },
+    {
+      "name": "r2-linux-new-suites-non-root",
+      "command": "MacKVMPackageTests.xctest --testing-library swift-testing --filter 'LinuxClientSettingsStoreTests|LinuxNetworkInterfaceCatalogTests|LinuxClientInterface' (as uid 1500)",
+      "startedAt": "2026-12-01T03:10:37Z",
+      "endedAt": "2026-12-01T03:10:44Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "uid 1500\nTest \"as root: files really chowned to another uid are refused (the reader is uid 0)\" skipped: \"needs root to chown; the hook-based tests cover non-root runs\"\nTest run with 46 tests in 4 suites passed",
+      "report": "tests/linux-arm64-nonroot-xunit-swift-testing.xml",
+      "note": "Review M2. The test binary built by r2-linux-root-tests, run directly: `swift test` as non-root could not take the scratch lock."
+    },
+    {
+      "name": "r2-make-verify",
+      "command": "make verify",
+      "startedAt": "2026-12-01T03:09:03Z",
+      "endedAt": "2026-12-01T03:11:17Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "24 gates PASSED (manifest, docs-check, architecture-check, code-quality incl. swift format lint --strict and swift test -warnings-as-errors, tool/evidence tests, package tests, repository-contract-tests, native-arm64-build)"
+    },
+    {
+      "name": "r2-swift-test-macos",
+      "command": "swift test --xunit-output evidence/issues/M4-NETIF-005/tests/macos-xunit.xml",
+      "startedAt": "2026-12-01T03:11:21Z",
+      "endedAt": "2026-12-01T03:11:35Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "Test run with 389 tests in 33 suites passed",
+      "report": "tests/macos-xunit-swift-testing.xml"
+    },
+    {
+      "name": "red-build-linux",
+      "command": "swift build --build-tests (new tests; LinuxNetworkInterfaceCatalog.swift and LinuxClientSettingsStore.swift removed; ClientConfiguration/ClientReport/main.swift from baseCommit)",
+      "startedAt": "2026-12-01T02:31:41Z",
+      "endedAt": "2026-12-01T02:44:44Z",
+      "exitCode": 1,
+      "expectedFailure": true,
+      "stdout": "error: cannot find 'LinuxClientSettingsRecord' (46)\nerror: cannot find 'LinuxNetworkInterfaceCatalog' (16)\nerror: cannot find 'LinuxNetworkInterface' (10)\nerror: cannot find type 'LinuxClientSettingsStore' (4)\nerror: cannot find type 'LinuxClientSettingsObject' (4)\nerror: cannot find 'LinuxClientSettingsEnvironment' (4)\nerror: cannot find 'LinuxClientSettingsStore' (2)",
+      "note": "RED for LinuxClientSettingsStoreTests and LinuxNetworkInterfaceCatalogTests. The LinuxPlatformTests target fails first, so the integration tests' RED (ClientCommandLine, ClientInterfaceResolution) was not reached by this build. Excerpt; counts from grep | sort | uniq -c."
+    },
+    {
+      "name": "linux-green-first-attempt",
+      "command": "swift build --build-tests (linux/arm64)",
+      "startedAt": "2026-12-01T02:44:52Z",
+      "endedAt": "2026-12-01T02:47:58Z",
+      "exitCode": 1,
+      "expectedFailure": false,
+      "stdout": "LinuxClientSettingsStore.swift: error: use of 'read' refers to instance method rather than global function 'read' in module 'SwiftGlibc' (and the same for 'write')",
+      "note": "Fixed by calling Glibc.read and Glibc.write; the runs below include the fix."
+    },
+    {
+      "name": "linux-build-and-root-tests",
+      "command": "swift build --build-tests --scratch-path /scratch && swift test --skip-build --scratch-path /scratch --xunit-output linux-xunit.xml",
+      "startedAt": "2026-12-01T02:48:14Z",
+      "endedAt": "2026-12-01T02:50:31Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "Test run with 619 tests in 62 suites passed",
+      "report": "tests/linux-arm64-xunit-swift-testing.xml",
+      "note": "New suites in the report: LinuxClientSettingsStoreTests 23, LinuxNetworkInterfaceCatalogTests 6, LinuxClientInterfaceCommandLineTests 5, LinuxClientInterfaceSettingsTests 6 (parameterized tests count once). foreignOwnerChowned ran as uid 0 and was not skipped. endedAt covers the whole container run below."
+    },
+    {
+      "name": "linux-x11-tests-xvfb",
+      "command": "MACKVM_X11_TESTS=1 xvfb-run -a -s \"-screen 0 1600x900x24 +extension RANDR\" swift test --skip-build --filter LinuxPlatformTests --xunit-output linux-x11-xunit.xml",
+      "startedAt": "2026-12-01T02:48:14Z",
+      "endedAt": "2026-12-01T02:50:31Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "Test run with 190 tests in 22 suites passed",
+      "report": "tests/linux-arm64-x11-xunit-swift-testing.xml"
+    },
+    {
+      "name": "linux-package-tests",
+      "command": "swift test --package-path Packages/KVMContracts; swift test --package-path Packages/BarrierCompatibility",
+      "startedAt": "2026-12-01T02:48:14Z",
+      "endedAt": "2026-12-01T02:50:31Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "KVMContracts: Test run with 118 tests in 2 suites passed\nBarrierCompatibility: Test run with 374 tests in 15 suites passed"
+    },
+    {
+      "name": "linux-cli-smoke-non-root",
+      "command": "mackvm-client interfaces | settings show | settings set-interface lo --strict | settings show | set-interface auto --strict | set-interface -x | show after chmod 666 | show after writing '{'",
+      "startedAt": "2026-12-01T02:48:14Z",
+      "endedAt": "2026-12-01T02:50:31Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "interfaces: 11 lines incl. 'lo\\tloopback\\tup' and 'eth0\\tvirtual\\tup'; exit 0\nshow: interface= kind= strict=false; exit 0\nset-interface lo --strict: exit 0; mackvm 700, client-settings.json 600; content {\"interface\":\"lo\",\"interfaceKind\":\"loopback\",\"strict\":true}\nshow: interface=lo kind=loopback strict=true; exit 0\nset-interface auto --strict: exit 64\nset-interface -x: exit 64\nshow (0666): 'interface settings refused: unsafe file' then automatic fields; exit 0\nshow (corrupt): 'interface settings unreadable; using automatic selection' then automatic fields; exit 0",
+      "note": "Debug build of the product, run as a fresh non-root user in the container."
+    },
+    {
+      "name": "swift-test-macos",
+      "command": "swift test --xunit-output evidence/issues/M4-NETIF-005/tests/macos-xunit.xml",
+      "startedAt": "2026-12-01T02:35:29Z",
+      "endedAt": "2026-12-01T02:35:59Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "Test run with 389 tests in 33 suites passed",
+      "report": "tests/macos-xunit-swift-testing.xml",
+      "note": "The new code is Linux-only; this run shows the macOS build is unaffected. Run before the Glibc.read/write fix, which touches a Linux-only file."
+    },
+    {
+      "name": "make-verify",
+      "command": "make verify",
+      "startedAt": "2026-12-01T02:36:39Z",
+      "endedAt": "2026-12-01T02:42:42Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "manifest-validation, docs-check, architecture-check, code-quality (swift format lint --strict, swift test -warnings-as-errors), tool and evidence tests, swift-package-test KVMContracts/MacPlatform/BarrierCompatibility, repository-contract-tests, swift-test-targets, native-arm64-build: all PASSED",
+      "note": "A first run at 02:36:06Z failed code-quality on swift-format line lengths in the new files; they were formatted and this run passed. Run before the Glibc.read/write fix; swift format lint --strict on the fixed file passed afterwards."
+    },
+    {
+      "name": "docs-and-architecture-check",
+      "command": "make docs-check; make architecture-check",
+      "startedAt": "2026-12-01T02:34:00Z",
+      "endedAt": "2026-12-01T02:34:05Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "docs check OK\narchitecture check OK"
+    }
+  ]
+}

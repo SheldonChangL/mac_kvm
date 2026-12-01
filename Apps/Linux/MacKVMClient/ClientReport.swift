@@ -1,5 +1,6 @@
 import Foundation
 import KVMContracts
+import KVMCore
 import LinuxPlatform
 
 // M4-020-FOLLOWUP-001: what `mackvm-client` prints.
@@ -29,6 +30,14 @@ enum ClientStatus: Equatable, Sendable {
   case stopped(CoreErrorCode)
   case trustStoreUnavailable
   case shutdownTimedOut
+  /// M4-NETIF-005: the settings file has an unsafe owner, mode, type or size; automatic.
+  case interfaceSettingsRefused
+  /// M4-NETIF-005: the settings file is not the format or names no valid interface; automatic.
+  case interfaceSettingsUnreadable
+  /// M4-NETIF-005, until M4-NETIF-007: a strict preference cannot be enforced; exit 69.
+  case strictInterfaceUnavailable
+  /// M4-NETIF-005, until M4-NETIF-007: a named preference that may fall back is not applied.
+  case chosenInterfaceNotApplied
 
   var text: String {
     switch self {
@@ -51,6 +60,14 @@ enum ClientStatus: Equatable, Sendable {
     case .trustStoreUnavailable:
       "the trust store is unusable: its directory must be a private 0700 directory owned by you"
         + " below an existing configuration directory"
+    // The two texts of the ADR's status vocabulary (M4-NETIF-001); never a name or index.
+    case .interfaceSettingsRefused: "interface settings refused: unsafe file"
+    case .interfaceSettingsUnreadable: "interface settings unreadable; using automatic selection"
+    // Interim texts until M4-NETIF-007 binds the connection; fixed, never a name.
+    case .strictInterfaceUnavailable:
+      "strict interface selection is not available in this build; not connecting"
+    case .chosenInterfaceNotApplied:
+      "the chosen interface is not applied in this build; connecting automatically"
     }
   }
 
@@ -116,6 +133,46 @@ enum ClientReport {
     case .internalFailure(let value): "internal." + value.rawValue
     }
   }
+}
+
+/// The output of `interfaces` and `settings` (M4-NETIF-005). Interface names appear here on
+/// purpose, as the ADR allows for the catalog and the settings commands; status lines and logs
+/// never carry them.
+enum ClientInterfaceText {
+  /// One `name<TAB>kind<TAB>state` line per interface, in catalog order. A stable contract for
+  /// the zenity GUI (M4-NETIF-009); there is no `--json` form.
+  static func list(_ interfaces: [LinuxNetworkInterface]) -> String {
+    interfaces.map { "\($0.name)\t\($0.kind.rawValue)\t\($0.state.rawValue)" }
+      .joined(separator: "\n")
+  }
+
+  /// The state of the settings file for `settings show`'s `file=` field.
+  enum FileState: String {
+    case ok
+    case missing
+    case refused
+    case unreadable
+  }
+
+  /// Four fixed fields: `interface=` (empty for automatic), `kind=` (empty when none is
+  /// stored), `strict=true|false` and `file=ok|missing|refused|unreadable`. With a refused or
+  /// unreadable file the first three are the automatic values in effect, not the stored ones.
+  static func show(
+    _ preference: InterfacePreference, kind: LinuxNetworkInterfaceKind?, file: FileState
+  ) -> String {
+    """
+    interface=\(preference.name?.rawValue ?? "")
+    kind=\(preference.name == nil ? "" : kind?.rawValue ?? "")
+    strict=\(preference.isStrict)
+    file=\(file.rawValue)
+    """
+  }
+
+  static let saved = "saved; the client uses it from its next start"
+  static let saveFailed =
+    "the interface settings were not saved: the mackvm directory must be a private 0700"
+    + " directory owned by you below an existing configuration directory"
+  static let catalogUnavailable = "the interface list is unavailable"
 }
 
 /// The deliberate trust texts (plan a.7). Fingerprints appear here on purpose; hosts do not,
