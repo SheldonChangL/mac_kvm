@@ -1,5 +1,6 @@
 import Foundation
 import KVMContracts
+import KVMCore
 import LinuxPlatform
 
 // M4-020-FOLLOWUP-001: what `mackvm-client` prints.
@@ -29,6 +30,10 @@ enum ClientStatus: Equatable, Sendable {
   case stopped(CoreErrorCode)
   case trustStoreUnavailable
   case shutdownTimedOut
+  /// M4-NETIF-005: the settings file has an unsafe owner, mode, type or size; automatic.
+  case interfaceSettingsRefused
+  /// M4-NETIF-005: the settings file is not the format or names no valid interface; automatic.
+  case interfaceSettingsUnreadable
 
   var text: String {
     switch self {
@@ -51,6 +56,9 @@ enum ClientStatus: Equatable, Sendable {
     case .trustStoreUnavailable:
       "the trust store is unusable: its directory must be a private 0700 directory owned by you"
         + " below an existing configuration directory"
+    // The two texts of the ADR's status vocabulary (M4-NETIF-001); never a name or index.
+    case .interfaceSettingsRefused: "interface settings refused: unsafe file"
+    case .interfaceSettingsUnreadable: "interface settings unreadable; using automatic selection"
     }
   }
 
@@ -116,6 +124,33 @@ enum ClientReport {
     case .internalFailure(let value): "internal." + value.rawValue
     }
   }
+}
+
+/// The output of `interfaces` and `settings` (M4-NETIF-005). Interface names appear here on
+/// purpose, as the ADR allows for the catalog and the settings commands; status lines and logs
+/// never carry them.
+enum ClientInterfaceText {
+  /// One `name<TAB>kind<TAB>state` line per interface, in catalog order.
+  static func list(_ interfaces: [LinuxNetworkInterface]) -> String {
+    interfaces.map { "\($0.name)\t\($0.kind.rawValue)\t\($0.state.rawValue)" }
+      .joined(separator: "\n")
+  }
+
+  /// Three fixed fields: `interface=` (empty for automatic), `kind=` (empty when none is
+  /// stored) and `strict=true|false`.
+  static func show(_ preference: InterfacePreference, kind: LinuxNetworkInterfaceKind?) -> String {
+    """
+    interface=\(preference.name?.rawValue ?? "")
+    kind=\(preference.name == nil ? "" : kind?.rawValue ?? "")
+    strict=\(preference.isStrict)
+    """
+  }
+
+  static let saved = "saved; the client uses it from its next start"
+  static let saveFailed =
+    "the interface settings were not saved: the mackvm directory must be a private 0700"
+    + " directory owned by you below an existing configuration directory"
+  static let catalogUnavailable = "the interface list is unavailable"
 }
 
 /// The deliberate trust texts (plan a.7). Fingerprints appear here on purpose; hosts do not,
