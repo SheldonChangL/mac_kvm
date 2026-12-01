@@ -307,6 +307,7 @@ M4-NETIF-007 tests; the meanings are:
 | Client | the chosen interface is missing; connecting automatically for this attempt |
 | Client | the chosen interface failed 3 times; connecting automatically until a session established this way ends |
 | Client | strict: waiting for the chosen interface |
+| Client | the chosen interface cannot be applied: the kernel refused to bind to it (`EPERM`, Linux before 5.7; added by M4-NETIF-007, owner decision O1 on PR #398) |
 | Client | interface settings refused: unsafe file |
 | Client | interface settings unreadable; using automatic selection |
 

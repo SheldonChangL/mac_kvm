@@ -34,10 +34,17 @@ enum ClientStatus: Equatable, Sendable {
   case interfaceSettingsRefused
   /// M4-NETIF-005: the settings file is not the format or names no valid interface; automatic.
   case interfaceSettingsUnreadable
-  /// M4-NETIF-005, until M4-NETIF-007: a strict preference cannot be enforced; exit 69.
-  case strictInterfaceUnavailable
-  /// M4-NETIF-005, until M4-NETIF-007: a named preference that may fall back is not applied.
-  case chosenInterfaceNotApplied
+  /// M4-NETIF-007: this attempt is bound to the chosen interface.
+  case interfaceChosen
+  /// M4-NETIF-007: the chosen interface is missing; this attempt connects automatically.
+  case interfaceMissing
+  /// M4-NETIF-007: three counted failures; automatic until a session established this way ends.
+  case interfaceFallback
+  /// M4-NETIF-007: strict, and the chosen interface is missing; the attempt fails and waits.
+  case interfaceStrictWaiting
+  /// M4-NETIF-007: the kernel refused `SO_BINDTOIFINDEX` (`EPERM`, Linux before 5.7); the
+  /// attempt still uses the interface and fails as a counted connect failure.
+  case interfaceBindingNotPermitted
 
   var text: String {
     switch self {
@@ -60,14 +67,19 @@ enum ClientStatus: Equatable, Sendable {
     case .trustStoreUnavailable:
       "the trust store is unusable: its directory must be a private 0700 directory owned by you"
         + " below an existing configuration directory"
-    // The two texts of the ADR's status vocabulary (M4-NETIF-001); never a name or index.
+    // The texts of the ADR's client status vocabulary (M4-NETIF-001); never a name, index or
+    // address. The last one is the distinct status M4-NETIF-006 handed to M4-NETIF-007.
     case .interfaceSettingsRefused: "interface settings refused: unsafe file"
     case .interfaceSettingsUnreadable: "interface settings unreadable; using automatic selection"
-    // Interim texts until M4-NETIF-007 binds the connection; fixed, never a name.
-    case .strictInterfaceUnavailable:
-      "strict interface selection is not available in this build; not connecting"
-    case .chosenInterfaceNotApplied:
-      "the chosen interface is not applied in this build; connecting automatically"
+    case .interfaceChosen: "connecting through the chosen interface"
+    case .interfaceMissing:
+      "the chosen interface is missing; connecting automatically for this attempt"
+    case .interfaceFallback:
+      "the chosen interface failed 3 times; connecting automatically until a session established"
+        + " this way ends"
+    case .interfaceStrictWaiting: "strict: waiting for the chosen interface"
+    case .interfaceBindingNotPermitted:
+      "the chosen interface cannot be applied: the kernel refused to bind to it"
     }
   }
 
@@ -84,6 +96,88 @@ protocol ClientOutput: Sendable {
   func message(_ text: String)
   /// A usage or startup error.
   func error(_ text: String)
+}
+
+/// Mirrors the status lines into the status file (M4-NETIF-007): each line that names a
+/// connection or interface state updates that field, and the file is rewritten when the record
+/// changes. Lines and the file use the same closed vocabulary; neither carries a name. When the
+/// file cannot be written (an unsafe `XDG_RUNTIME_DIR`), the lines still go out.
+final class ClientStatusFileOutput: ClientOutput, @unchecked Sendable {
+  private let inner: any ClientOutput
+  private let file: LinuxClientStatusFile
+  private let lock = NSLock()
+  private var record = LinuxClientStatusRecord(connection: .starting, interface: .automatic)
+  private var written: LinuxClientStatusRecord?
+  private var shuttingDown = false
+
+  init(inner: any ClientOutput, file: LinuxClientStatusFile) {
+    self.inner = inner
+    self.file = file
+  }
+
+  func status(_ status: ClientStatus) {
+    inner.status(status)
+    // Under the lock, so two lines never write their records out of order.
+    lock.withLock {
+      // Once the process is shutting down, the lines its cleanup still prints (a session that
+      // ends, a reconnect that never comes) do not move the state away from stopped.
+      if !shuttingDown, let connection = Self.connection(for: status) {
+        record.connection = connection
+      }
+      if Self.endsProcess(status) {
+        shuttingDown = true
+        record.connection = .stopped
+      }
+      if let interface = Self.interface(for: status) { record.interface = interface }
+      guard record != written else { return }
+      if file.write(record) { written = record }
+    }
+  }
+
+  func message(_ text: String) { inner.message(text) }
+  func error(_ text: String) { inner.error(text) }
+
+  /// The lines after which the process only shuts down and exits. `stopped(code)` is not one:
+  /// an interactive trust decision can still connect again after it.
+  static func endsProcess(_ status: ClientStatus) -> Bool {
+    switch status {
+    case .stopping, .displayLost, .shutdownTimedOut: true
+    default: false
+    }
+  }
+
+  /// The connection state a line reports, if any.
+  static func connection(for status: ClientStatus) -> LinuxClientConnectionState? {
+    switch status {
+    case .starting: .starting
+    case .connecting: .connecting
+    case .connected: .connected
+    case .connectionEnded, .waitingToReconnect, .resumed: .reconnecting
+    case .stopping, .stopped, .displayLost, .shutdownTimedOut: .stopped
+    case .screenActive, .screenInactive, .networkAvailable, .cleanup, .injectionFailed,
+      .trustStoreUnavailable, .interfaceSettingsRefused, .interfaceSettingsUnreadable,
+      .interfaceChosen, .interfaceMissing, .interfaceFallback, .interfaceStrictWaiting,
+      .interfaceBindingNotPermitted:
+      nil
+    }
+  }
+
+  /// The interface state a line reports, if any.
+  static func interface(for status: ClientStatus) -> LinuxClientInterfaceState? {
+    switch status {
+    case .interfaceSettingsRefused: .settingsRefused
+    case .interfaceSettingsUnreadable: .settingsUnreadable
+    case .interfaceChosen: .chosenInterface
+    case .interfaceMissing: .chosenInterfaceMissing
+    case .interfaceFallback: .fallbackAfterFailures
+    case .interfaceStrictWaiting: .strictWaiting
+    case .interfaceBindingNotPermitted: .bindingNotPermitted
+    case .starting, .connecting, .connected, .screenActive, .screenInactive, .connectionEnded,
+      .waitingToReconnect, .resumed, .networkAvailable, .cleanup, .injectionFailed, .displayLost,
+      .stopping, .stopped, .trustStoreUnavailable, .shutdownTimedOut:
+      nil
+    }
+  }
 }
 
 /// Standard output and standard error, written on one serial queue so a slow terminal never
@@ -167,6 +261,42 @@ enum ClientInterfaceText {
     file=\(file.rawValue)
     """
   }
+
+  /// `mackvm-client status` (M4-NETIF-007): two fixed lines, `connection: <text>` and
+  /// `interface: <text>`, for the zenity GUI (M4-NETIF-009), which matches them exactly.
+  static func status(_ record: LinuxClientStatusRecord) -> String {
+    "connection: " + connectionText(record.connection) + "\ninterface: "
+      + interfaceText(record.interface)
+  }
+
+  static func connectionText(_ state: LinuxClientConnectionState) -> String {
+    switch state {
+    case .starting: ClientStatus.starting.text
+    case .connecting: ClientStatus.connecting.text
+    case .connected: ClientStatus.connected.text
+    case .reconnecting: "reconnecting"
+    case .stopped: "stopped"
+    }
+  }
+
+  static func interfaceText(_ state: LinuxClientInterfaceState) -> String {
+    switch state {
+    case .automatic: "automatic selection"
+    case .chosenInterface: ClientStatus.interfaceChosen.text
+    case .chosenInterfaceMissing: ClientStatus.interfaceMissing.text
+    case .fallbackAfterFailures: ClientStatus.interfaceFallback.text
+    case .strictWaiting: ClientStatus.interfaceStrictWaiting.text
+    case .bindingNotPermitted: ClientStatus.interfaceBindingNotPermitted.text
+    case .settingsRefused: ClientStatus.interfaceSettingsRefused.text
+    case .settingsUnreadable: ClientStatus.interfaceSettingsUnreadable.text
+    }
+  }
+
+  static let statusAbsent = "no status: the client has not written one"
+  static let statusRefused =
+    "status refused: the runtime directory or the status file is not private to you"
+  static let statusUnreadable = "status unreadable"
+  static let statusBusy = "status busy: try again"
 
   static let saved = "saved; the client uses it from its next start"
   static let saveFailed =

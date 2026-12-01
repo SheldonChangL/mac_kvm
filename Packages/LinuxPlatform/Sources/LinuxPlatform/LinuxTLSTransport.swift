@@ -345,7 +345,7 @@ package final class LinuxTLSTransport: Transport, @unchecked Sendable {
     do {
       try await channel.writeAndFlush(ByteBuffer(bytes: data)).get()
     } catch {
-      let failure = Self.mapped(error, phase: .write)
+      let failure = Self.afterConnected(Self.mapped(error, phase: .write))
       guard terminate(.failed(failure)) else { throw Self.closedFailure }
       throw failure
     }
@@ -548,6 +548,20 @@ package final class LinuxTLSTransport: Transport, @unchecked Sendable {
     default:
       // Includes `transport(.unavailable)` and `transport(.refused)`.
       return networkFailure(.transport(.disconnected))
+    }
+  }
+
+  /// Keeps a read or write failure of an established connection (after the TLS handshake,
+  /// before or during the Barrier hello) out of the connect-phase codes the client fallback
+  /// counts (M4-NETIF-007, security review L-1 of PR #398): `transport(.unavailable)` and
+  /// `transport(.refused)` become `transport(.disconnected)`. Timeouts keep their read or
+  /// write phase; the retry disposition stays `.backoff`.
+  private static func afterConnected(_ failure: CoreError) -> CoreError {
+    switch failure.code {
+    case .transport(.unavailable), .transport(.refused):
+      return networkFailure(.transport(.disconnected))
+    default:
+      return failure
     }
   }
 
@@ -825,7 +839,7 @@ package final class LinuxTLSTransport: Transport, @unchecked Sendable {
     } else {
       // After the handshake a TLS error (an unclean shutdown, a bad record) is
       // a broken connection, not a trust decision.
-      let failure = Self.mapped(error, phase: .read)
+      let failure = Self.afterConnected(Self.mapped(error, phase: .read))
       if case .security = failure.code {
         terminate(.failed(Self.networkFailure(.transport(.reset))))
       } else {
