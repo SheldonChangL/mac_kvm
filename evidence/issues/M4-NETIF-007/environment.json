@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "issue": "M4-NETIF-007",
+  "githubIssue": 385,
+  "recordedAt": "2026-12-01",
+  "baseCommit": "3990a5e",
+  "buildHost": {
+    "os": "macOS 26.7.3 (25G342)",
+    "architecture": "arm64",
+    "swiftVersion": "Apple Swift version 6.2.3 (swiftlang-6.2.3.3.21 clang-1700.6.3.2)",
+    "swiftFormat": "6.2.3",
+    "dockerEngine": "29.4.0 (Docker Desktop)"
+  },
+  "linuxContainer": {
+    "image": "swift:6.2.3-jammy@sha256:33c73fc133767cdaafde26f0f9967c96ab25ff77618b7df1eabf46140bf2b6e6",
+    "platform": "linux/arm64, native (no --platform linux/amd64)",
+    "kernel": "6.12.76-linuxkit",
+    "capAdd": "none: no --cap-add and no --security-opt in any run",
+    "packages": "libx11-dev libxtst-dev libxrandr-dev libxfixes-dev xvfb xauth openssl (as make verify-linux installs)",
+    "users": "root (uid 0) and a non-root user created in the container (uid 1500)",
+    "addressFamilyEmulation": "tests/restrict-address-families.c installs an unprivileged seccomp filter (after PR_SET_NO_NEW_PRIVS) that makes socket()/socketpair() fail with EAFNOSUPPORT for every family except AF_UNIX, AF_INET and AF_INET6, as the unit's RestrictAddressFamilies does; it only removes abilities",
+    "interfaces": "lo plus the container's single up non-loopback interface (eth0) and several down tunnel interfaces (addresses not recorded)"
+  },
+  "network": "Only in-process servers on 127.0.0.1 inside the container, on ephemeral ports. No port 24800, no external peer, no other machine; the owner's Ubuntu host was not touched."
+}

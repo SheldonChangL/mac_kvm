@@ -318,6 +318,14 @@
       outbox.finish()
       disconnects.append(true)
     }
+
+    /// Ends this end's inbound stream with `code`, as a transport whose connection broke.
+    func fail(_ code: CoreErrorCode) {
+      inbox.finish(
+        throwing: CoreError(
+          code: code, severity: .error, retryDisposition: .backoff,
+          cleanupDisposition: .notRequired))
+    }
   }
 
   /// The client end with the TLS trust step in front: `connect()` asks the evaluator about the
@@ -384,6 +392,11 @@
       }
     }
 
+    /// Whether a sleep of `duration` is registered and waiting for `fire`.
+    func isSleeping(_ duration: Duration) -> Bool {
+      lock.withLock { sleepers.values.contains { $0.duration == duration } }
+    }
+
     func fire(duration: Duration) {
       let due = lock.withLock { () -> [CheckedContinuation<Bool, Never>] in
         let selected = sleepers.filter { $0.value.duration == duration }
@@ -422,22 +435,68 @@
     }
   }
 
-  /// Hands each client transport an in-process server over a loopback pair.
+  /// A transport whose `connect()` fails with `code` (disposition `backoff`) before any byte,
+  /// standing in for a bound attempt that fails in the transport (M4-NETIF-007).
+  private final class FailingEnd: Transport, @unchecked Sendable {
+    let code: CoreErrorCode
+    let incomingBytes = AsyncThrowingStream<Data, any Error> { $0.finish() }
+
+    init(code: CoreErrorCode) {
+      self.code = code
+    }
+
+    func connect() async throws(CoreError) {
+      throw CoreError(
+        code: code, severity: .error, retryDisposition: .backoff, cleanupDisposition: .notRequired)
+    }
+
+    func send(_ data: Data) async throws(CoreError) {
+      throw CoreError(
+        code: .transport(.disconnected), severity: .error, retryDisposition: .backoff,
+        cleanupDisposition: .notRequired)
+    }
+
+    func disconnect() async {}
+  }
+
+  /// Hands each client transport an in-process server over a loopback pair. Records the
+  /// interface binding of every transport; a bound transport can be scripted to fail.
   private final class LoopbackConnector: ClientConnector, @unchecked Sendable {
     let servers = Recorder<ServerSide>()
+    let bindings = Recorder<ClientInterfaceBinding?>()
     let fingerprint: Data
     let screenName: String
     /// When `false`, no server answers: the client's handshake waits.
     var serve = true
+    private let scriptLock = NSLock()
+    private var script: [CoreErrorCode?] = []
+    private var failure: CoreErrorCode?
 
     init(fingerprint: Data, screenName: String) {
       self.fingerprint = fingerprint
       self.screenName = screenName
     }
 
-    func makeTransport(evaluator: @escaping @Sendable (Data) -> LinuxTLSTrustDecision)
-      -> any Transport
-    {
+    /// Bound transports fail with these codes in order (`nil` connects), then with `failure`
+    /// (`nil` connects).
+    func scriptBound(_ codes: [CoreErrorCode?], then failure: CoreErrorCode?) {
+      scriptLock.withLock {
+        script = codes
+        self.failure = failure
+      }
+    }
+
+    func makeTransport(
+      interface binding: ClientInterfaceBinding?,
+      evaluator: @escaping @Sendable (Data) -> LinuxTLSTrustDecision
+    ) -> any Transport {
+      bindings.append(binding)
+      if binding != nil {
+        let code = scriptLock.withLock { () -> CoreErrorCode? in
+          script.isEmpty ? failure : script.removeFirst()
+        }
+        if let code { return FailingEnd(code: code) }
+      }
       let toServer = AsyncThrowingStream<Data, any Error>.makeStream()
       let toClient = AsyncThrowingStream<Data, any Error>.makeStream()
       let serverEnd = LoopbackEnd(incoming: toServer, outgoing: toClient.continuation)
@@ -513,7 +572,12 @@
 
     init(
       trusted: Data? = serverFingerprint, interactive: Bool = false,
-      prompt: @escaping @Sendable () async -> String? = { nil }
+      prompt: @escaping @Sendable () async -> String? = { nil },
+      interface: InterfacePreference = .automatic,
+      resolve: @escaping @Sendable (InterfaceName) -> LinuxInterfaceResolution = { _ in
+        .available(index: 2)
+      },
+      statusFile: LinuxClientStatusFile? = nil
     ) {
       let server = ClientServerAddress(secretHost)!
       store = FakeStore(trusted.map { [server.peerKey: $0] } ?? [:])
@@ -521,12 +585,17 @@
       var settings = ClientRuntimeSettings(
         server: server, screenName: screenName, interactive: interactive)
       settings.clock = clock
+      settings.interface = interface
+      settings.resolveInterface = resolve
+      let output = output
       runtime = ClientRuntime(
         settings: settings,
         backends: ClientBackends(
           injector: injector, screen: screen, clipboard: clipboard, lifecycle: lifecycle,
           geometry: ClientGeometryCache(testGeometry)),
-        connector: connector, trustStore: store, output: output, prompt: prompt)
+        connector: connector, trustStore: store,
+        output: statusFile.map { ClientStatusFileOutput(inner: output, file: $0) } ?? output,
+        prompt: prompt)
     }
 
     func start() -> Task<ClientExitCode, Never> {
@@ -1067,6 +1136,11 @@
     var variables = ["DISPLAY": ":0", "HOME": "/home/u"]
     var euid: uid_t = 1000
     var injectorError: CoreError?
+    /// The interface preference each runtime was started with (M4-NETIF-007).
+    let started = Recorder<InterfacePreference>()
+    var resolveInterface: @Sendable (InterfaceName) -> LinuxInterfaceResolution = { _ in
+      .available(index: 2)
+    }
 
     init(store: FakeStore = FakeStore()) {
       self.store = store
@@ -1091,10 +1165,17 @@
         },
         lifecycle: { FakeLifecycle() })
       let connector = connector
-      return ClientProcess(
+      let started = started
+      var process = ClientProcess(
         variables: variables, effectiveUserID: euid, stdinIsTerminal: false, output: output,
         trustStore: store, connector: { _ in connector }, xlib: xlib, factory: factory,
-        prompt: { nil }, runtimeStarted: { $0.requestTermination(signal: SIGTERM) })
+        prompt: { nil },
+        runtimeStarted: {
+          started.append($0.interfacePreference)
+          $0.requestTermination(signal: SIGTERM)
+        })
+      process.resolveInterface = resolveInterface
+      return process
     }
 
     func run(_ arguments: [String]) async -> ClientExitCode {
@@ -1340,6 +1421,10 @@
       #expect(service["LockPersonality"] == "yes")
       #expect(service["RestrictSUIDSGID"] == "yes")
       #expect(service["RestrictAddressFamilies"] == "AF_UNIX AF_INET AF_INET6")
+      // M4-NETIF-007 (ADR decision 9): the client resolves interfaces without netlink, so the
+      // unit never gains AF_NETLINK; and its ExecStart stays unchanged (no interface flag).
+      #expect(!text.contains("AF_NETLINK"))
+      #expect(!exec.contains("--interface"))
       #expect(service["UMask"] == "0077")
       #expect(service["User"] == nil)
       #expect(
@@ -1491,12 +1576,15 @@
   private final class CountingConnector: ClientConnector, @unchecked Sendable {
     let inner: ClientTLSConnector
     let made = Recorder<Bool>()
+    let bindings = Recorder<ClientInterfaceBinding?>()
     init(inner: ClientTLSConnector) { self.inner = inner }
-    func makeTransport(evaluator: @escaping @Sendable (Data) -> LinuxTLSTrustDecision)
-      -> any Transport
-    {
+    func makeTransport(
+      interface binding: ClientInterfaceBinding?,
+      evaluator: @escaping @Sendable (Data) -> LinuxTLSTrustDecision
+    ) -> any Transport {
       made.append(true)
-      return inner.makeTransport(evaluator: evaluator)
+      bindings.append(binding)
+      return inner.makeTransport(interface: binding, evaluator: evaluator)
     }
   }
 
@@ -1619,10 +1707,11 @@
 
   private let refusedLine = "interface settings refused: unsafe file"
   private let unreadableLine = "interface settings unreadable; using automatic selection"
-  private let strictLine =
-    "strict interface selection is not available in this build; not connecting"
-  private let notAppliedLine =
-    "the chosen interface is not applied in this build; connecting automatically"
+  /// The interim lines of M4-NETIF-005, removed by M4-NETIF-007: no output may contain them.
+  private let interimLines = [
+    "strict interface selection is not available in this build; not connecting",
+    "the chosen interface is not applied in this build; connecting automatically",
+  ]
   private let eth0 = LinuxNetworkInterface(name: "eth0", kind: .wiredEthernet, state: .up)
   private let wlan0 = LinuxNetworkInterface(name: "wlan0", kind: .wifi, state: .down)
 
@@ -1678,6 +1767,8 @@
     lines.append(["settings", "set-interface", ""])
     lines.append(["interfaces", "extra"])
     lines.append(["interfaces", "--json"])
+    lines.append(["status", "extra"])
+    lines.append(["status", "--json"])
     return lines
   }()
 
@@ -1877,16 +1968,21 @@
     }
 
     @Test("connect with --interface= never reads the file; without it the file's line is shown")
-    func connectPrecedence() async {
+    func connectPrecedence() async throws {
+      let name = try #require(InterfaceName("eth0"))
       let store = FakeStore([ClientServerAddress("mac")!.peerKey: serverFingerprint])
-      for flag in ["--interface=eth0", "--interface=auto"] {
+      for (flag, preference) in [
+        ("--interface=eth0", InterfacePreference.named(name, fallback: true)),
+        ("--interface=auto", .automatic),
+      ] {
         let harness = ProcessHarness(store: store)
         let spy = SettingsSpy(.refused)
         #expect(await harness.run(connectLine(flag), interfaces: spy.environment()) == .success)
         #expect(spy.reads == 0)
         #expect(!harness.output.text.contains(refusedLine))
-        // A named preference that may fall back is not applied yet, and says so.
-        #expect(harness.output.text.contains(notAppliedLine) == (flag == "--interface=eth0"))
+        // M4-NETIF-007: the preference reaches the runtime; the interim line is gone.
+        #expect(harness.started.all == [preference])
+        for line in interimLines { #expect(!harness.output.text.contains(line)) }
       }
       for (result, line) in [
         (LinuxClientSettingsReadResult.refused, refusedLine), (.unreadable, unreadableLine),
@@ -1896,45 +1992,47 @@
         #expect(await harness.run(connectLine(), interfaces: spy.environment()) == .success)
         #expect(spy.reads == 1)
         #expect(harness.output.lines.all.first == .status(line))
+        #expect(harness.started.all == [.automatic])
       }
       let harness = ProcessHarness(store: store)
       let spy = SettingsSpy(.loaded(LinuxClientSettingsRecord(interface: "eth0", strict: false)))
       #expect(await harness.run(connectLine(), interfaces: spy.environment()) == .success)
       #expect(spy.reads == 1)
-      #expect(harness.output.lines.all.first == .status(notAppliedLine))
+      #expect(harness.started.all == [.named(name, fallback: true)])
       #expect(!harness.output.text.contains("interface settings"))
+      for line in interimLines { #expect(!harness.output.text.contains(line)) }
     }
 
-    @Test("review M1: strict from the flag or the file refuses to start (69), before any display")
-    func strictFailsClosed() async {
+    @Test("M4-NETIF-007: strict from the flag or the file reaches the runtime as strict")
+    func strictReachesRuntime() async throws {
+      let name = try #require(InterfaceName("eth0"))
       let store = FakeStore([ClientServerAddress("mac")!.peerKey: serverFingerprint])
       let flagged = ProcessHarness(store: store)
       let unread = SettingsSpy(.absent)
       #expect(
         await flagged.run(
           connectLine("--interface=eth0", "--strict-interface"), interfaces: unread.environment())
-          == .unavailable)
+          == .success)
       #expect(unread.reads == 0)
-      #expect(flagged.output.lines.all == [.status(strictLine)])
-      #expect(flagged.xlib.calls.all.isEmpty)
-      #expect(flagged.connector.servers.all.isEmpty)
+      #expect(flagged.started.all == [.named(name, fallback: false)])
+      #expect(!flagged.xlib.calls.all.isEmpty)
 
       let filed = ProcessHarness(store: store)
       let spy = SettingsSpy(.loaded(LinuxClientSettingsRecord(interface: "eth0", strict: true)))
-      #expect(await filed.run(connectLine(), interfaces: spy.environment()) == .unavailable)
-      #expect(filed.output.lines.all == [.status(strictLine)])
-      #expect(filed.xlib.calls.all.isEmpty)
+      #expect(await filed.run(connectLine(), interfaces: spy.environment()) == .success)
+      #expect(filed.started.all == [.named(name, fallback: false)])
 
-      // A flag overrides a strict file: automatic or a fallback name connects.
+      // A flag overrides a strict file.
       let overridden = ProcessHarness(store: store)
       #expect(
         await overridden.run(connectLine("--interface=auto"), interfaces: spy.environment())
           == .success)
       #expect(spy.reads == 1)
-      // The texts are fixed and never carry the name.
-      #expect(ClientStatus.strictInterfaceUnavailable.text == strictLine)
-      #expect(ClientStatus.chosenInterfaceNotApplied.text == notAppliedLine)
-      #expect(!strictLine.contains("eth0") && !notAppliedLine.contains("eth0"))
+      #expect(overridden.started.all == [.automatic])
+      for harness in [flagged, filed, overridden] {
+        for line in interimLines { #expect(!harness.output.text.contains(line)) }
+      }
+      #expect(!ClientConfiguration.usage.contains("does not bind"))
     }
 
     @Test("an unknown or renamed stored kind keeps the interface and shows no kind")
@@ -2043,6 +2141,656 @@
         if case .status(let text) = entry { #expect(!text.contains("eth0")) }
         if case .error(let text) = entry { #expect(!text.contains("eth0")) }
       }
+    }
+  }
+
+  // MARK: - M4-NETIF-007 runtime interface choice, fallback and status file
+
+  private let chosenLine = "connecting through the chosen interface"
+  private let missingLine =
+    "the chosen interface is missing; connecting automatically for this attempt"
+  private let fallbackLine =
+    "the chosen interface failed 3 times; connecting automatically until a session established"
+    + " this way ends"
+  private let strictWaitingLine = "strict: waiting for the chosen interface"
+  private let notPermittedLine =
+    "the chosen interface cannot be applied: the kernel refused to bind to it"
+  private let interfaceLines = [
+    chosenLine, missingLine, fallbackLine, strictWaitingLine, notPermittedLine,
+  ]
+
+  private let chosenName = InterfaceName("eth0")!
+  private let fallbackPreference = InterfacePreference.named(chosenName, fallback: true)
+  private let strictPreference = InterfacePreference.named(chosenName, fallback: false)
+  private let bound = ClientInterfaceBinding(index: 2, strict: false)
+  private let boundStrict = ClientInterfaceBinding(index: 2, strict: true)
+
+  /// A resolver answer the test changes between attempts.
+  private final class ResolutionBox: @unchecked Sendable {
+    private let lock = NSLock()
+    private var current: LinuxInterfaceResolution
+
+    init(_ value: LinuxInterfaceResolution) {
+      current = value
+    }
+
+    var value: LinuxInterfaceResolution {
+      get { lock.withLock { current } }
+      set { lock.withLock { current = newValue } }
+    }
+
+    var resolve: @Sendable (InterfaceName) -> LinuxInterfaceResolution {
+      { _ in self.value }
+    }
+  }
+
+  /// A private 0700 `XDG_RUNTIME_DIR` for the status file, removed when the test ends.
+  private final class RuntimeDirectory: @unchecked Sendable {
+    let base: String
+
+    init() {
+      base =
+        FileManager.default.temporaryDirectory
+        .appendingPathComponent("mackvm-run-\(UUID().uuidString)").path
+      precondition(mkdir(base, 0o700) == 0)
+      precondition(chmod(base, 0o700) == 0)
+    }
+
+    deinit { try? FileManager.default.removeItem(atPath: base) }
+
+    var statusFile: LinuxClientStatusFile {
+      LinuxClientStatusFile(variables: ["XDG_RUNTIME_DIR": base])
+    }
+
+    var record: LinuxClientStatusRecord? {
+      if case .loaded(let record) = statusFile.read() { record } else { nil }
+    }
+
+    var content: String {
+      FileManager.default.contents(atPath: base + "/mackvm-client/status")
+        .map { String(decoding: $0, as: UTF8.self) } ?? ""
+    }
+  }
+
+  /// Ends every backoff wait of `manager` on `clock` until `condition` holds; `false` after
+  /// 20 s. Only a registered sleep of the waiting delay is fired, so no wait is lost.
+  private func drive(
+    _ manager: ReconnectManager, _ clock: ManualClock, until condition: () -> Bool
+  ) async -> Bool {
+    let deadline = ContinuousClock.now + .seconds(20)
+    while !condition() {
+      guard ContinuousClock.now < deadline, !Task.isCancelled else { return false }
+      if case .waiting(_, let delay) = await manager.state, clock.isSleeping(delay) {
+        clock.fire(duration: delay)
+      }
+      try? await Task.sleep(for: .milliseconds(2))
+    }
+    return true
+  }
+
+  extension Harness {
+    /// Drives the backoff until `count` transports were made, and returns their bindings.
+    func attempts(_ count: Int) async throws -> [ClientInterfaceBinding?] {
+      let connector = connector
+      try #require(
+        await drive(runtime.manager, clock) { connector.bindings.all.count >= count },
+        "\(connector.bindings.all.count) of \(count) attempts")
+      return Array(connector.bindings.all.prefix(count))
+    }
+
+    func count(_ line: String) -> Int {
+      output.lines.all.filter { $0 == .status(line) }.count
+    }
+  }
+
+  /// Every frozen code, from the contract enums, so a new case is covered without editing.
+  private let everyCode: [CoreErrorCode] = {
+    var codes: [CoreErrorCode] = []
+    codes += CancellationReason.allCases.map { .cancellation($0) }
+    codes += TimeoutErrorCode.allCases.map { .timeout($0) }
+    codes += TransportErrorCode.allCases.map { .transport($0) }
+    codes += ProtocolErrorCode.allCases.map { .protocolViolation($0) }
+    codes += SecurityErrorCode.allCases.map { .security($0) }
+    codes += PermissionErrorCode.allCases.map { .permission($0) }
+    codes += InputSafetyErrorCode.allCases.map { .inputSafety($0) }
+    codes += ClipboardErrorCode.allCases.map { .clipboard($0) }
+    codes += LifecycleErrorCode.allCases.map { .lifecycle($0) }
+    codes += InternalErrorCode.allCases.map { .internalFailure($0) }
+    return codes
+  }()
+
+  /// The ADR's counting table, written out again with exhaustive switches and no `default`:
+  /// only the three connect-phase codes count.
+  private func countsTowardFallback(_ code: CoreErrorCode) -> Bool {
+    switch code {
+    case .transport(let value):
+      switch value {
+      case .unavailable, .refused: true
+      case .disconnected, .reset, .resourceExhausted: false
+      }
+    case .timeout(let value):
+      switch value {
+      case .connect: true
+      case .handshake, .read, .write, .keepalive, .cleanup: false
+      }
+    case .cancellation(let value):
+      switch value {
+      case .requested, .superseded, .shutdown: false
+      }
+    case .protocolViolation(let value):
+      switch value {
+      case .malformed, .oversized, .unsupportedVersion, .unsupportedMessage, .invariantViolation:
+        false
+      }
+    case .security(let value):
+      switch value {
+      case .identityUnknown, .identityChanged, .identityRevoked, .trustRejected,
+        .secureStorageUnavailable:
+        false
+      }
+    case .permission(let value):
+      switch value {
+      case .accessibilityDenied, .capabilityUnavailable: false
+      }
+    case .inputSafety(let value):
+      switch value {
+      case .cleanupRequired, .cleanupPartial, .cleanupFailed, .localStateRestoreFailed: false
+      }
+    case .clipboard(let value):
+      switch value {
+      case .unsupportedType, .invalidUTF8, .oversized, .loopRejected: false
+      }
+    case .lifecycle(let value):
+      switch value {
+      case .sleep, .wake, .termination, .subsystemUnavailable: false
+      }
+    case .internalFailure(let value):
+      switch value {
+      case .unclassified, .preconditionFailed, .stateInvariantViolation: false
+      }
+    }
+  }
+
+  @Suite(
+    "M4-NETIF-007 Linux client interface fallback", .serialized, .timeLimit(.minutes(1)))
+  struct LinuxClientInterfaceFallbackTests {
+    @Test("automatic binds nothing, prints no interface line, and the status file says so")
+    func automaticBindsNothing() async throws {
+      let directory = RuntimeDirectory()
+      let harness = Harness(statusFile: directory.statusFile)
+      let run = harness.start()
+      _ = try await harness.readyServer(0)
+      #expect(harness.connector.bindings.all == [nil])
+      for line in interfaceLines { #expect(harness.count(line) == 0) }
+      #expect(
+        await within(seconds: 5) {
+          directory.record == LinuxClientStatusRecord(connection: .connected, interface: .automatic)
+        })
+      harness.runtime.requestTermination(signal: SIGTERM)
+      #expect(await finished(run) == .success)
+      #expect(
+        directory.record == LinuxClientStatusRecord(connection: .stopped, interface: .automatic))
+    }
+
+    @Test(
+      "RED: 3 connect failures on the chosen interface, then automatic, connected; the status file shows the fallback"
+    )
+    func fallbackAfterThreeFailures() async throws {
+      let directory = RuntimeDirectory()
+      let harness = Harness(interface: fallbackPreference, statusFile: directory.statusFile)
+      harness.connector.scriptBound([], then: .timeout(.connect))
+      let run = harness.start()
+      #expect(try await harness.attempts(4) == [bound, bound, bound, nil])
+      _ = try await harness.readyServer(0)
+      #expect(harness.count(chosenLine) == 3)
+      #expect(harness.count(fallbackLine) == 1)
+      #expect(
+        await within(seconds: 5) {
+          directory.record
+            == LinuxClientStatusRecord(connection: .connected, interface: .fallbackAfterFailures)
+        })
+      #expect(!directory.content.contains("eth0"))
+      #expect(directory.content.hasPrefix(#"{"schemaVersion":1,"#))
+      for entry in harness.output.lines.all {
+        if case .status(let text) = entry { #expect(!text.contains("eth0")) }
+      }
+      harness.runtime.requestTermination(signal: SIGTERM)
+      #expect(await finished(run) == .success)
+    }
+
+    @Test(
+      "RED: after the fallback session ends, the next attempt uses the chosen interface with a fresh counter"
+    )
+    func returnsAfterSessionEnds() async throws {
+      let harness = Harness(interface: fallbackPreference)
+      harness.connector.scriptBound([], then: .timeout(.connect))
+      let run = harness.start()
+      #expect(try await harness.attempts(4) == [bound, bound, bound, nil])
+      let first = try await harness.readyServer(0)
+
+      // The live session reached by fallback is never dropped to return; it ends on its own.
+      await first.session.close(reason: .userRequested)
+      #expect(try await harness.attempts(5)[4] == bound)
+      // A fresh counter: three more counted failures before the next fallback.
+      #expect(try await harness.attempts(8)[5...] == [bound, bound, nil])
+      _ = try await harness.readyServer(1)
+      #expect(harness.count(fallbackLine) == 2)
+      harness.runtime.requestTermination(signal: SIGTERM)
+      #expect(await finished(run) == .success)
+    }
+
+    @Test(
+      "review F1: a fallback session that ends with an error also returns to the chosen interface",
+      arguments: [CoreErrorCode.transport(.disconnected), .transport(.reset)])
+    func returnsAfterSessionFails(_ code: CoreErrorCode) async throws {
+      let harness = Harness(interface: fallbackPreference)
+      harness.connector.scriptBound([], then: .timeout(.connect))
+      let run = harness.start()
+      #expect(try await harness.attempts(4) == [bound, bound, bound, nil])
+      let first = try await harness.readyServer(0)
+
+      // The connection breaks: the session ends through the attempt's error path.
+      first.client.fail(code)
+      #expect(try await harness.attempts(5)[4] == bound)
+      #expect(harness.output.text.contains("connection ended (\(ClientReport.name(of: code)))"))
+      #expect(try await harness.attempts(8)[5...] == [bound, bound, nil])
+      _ = try await harness.readyServer(1)
+      #expect(harness.count(fallbackLine) == 2)
+      harness.runtime.requestTermination(signal: SIGTERM)
+      #expect(await finished(run) == .success)
+    }
+
+    @Test("O2: a chosen interface that is up without a usable address is automatic at once")
+    func noUsableAddressIsAutomatic() async throws {
+      let resolver = LinuxInterfaceResolver(
+        index: { _ in 2 }, flags: { _ in 0x1 | 0x40 }, hasAddress: { _ in false },
+        bindProbe: { _ in 0 })
+      let harness = Harness(
+        interface: fallbackPreference, resolve: { resolver.resolve($0.rawValue) })
+      let run = harness.start()
+      _ = try await harness.readyServer(0)
+      #expect(harness.connector.bindings.all == [nil])
+      #expect(harness.count(missingLine) == 1)
+      harness.runtime.requestTermination(signal: SIGTERM)
+      #expect(await finished(run) == .success)
+    }
+
+    @Test(
+      "RED: a new ReconnectManager generation (a wake) returns to the chosen interface with a fresh counter"
+    )
+    func returnsOnNewGeneration() async throws {
+      let harness = Harness(interface: fallbackPreference)
+      harness.connector.scriptBound([], then: .timeout(.connect))
+      let run = harness.start()
+      #expect(try await harness.attempts(4) == [bound, bound, bound, nil])
+      _ = try await harness.readyServer(0)
+
+      // The new generation's first attempt starts at once; no backoff is driven meanwhile, so
+      // no attempt of the old generation can start.
+      harness.lifecycle.continuation.yield(.didResume)
+      await harness.connector.bindings.wait { $0.count >= 5 }
+      #expect(try await harness.attempts(5)[4] == bound)
+      #expect(try await harness.attempts(8)[5...] == [bound, bound, nil])
+      _ = try await harness.readyServer(1)
+
+      // Two counted failures, then a new generation: the count starts again from zero.
+      await harness.connector.servers.all[1].session.close(reason: .userRequested)
+      #expect(try await harness.attempts(10)[8...] == [bound, bound])
+      harness.lifecycle.continuation.yield(.didResume)
+      await harness.connector.bindings.wait { $0.count >= 11 }
+      #expect(try await harness.attempts(13)[10...] == [bound, bound, bound])
+      #expect(try await harness.attempts(14)[13] == nil)
+      harness.runtime.requestTermination(signal: SIGTERM)
+      #expect(await finished(run) == .success)
+    }
+
+    @Test(
+      "RED: a TLS stall, a disconnect or a reset after TCP never counts",
+      arguments: [
+        CoreErrorCode.timeout(.handshake), .transport(.disconnected), .transport(.reset),
+      ])
+    func postTCPFailuresNeverCount(_ code: CoreErrorCode) async throws {
+      let directory = RuntimeDirectory()
+      let harness = Harness(interface: fallbackPreference, statusFile: directory.statusFile)
+      harness.connector.scriptBound([], then: code)
+      let run = harness.start()
+      #expect(try await harness.attempts(6) == Array(repeating: bound, count: 6))
+      #expect(harness.count(fallbackLine) == 0)
+      #expect(directory.record?.interface == .chosenInterface)
+      harness.runtime.requestTermination(signal: SIGTERM)
+      #expect(await finished(run) == .success)
+    }
+
+    @Test("RED: an unknown identity on the chosen interface still exits 78, with no fallback")
+    func trustUnknownExits78() async throws {
+      let harness = Harness(trusted: nil, interface: fallbackPreference)
+      // Two counted failures, then the chosen interface reaches the server, which presents an
+      // identity this client does not trust.
+      harness.connector.scriptBound([.timeout(.connect), .transport(.refused), nil], then: nil)
+      let run = harness.start()
+      _ = try await harness.attempts(3)
+      #expect(await finished(run) == .trustDecisionNeeded)
+      #expect(harness.connector.bindings.all == [bound, bound, bound])
+      #expect(harness.count(fallbackLine) == 0)
+      #expect(harness.store.writes == 0)
+      #expect(harness.output.text.contains("stopped (security.identityUnknown)"))
+    }
+
+    @Test("RED: strict never falls back: counted failures, a missing interface, EPERM")
+    func strictNeverFallsBack() async throws {
+      let directory = RuntimeDirectory()
+      let resolution = ResolutionBox(.available(index: 2))
+      let harness = Harness(
+        interface: strictPreference, resolve: resolution.resolve,
+        statusFile: directory.statusFile)
+      harness.connector.scriptBound([], then: .transport(.unavailable))
+      let run = harness.start()
+      #expect(try await harness.attempts(6) == Array(repeating: boundStrict, count: 6))
+
+      // Missing: an ordinary failed attempt under the backoff, with no transport at all.
+      resolution.value = .missing
+      try #require(
+        await drive(harness.runtime.manager, harness.clock) {
+          harness.count(strictWaitingLine) >= 3
+        })
+      #expect(harness.connector.bindings.all.count <= 7)
+      #expect(directory.record?.interface == .strictWaiting)
+
+      // EPERM: still bound and strict, with its own line.
+      resolution.value = .bindingNotPermitted(index: 2)
+      let seen = harness.connector.bindings.all.count
+      #expect(try await harness.attempts(seen + 3)[seen...].allSatisfy { $0 == boundStrict })
+      #expect(harness.count(notPermittedLine) >= 2)
+
+      // Back and working: strict connects through the chosen interface.
+      resolution.value = .available(index: 2)
+      harness.connector.scriptBound([], then: nil)
+      try #require(
+        await drive(harness.runtime.manager, harness.clock) {
+          !harness.connector.servers.all.isEmpty
+        })
+      _ = try await harness.readyServer(0)
+      #expect(harness.connector.bindings.all.last == boundStrict)
+      #expect(!harness.connector.bindings.all.contains(nil))
+      #expect(!harness.connector.bindings.all.contains(bound))
+      #expect(harness.count(fallbackLine) == 0)
+      #expect(harness.count(missingLine) == 0)
+      #expect(
+        await within(seconds: 5) {
+          directory.record
+            == LinuxClientStatusRecord(connection: .connected, interface: .chosenInterface)
+        })
+      harness.runtime.requestTermination(signal: SIGTERM)
+      #expect(await finished(run) == .success)
+    }
+
+    @Test("a missing interface connects automatically for that attempt only, and never counts")
+    func missingInterfaceThisAttemptOnly() async throws {
+      let directory = RuntimeDirectory()
+      let resolution = ResolutionBox(.available(index: 2))
+      let harness = Harness(
+        interface: fallbackPreference, resolve: resolution.resolve,
+        statusFile: directory.statusFile)
+      harness.connector.scriptBound([.timeout(.connect), .timeout(.connect)], then: nil)
+      let run = harness.start()
+      #expect(try await harness.attempts(2) == [bound, bound])
+      resolution.value = .missing
+      #expect(try await harness.attempts(3)[2] == nil)
+      let first = try await harness.readyServer(0)
+      #expect(harness.count(missingLine) == 1)
+      #expect(
+        await within(seconds: 5) {
+          directory.record
+            == LinuxClientStatusRecord(connection: .connected, interface: .chosenInterfaceMissing)
+        })
+
+      // Two counted failures before the missing attempt did not carry over into a fallback:
+      // the session ended, the interface is back, and one more failure is not the third.
+      resolution.value = .available(index: 2)
+      harness.connector.scriptBound([.timeout(.connect)], then: nil)
+      await first.session.close(reason: .userRequested)
+      #expect(try await harness.attempts(5)[3...] == [bound, bound])
+      _ = try await harness.readyServer(1)
+      #expect(harness.count(fallbackLine) == 0)
+      harness.runtime.requestTermination(signal: SIGTERM)
+      #expect(await finished(run) == .success)
+    }
+
+    @Test(
+      "RED: EPERM (Linux before 5.7) shows its own status, in the status file too, then falls back")
+    func bindingNotPermitted() async throws {
+      let directory = RuntimeDirectory()
+      let harness = Harness(
+        interface: fallbackPreference, resolve: { _ in .bindingNotPermitted(index: 2) },
+        statusFile: directory.statusFile)
+      // EPERM reaches the runtime from the transport as transport(.unavailable), a counted code.
+      harness.connector.scriptBound([], then: .transport(.unavailable))
+      let run = harness.start()
+      #expect(try await harness.attempts(2) == [bound, bound])
+      #expect(directory.record?.interface == .bindingNotPermitted)
+      #expect(try await harness.attempts(4) == [bound, bound, bound, nil])
+      _ = try await harness.readyServer(0)
+      #expect(harness.count(notPermittedLine) == 3)
+      #expect(harness.count(chosenLine) == 0)
+      #expect(harness.count(fallbackLine) == 1)
+      #expect(ClientStatus.interfaceBindingNotPermitted.text == notPermittedLine)
+      #expect(!notPermittedLine.contains("eth0"))
+      harness.runtime.requestTermination(signal: SIGTERM)
+      #expect(await finished(run) == .success)
+    }
+
+    @Test(
+      "RED: the counting table over every frozen code, through the runtime", arguments: everyCode)
+    func countingTable(_ code: CoreErrorCode) async throws {
+      #expect(
+        (InterfaceFallbackPolicy.counting(for: code) == .counted) == countsTowardFallback(code))
+      let harness = Harness(interface: fallbackPreference)
+      harness.connector.scriptBound([code, code, code], then: nil)
+      let run = harness.start()
+      let fourth = try await harness.attempts(4)[3]
+      #expect(fourth == (countsTowardFallback(code) ? nil : bound), "\(code)")
+      harness.runtime.requestTermination(signal: SIGTERM)
+      #expect(await finished(run) == .success)
+    }
+
+    @Test("the fixed texts of the ADR's client vocabulary, with the frozen threshold")
+    func vocabulary() {
+      #expect(InterfaceFallbackPolicy.clientFailureThreshold == 3)
+      #expect(ClientStatus.interfaceChosen.text == chosenLine)
+      #expect(ClientStatus.interfaceMissing.text == missingLine)
+      #expect(ClientStatus.interfaceFallback.text == fallbackLine)
+      #expect(ClientStatus.interfaceStrictWaiting.text == strictWaitingLine)
+      #expect(ClientStatus.interfaceBindingNotPermitted.text == notPermittedLine)
+      #expect(Set(interfaceLines).count == interfaceLines.count)
+    }
+  }
+
+  // MARK: - M4-NETIF-007 the real transport
+
+  @Suite(
+    "M4-NETIF-007 Linux client fallback over LinuxTLSTransport", .serialized,
+    .timeLimit(.minutes(1)))
+  struct LinuxClientTLSInterfaceFallbackTests {
+    @Test(
+      "RED: preferred eth0 with a loopback TLS server: 3 failures, fallback, connected",
+      .enabled(if: if_nametoindex("eth0") > 0))
+    func eth0FallsBackToLoopback() async throws {
+      let group = MultiThreadedEventLoopGroup.singleton
+      let tlsServer = try await TLSBarrierServer.start(group: group)
+      let address = try #require(ClientServerAddress("127.0.0.1:\(tlsServer.port)"))
+      let connector = CountingConnector(
+        inner: ClientTLSConnector(
+          server: address, group: group, connectTimeout: .milliseconds(500)))
+      let directory = RuntimeDirectory()
+      let output = RecordingOutput()
+      let clock = ManualClock()
+      var settings = ClientRuntimeSettings(
+        server: address, screenName: screenName, interactive: false)
+      settings.clock = clock
+      settings.interface = fallbackPreference
+      // The live resolver: if_nametoindex, SIOCGIFFLAGS and the binding probe.
+      let runtime = ClientRuntime(
+        settings: settings,
+        backends: ClientBackends(
+          injector: FakeInjector(), screen: FakeScreen(), clipboard: FakeClipboard(),
+          lifecycle: FakeLifecycle(), geometry: ClientGeometryCache(testGeometry)),
+        connector: connector,
+        trustStore: FakeStore([address.peerKey: tlsServer.leafPin]),
+        output: ClientStatusFileOutput(inner: output, file: directory.statusFile),
+        prompt: { nil })
+      let run = Task { await runtime.run() }
+
+      try #require(await drive(runtime.manager, clock) { connector.bindings.all.count >= 4 })
+      let eth0 = ClientInterfaceBinding(index: if_nametoindex("eth0"), strict: false)
+      #expect(Array(connector.bindings.all.prefix(4)) == [eth0, eth0, eth0, nil])
+      await tlsServer.servers.wait { !$0.isEmpty }
+      #expect(tlsServer.servers.all.count == 1)
+      await runtime.manager.waitForState { $0 == .connected }
+      #expect(output.text.contains("connection ended (timeout.connect)"))
+      #expect(output.lines.all.contains(.status(fallbackLine)))
+      #expect(
+        await within(seconds: 5) {
+          directory.record
+            == LinuxClientStatusRecord(connection: .connected, interface: .fallbackAfterFailures)
+        })
+      #expect(!directory.content.contains("eth0"))
+
+      runtime.requestTermination(signal: SIGTERM)
+      #expect(await finished(run) == .success)
+      try? await tlsServer.channel.close()
+    }
+  }
+
+  // MARK: - M4-NETIF-007 `mackvm-client status`
+
+  @Suite("M4-NETIF-007 Linux client status command", .serialized, .timeLimit(.minutes(1)))
+  struct LinuxClientStatusCommandTests {
+    private func environment(_ directory: RuntimeDirectory) -> ClientInterfaceEnvironment {
+      ClientInterfaceEnvironment(
+        readSettings: { .absent }, writeSettings: { _ in false }, catalog: { [] },
+        statusFile: directory.statusFile)
+    }
+
+    @Test("status prints the fixed texts of a valid file, exit 0")
+    func statusPrintsFixedText() async {
+      let directory = RuntimeDirectory()
+      #expect(
+        directory.statusFile.write(
+          LinuxClientStatusRecord(connection: .connected, interface: .fallbackAfterFailures)))
+      let harness = ProcessHarness()
+      #expect(await harness.run(["status"], interfaces: environment(directory)) == .success)
+      #expect(
+        harness.output.lines.all == [
+          .message("connection: connected\ninterface: \(fallbackLine)")
+        ])
+      #expect(ClientConfiguration.parseInterfaceCommand(["status"]) == .command(.status))
+      #expect(ClientConfiguration.usage.contains("mackvm-client status"))
+    }
+
+    @Test("every state has one fixed text; none names an interface")
+    func everyStateText() {
+      var seen = Set<String>()
+      for connection in LinuxClientConnectionState.allCases {
+        for interface in LinuxClientInterfaceState.allCases {
+          let text = ClientInterfaceText.status(
+            LinuxClientStatusRecord(connection: connection, interface: interface))
+          #expect(seen.insert(text).inserted)
+          #expect(!text.contains("eth0"))
+        }
+      }
+    }
+
+    @Test("no file, a refused file and an unreadable file each have their own text, exit 1")
+    func statusFailures() async {
+      let missing = RuntimeDirectory()
+      let harness = ProcessHarness()
+      #expect(await harness.run(["status"], interfaces: environment(missing)) == .failure)
+      #expect(harness.output.lines.all.last == .message(ClientInterfaceText.statusAbsent))
+
+      let refused = RuntimeDirectory()
+      precondition(chmod(refused.base, 0o755) == 0)
+      #expect(await harness.run(["status"], interfaces: environment(refused)) == .failure)
+      #expect(harness.output.lines.all.last == .message(ClientInterfaceText.statusRefused))
+
+      let unreadable = RuntimeDirectory()
+      precondition(mkdir(unreadable.base + "/mackvm-client", 0o700) == 0)
+      precondition(
+        FileManager.default.createFile(
+          atPath: unreadable.base + "/mackvm-client/status", contents: Data("{".utf8)))
+      precondition(chmod(unreadable.base + "/mackvm-client/status", 0o600) == 0)
+      #expect(await harness.run(["status"], interfaces: environment(unreadable)) == .failure)
+      #expect(harness.output.lines.all.last == .message(ClientInterfaceText.statusUnreadable))
+      #expect(
+        Set([
+          ClientInterfaceText.statusAbsent, ClientInterfaceText.statusRefused,
+          ClientInterfaceText.statusUnreadable, ClientInterfaceText.statusBusy,
+        ]).count == 4)
+
+      // L-2: a lock held elsewhere for longer than the bounded wait reads as busy.
+      let busy = RuntimeDirectory()
+      #expect(
+        busy.statusFile.write(
+          LinuxClientStatusRecord(connection: .connected, interface: .automatic)))
+      let holder = open(busy.base + "/mackvm-client", O_RDONLY | O_DIRECTORY | O_CLOEXEC)
+      precondition(holder >= 0 && flock(holder, LOCK_EX) == 0)
+      #expect(await harness.run(["status"], interfaces: environment(busy)) == .failure)
+      #expect(harness.output.lines.all.last == .message(ClientInterfaceText.statusBusy))
+      close(holder)
+
+      var root = ProcessHarness()
+      root.euid = 0
+      #expect(await root.run(["status"], interfaces: environment(missing)) == .failure)
+      #expect(root.output.lines.all == [.error(ClientTrustText.rootUnsupported)])
+    }
+
+    @Test("L-2: a held status-file lock never blocks a status line; the next line writes it")
+    func statusLineNeverBlocks() async {
+      let directory = RuntimeDirectory()
+      let inner = RecordingOutput()
+      let output = ClientStatusFileOutput(inner: inner, file: directory.statusFile)
+      output.status(.starting)
+      #expect(
+        directory.record == LinuxClientStatusRecord(connection: .starting, interface: .automatic))
+      let holder = open(directory.base + "/mackvm-client", O_RDONLY | O_DIRECTORY | O_CLOEXEC)
+      precondition(holder >= 0 && flock(holder, LOCK_EX) == 0)
+      let started = ContinuousClock.now
+      output.status(.connected)
+      #expect(ContinuousClock.now - started < .milliseconds(200))
+      #expect(inner.lines.all.last == .status(ClientStatus.connected.text))
+      close(holder)
+      // Any later line, even one that changes no state, writes the pending record.
+      output.status(.screenActive)
+      #expect(
+        directory.record == LinuxClientStatusRecord(connection: .connected, interface: .automatic))
+    }
+
+    @Test("connect writes the status file; a refused settings file is visible in it")
+    func connectWritesStatus() async {
+      let directory = RuntimeDirectory()
+      let store = FakeStore([ClientServerAddress("mac")!.peerKey: serverFingerprint])
+      let harness = ProcessHarness(store: store)
+      let refused = ClientInterfaceEnvironment(
+        readSettings: { .refused }, writeSettings: { _ in false }, catalog: { [] },
+        statusFile: directory.statusFile)
+      #expect(await harness.run(connectLine(), interfaces: refused) == .success)
+      #expect(
+        directory.record
+          == LinuxClientStatusRecord(connection: .stopped, interface: .settingsRefused))
+
+      let unreadable = ClientInterfaceEnvironment(
+        readSettings: { .unreadable }, writeSettings: { _ in false }, catalog: { [] },
+        statusFile: directory.statusFile)
+      #expect(await harness.run(connectLine(), interfaces: unreadable) == .success)
+      #expect(
+        directory.record
+          == LinuxClientStatusRecord(connection: .stopped, interface: .settingsUnreadable))
+
+      let status = ProcessHarness()
+      #expect(await status.run(["status"], interfaces: environment(directory)) == .success)
+      #expect(
+        status.output.lines.all == [
+          .message("connection: stopped\ninterface: \(unreadableLine)")
+        ])
     }
   }
 #endif

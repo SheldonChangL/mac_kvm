@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="TestResults" errors="0" tests="80" failures="0" skipped="1" time="5.969245211">
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceCommandLineTests" name="parserAccepts()" time="0.001351875" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceCommandLineTests" name="liveInterfaces()" time="0.000676333" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceCommandLineTests" name="usageMatrix(_:)" time="0.00654175" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceCommandLineTests" name="interfacesOutput()" time="0.018588959" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceCommandLineTests" name="exitCodes()" time="0.000296667" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientStatusCommandTests" name="statusLineNeverBlocks()" time="0.002909083" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientStatusCommandTests" name="statusFailures()" time="0.219728209" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientStatusCommandTests" name="statusPrintsFixedText()" time="0.012049959" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientStatusCommandTests" name="connectWritesStatus()" time="0.007606709" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientStatusCommandTests" name="everyStateText()" time="0.000332666" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceFallbackTests" name="strictNeverFallsBack()" time="0.052966625" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceFallbackTests" name="countingTable(_:)" time="0.581526001" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceFallbackTests" name="trustUnknownExits78()" time="0.00997525" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceFallbackTests" name="noUsableAddressIsAutomatic()" time="0.00108375" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceFallbackTests" name="automaticBindsNothing()" time="0.027530125" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceFallbackTests" name="vocabulary()" time="0.000404209" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceFallbackTests" name="fallbackAfterThreeFailures()" time="0.038215291" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceFallbackTests" name="postTCPFailuresNeverCount(_:)" time="0.092279125" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceFallbackTests" name="returnsAfterSessionFails(_:)" time="0.063642875" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceFallbackTests" name="bindingNotPermitted()" time="0.021371417" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceFallbackTests" name="returnsAfterSessionEnds()" time="0.032842833" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceFallbackTests" name="missingInterfaceThisAttemptOnly()" time="0.026674042" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceFallbackTests" name="returnsOnNewGeneration()" time="0.051361667" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientTLSInterfaceFallbackTests" name="eth0FallsBackToLoopback()" time="1.6515365" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceSettingsTests" name="resolution()" time="0.000616459" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceSettingsTests" name="refusedFile()" time="0.002239625" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceSettingsTests" name="unknownStoredKind()" time="0.002449834" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceSettingsTests" name="connectPrecedence()" time="0.027549875" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceSettingsTests" name="setInterfaceStoresKind()" time="0.006123542" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceSettingsTests" name="strictReachesRuntime()" time="0.002712958" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceSettingsTests" name="corruptFile(_:)" time="0.011073792" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceSettingsTests" name="showMissing()" time="0.000464667" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceSettingsTests" name="showWithoutKind()" time="0.001780875" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientPlatformTests" name="handlerChain()" time="0.000248375" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientPlatformTests" name="unitFile()" time="0.000499084" />
+    <testcase classname="LinuxPlatformTests.LinuxInterfaceResolverTests" name="liveLoopback()" time="0.001021875" />
+    <testcase classname="LinuxPlatformTests.LinuxInterfaceResolverTests" name="liveEthernet()" time="0.000204041" />
+    <testcase classname="LinuxPlatformTests.LinuxInterfaceResolverTests" name="probeIndex()" time="8.8791e-05" />
+    <testcase classname="LinuxPlatformTests.LinuxInterfaceResolverTests" name="probeMatrix()" time="9.6333e-05" />
+    <testcase classname="LinuxPlatformTests.LinuxInterfaceResolverTests" name="indexBounds()" time="8.7542e-05" />
+    <testcase classname="LinuxPlatformTests.LinuxInterfaceResolverTests" name="matchesCatalogUp()" time="0.000590834" />
+    <testcase classname="LinuxPlatformTests.LinuxInterfaceResolverTests" name="liveProbe()" time="0.00011975" />
+    <testcase classname="LinuxPlatformTests.LinuxInterfaceResolverTests" name="noUsableAddressIsMissing()" time="0.008534583" />
+    <testcase classname="LinuxPlatformTests.LinuxInterfaceResolverTests" name="flagMatrix()" time="0.000148667" />
+    <testcase classname="LinuxPlatformTests.LinuxInterfaceResolverTests" name="probeOnlyWhenUp()" time="0.000144583" />
+    <testcase classname="LinuxPlatformTests.LinuxClientStatusFileTests" name="runtimeMode(_:)" time="0.001005334" />
+    <testcase classname="LinuxPlatformTests.LinuxClientStatusFileTests" name="staleTemporary()" time="0.003903875" />
+    <testcase classname="LinuxPlatformTests.LinuxClientStatusFileTests" name="heldLockNeverBlocks()" time="0.212251834" />
+    <testcase classname="LinuxPlatformTests.LinuxClientStatusFileTests" name="runtimeOwner()" time="0.00019225" />
+    <testcase classname="LinuxPlatformTests.LinuxClientStatusFileTests" name="fileRefused()" time="0.004548917" />
+    <testcase classname="LinuxPlatformTests.LinuxClientStatusFileTests" name="fileLinkReplaced()" time="0.002062041" />
+    <testcase classname="LinuxPlatformTests.LinuxClientStatusFileTests" name="absent()" time="0.000307709" />
+    <testcase classname="LinuxPlatformTests.LinuxClientStatusFileTests" name="runtimeLinkOrFile()" time="0.00050925" />
+    <testcase classname="LinuxPlatformTests.LinuxClientStatusFileTests" name="relativeRuntime()" time="0.00016025" />
+    <testcase classname="LinuxPlatformTests.LinuxClientStatusFileTests" name="directoryMode()" time="0.000246459" />
+    <testcase classname="LinuxPlatformTests.LinuxClientStatusFileTests" name="directoryLink()" time="0.000394625" />
+    <testcase classname="LinuxPlatformTests.LinuxClientStatusFileTests" name="unreadable(_:)" time="0.008852833" />
+    <testcase classname="LinuxPlatformTests.LinuxClientStatusFileTests" name="concurrentWrites()" time="0.002652208" />
+    <testcase classname="LinuxPlatformTests.LinuxClientStatusFileTests" name="vocabulary()" time="0.059747583" />
+    <testcase classname="LinuxPlatformTests.LinuxClientStatusFileTests" name="directoryOwner()" >
+      <skipped />
+    </testcase>
+    <testcase classname="LinuxPlatformTests.LinuxClientStatusFileTests" name="writeRoundTrip()" time="0.014536167" />
+    <testcase classname="LinuxPlatformTests.LinuxTLSTransportInterfaceBindingTests" name="dualStackEverySocketBound()" time="0.023464416" />
+    <testcase classname="LinuxPlatformTests.LinuxTLSTransportInterfaceBindingTests" name="dualStackNonLoopbackFails()" time="2.020167584" />
+    <testcase classname="LinuxPlatformTests.LinuxTLSTransportInterfaceBindingTests" name="indexZeroRejected()" time="0.204279791" />
+    <testcase classname="LinuxPlatformTests.LinuxTLSTransportInterfaceBindingTests" name="nonStrictIgnoresReadBack()" time="0.02533725" />
+    <testcase classname="LinuxPlatformTests.LinuxTLSTransportInterfaceBindingTests" name="loopbackStrictConnects()" time="0.047414167" />
+    <testcase classname="LinuxPlatformTests.LinuxTLSTransportInterfaceBindingTests" name="resetAfterAccept()" time="0.015396542" />
+    <testcase classname="LinuxPlatformTests.LinuxTLSTransportInterfaceBindingTests" name="strictMismatchFails()" time="0.229661333" />
+    <testcase classname="LinuxPlatformTests.LinuxTLSTransportInterfaceBindingTests" name="indexOutOfRangeRejected()" time="0.204867416" />
+    <testcase classname="LinuxPlatformTests.LinuxTLSTransportInterfaceBindingTests" name="optionConstant()" time="0.003477833" />
+    <testcase classname="LinuxPlatformTests.LinuxTLSTransportInterfaceBindingTests" name="nonLoopbackUpFails()" time="2.025330167" />
+    <testcase classname="LinuxPlatformTests.LinuxTLSTransportInterfaceBindingTests" name="closedAfterAccept()" time="0.023382709" />
+    <testcase classname="LinuxPlatformTests.LinuxTLSTransportInterfaceBindingTests" name="strictWithoutIndexRejected()" time="0.202926875" />
+    <testcase classname="LinuxPlatformTests.LinuxTLSTransportInterfaceBindingTests" name="boundCancelDuringHandshake()" time="0.028218084" />
+    <testcase classname="LinuxPlatformTests.LinuxTLSTransportInterfaceBindingTests" name="missingIndexFailsFast()" time="0.225305084" />
+    <testcase classname="LinuxPlatformTests.LinuxTLSTransportInterfaceBindingTests" name="postTCPErrorsRemapped(errno:expected:)" time="0.151060791" />
+    <testcase classname="LinuxPlatformTests.LinuxTLSTransportInterfaceBindingTests" name="connectedReadErrorsRemapped(errno:)" time="0.112897" />
+    <testcase classname="LinuxPlatformTests.LinuxTLSTransportInterfaceBindingTests" name="postTCPChannelTimeoutRemapped()" time="0.025828209" />
+    <testcase classname="LinuxPlatformTests.LinuxTLSTransportInterfaceBindingTests" name="boundStalledHandshake()" time="0.349634501" />
+    <testcase classname="LinuxPlatformTests.LinuxTLSTransportInterfaceBindingTests" name="loopbackNonStrictConnects()" time="0.025010708" />
+    <testcase classname="LinuxPlatformTests.LinuxTLSTransportInterfaceBindingTests" name="nonLoopbackDownFails()" time="0.021762125" />
+  </testsuite>
+</testsuites>

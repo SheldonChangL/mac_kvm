@@ -14,9 +14,8 @@ settings file, and take one on the command line, as
   fixed status line when the file is refused or unreadable.
 
 Binding the connection to the chosen interface is M4-NETIF-006 (`SO_BINDTOIFINDEX` in
-`LinuxTLSTransport`) and M4-NETIF-007 (runtime fallback, status file, `status`). Until 007
-hands the preference to the runtime, `connect` fails closed (see "Interim connect
-behaviour").
+`LinuxTLSTransport`) and M4-NETIF-007 (runtime fallback, status file, `status`); see
+"Connect behaviour".
 
 Exact Files:
 
@@ -136,19 +135,18 @@ The two texts are the ADR's status vocabulary and never carry a name, index or a
 - The settings change applies at the next start (ADR decision 7); the zenity GUI
   (M4-NETIF-009) runs `systemctl --user try-restart mackvm-client.service`.
 
-## Interim connect behaviour (until M4-NETIF-007)
+## Connect behaviour
 
-This build cannot bind to an interface yet, and strict must never fall back on any path,
-so after resolving the preference `connect`:
+Until M4-NETIF-007, this issue's build refused strict with exit 69 and connected a named
+preference automatically with a "not applied" line. M4-NETIF-007 removed that interim
+refusal and both lines. After resolving the preference, `connect` now hands it to the runtime
+([`M4-NETIF-007-linux-runtime-fallback.md`](M4-NETIF-007-linux-runtime-fallback.md)):
 
 | Resolved preference | Behaviour |
 | --- | --- |
 | automatic | connects as before |
-| named, may fall back | prints `the chosen interface is not applied in this build; connecting automatically`, then connects automatically |
-| named, strict (flag or file) | prints `strict interface selection is not available in this build; not connecting` and exits 69 before any X11 or network work |
-
-M4-NETIF-007, which hands the preference to the runtime, removes both lines and the
-refusal.
+| named, may fall back | every attempt binds to the chosen interface; it connects automatically for one attempt when the interface is missing, and after 3 connect-phase failures until the session established that way ends |
+| named, strict (flag or file) | every attempt binds to the chosen interface and is verified; it never connects without it, and a missing interface is an ordinary failed attempt under the backoff |
 
 ## Tests
 
@@ -179,7 +177,7 @@ non-root runs.
 
 ## Known limitations
 
-- `connect` does not bind yet and refuses strict (M4-NETIF-006/007).
+- Binding, fallback and strict are M4-NETIF-007's; see its document.
 
 ## Rollback
 
