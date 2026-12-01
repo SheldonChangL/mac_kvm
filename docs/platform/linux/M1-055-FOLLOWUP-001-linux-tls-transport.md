@@ -97,7 +97,9 @@ certificate that names no host, and the pin is a stronger check than a name.
   throws `internalFailure(.preconditionFailed)`.
 - `connect()` is bounded by `connectTimeout`: the bootstrap's TCP connect
   timeout and one event-loop deadline that covers the TCP connect and the
-  handshake together. Expiry throws `timeout(.connect)` with `.backoff`.
+  handshake together. Expiry throws `timeout(.connect)` with `.backoff` while
+  the TCP connect is pending and `timeout(.handshake)` once the TCP connection
+  exists (M4-NETIF-006 phase split).
 - `TCP_NODELAY` is set on the socket (the Mac listener does the same).
 - Task cancellation during `connect()` and `disconnect()` during `connect()`
   close the socket and end `connect()` with `cancellation(.requested)` at once.
@@ -161,14 +163,21 @@ certificate that names no host, and the pin is a stronger check than a name.
 | Situation | `CoreError` | Retry |
 | --- | --- | --- |
 | TCP refused | `transport(.refused)` | `.backoff` |
-| host unreachable, name not resolved | `transport(.unavailable)` | `.backoff` |
+| host unreachable, name not resolved, before the TCP connection | `transport(.unavailable)` | `.backoff` |
 | reset or broken pipe | `transport(.reset)` | `.backoff` |
-| no handshake within `connectTimeout` | `timeout(.connect)` | `.backoff` |
+| `connectTimeout` expires before the TCP connection exists | `timeout(.connect)` | `.backoff` |
+| TCP connected, no handshake within `connectTimeout` (or `ETIMEDOUT` after TCP) | `timeout(.handshake)` | `.backoff` |
+| an error after TCP that would map to `unavailable` or `refused` (e.g. ICMP unreachable) | `transport(.disconnected)` | `.backoff` |
 | peer closed before the handshake completed | `transport(.disconnected)` | `.backoff` |
+| interface binding failed (M4-NETIF-006) | `transport(.unavailable)` | `.backoff` |
 | trust rejection or TLS failure | `security(...)`, see Pinning | `.userActionRequired` |
 | queue past `maximumBufferedBytes` (1 MiB) | `transport(.resourceExhausted)` | `.backoff` |
 | cancelled | `cancellation(.requested)` | `.never` |
 | misuse | `internalFailure(.preconditionFailed)` | `.never` |
+
+After the TCP connection exists, `connect()` never reports `transport(.unavailable)`,
+`transport(.refused)` or `timeout(.connect)`; see
+[`M4-NETIF-006`](M4-NETIF-006-linux-bind-to-interface.md).
 
 No error carries a host, bytes, certificate material or a TLS diagnostic.
 
