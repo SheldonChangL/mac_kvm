@@ -1,13 +1,20 @@
 // Listener supervisor for a server with a chosen interface (M4-NETIF-004, ADR M4-NETIF-001
 // "Server semantics"). It owns the one listener the policy names, swaps it, feeds every
 // accepted connection into the server's accept loop tagged with the listener that accepted
-// it, and on a restore closes every fallback connection that is not the live session.
+// it, and whenever the all-interfaces listener stops it closes every connection that
+// listener accepted, except the live session.
 //
 // The decisions are the policy's: KVMCore's `ServerInterfacePolicy` (M4-NETIF-002), which
 // the app adapts to `ServerListenerPolicy`. MacPlatform is a separate package and cannot
 // see KVMCore's `package` declarations, hence the protocol. Strict is the default; a
 // fallback comes only from path evidence after the hysteresis; a port in use is fatal; any
 // other listener failure waits the grace period for path evidence and is fatal without it.
+//
+// "Absent" is evidence only when the kernel confirms it (security review F1 of PR #397):
+// the path monitor misses an up interface that has no default route, and reports
+// `.unsatisfied` when only the gateway is lost. When the path monitor offers no handle but
+// the kernel reports the interface present and up, the evidence is unconfirmed: it never
+// starts or continues the hysteresis, and it ends a running hysteresis or fallback.
 //
 // Two listeners never run at once: the old one is stopped and its port released before
 // the next one starts. Every event is handled in order on one task, so path updates,
@@ -31,6 +38,18 @@ package enum ServerListenerStop: Equatable, Sendable {
   case addressInUse
   /// Any other listener failure that path evidence did not explain as an interface loss.
   case listenerFailed
+
+  /// The server's exit status: every fatal listener failure is 69 (`EX_UNAVAILABLE`), as
+  /// when the automatic listener cannot bind, so the launcher can tell it from a stop.
+  package var exitStatus: Int32 { 69 }
+
+  /// The fixed reason line.
+  package var reason: String {
+    switch self {
+    case .addressInUse: "could not listen: the port is in use"
+    case .listenerFailed: "could not listen: the listener failed"
+    }
+  }
 }
 
 /// The policy's state, as the supervisor needs it. Mirrors `KVMCore.ServerInterfaceState`.
@@ -58,6 +77,9 @@ package enum ServerListenerPhase: Equatable, Sendable {
 /// The decisions of `KVMCore.ServerInterfacePolicy`. Times are readings of one monotonic
 /// clock as durations since an origin.
 package protocol ServerListenerPolicy: Sendable {
+  /// A new policy in `awaitingPath`.
+  init(fallbackAllowed: Bool, now: Duration)
+  var fallbackAllowed: Bool { get }
   var phase: ServerListenerPhase { get }
   /// When `advance(to:)` must be called next, if a wait is running.
   var nextDeadline: Duration? { get }
@@ -129,7 +151,7 @@ package final class ServerListenerSupervisor<
   package let connections: AsyncStream<SupervisedConnection<Listener.Connection>>
 
   private enum Event {
-    case path(Handle?, Duration)
+    case path(Handle?, kernelReportsUp: Bool, Duration)
     case started(generation: UInt64, failure: MacTLSServerListenerFailure?)
     case ended(generation: UInt64, failure: MacTLSServerListenerFailure?, Duration)
     case accepted(generation: UInt64, Listener.Connection)
@@ -178,6 +200,12 @@ package final class ServerListenerSupervisor<
   private var roles: [UInt64: ServerListenerRole] = [:]
   private var fallbackConnections: [UInt64: Listener.Connection] = [:]
   private var liveConnection: UInt64?
+  /// True once the not-listening line for unconfirmed evidence was shown in this
+  /// `awaitingPath` stretch.
+  private var unconfirmedAnnounced = false
+  /// True once the policy left its first `awaitingPath`; a later `awaitingPath` (after an
+  /// unconfirmed report ended a fallback) makes the next chosen listener a restore.
+  private var leftFirstAwaitingPath = false
 
   /// - Parameters:
   ///   - policy: made with the time `now` reads, before the first path update.
@@ -186,7 +214,7 @@ package final class ServerListenerSupervisor<
   ///     cancellation. An absolute deadline, so a reading taken before the sleep cannot
   ///     drift it.
   ///   - makeListener: one new, not yet started listener per request.
-  ///   - closeConnection: closes a fallback connection on a restore.
+  ///   - closeConnection: closes a fallback connection when the fallback listener stops.
   ///   - status: receives each fixed status line.
   package init(
     policy: Policy, now: @escaping @Sendable () -> Duration,
@@ -209,10 +237,12 @@ package final class ServerListenerSupervisor<
 
   // MARK: Inputs (any thread)
 
-  /// The path monitor's view of the chosen interface: its handle, or `nil` when it is
-  /// absent, down or unsatisfied.
-  package func pathChanged(_ handle: Handle?) {
-    eventSink.yield(.path(handle, now()))
+  /// The evidence about the chosen interface: the path monitor's handle (`nil` when it does
+  /// not offer the interface) and whether the kernel reports the name present with
+  /// `IFF_UP` and `IFF_RUNNING`. A handle means available; no handle is absence only when
+  /// the kernel agrees.
+  package func pathChanged(_ handle: Handle?, kernelReportsUp: Bool) {
+    eventSink.yield(.path(handle, kernelReportsUp: kernelReportsUp, now()))
   }
 
   /// The connection `id` became the live session.
@@ -271,9 +301,15 @@ package final class ServerListenerSupervisor<
 
   private func process(_ event: Event) async -> Outcome {
     switch event {
-    case .path(let handle, let time):
+    case .path(let handle, let kernelReportsUp, let time):
       chosenHandle = handle
-      return await apply { $0.pathChanged(chosenInterfaceAvailable: handle != nil, now: time) }
+      if handle != nil {
+        return await apply { $0.pathChanged(chosenInterfaceAvailable: true, now: time) }
+      }
+      if !kernelReportsUp {
+        return await apply { $0.pathChanged(chosenInterfaceAvailable: false, now: time) }
+      }
+      return await unconfirmedAbsence(at: time)
     case .started(let started, let failure):
       guard let current = running, current.generation == started else { return .proceed }
       guard let failure else {
@@ -324,6 +360,28 @@ package final class ServerListenerSupervisor<
     }
   }
 
+  /// The path monitor offers no handle but the kernel reports the interface up. A running
+  /// hysteresis or fallback ends (a fresh policy, keeping the live session's flag); every
+  /// other state is unchanged. Not listening is announced once.
+  private func unconfirmedAbsence(at time: Duration) async -> Outcome {
+    let outcome: Outcome
+    switch policy.phase {
+    case .waitingBeforeFallback, .fallbackListening:
+      let liveRole = liveConnection.flatMap { roles[$0] }
+      outcome = await apply { policy in
+        policy = Policy(fallbackAllowed: policy.fallbackAllowed, now: time)
+        if let liveRole { policy.sessionBecameLive(acceptedBy: liveRole) }
+      }
+    case .awaitingPath, .listening, .strictWaiting, .classifyingListenerFailure, .stopped:
+      outcome = .proceed
+    }
+    if policy.phase == .awaitingPath, !unconfirmedAnnounced {
+      unconfirmedAnnounced = true
+      status(policy.fallbackAllowed ? .waitingBeforeFallback : .strictNotListening)
+    }
+    return outcome
+  }
+
   private func listenerFailed(_ failure: MacTLSServerListenerFailure, at time: Duration)
     async -> Outcome
   {
@@ -336,13 +394,13 @@ package final class ServerListenerSupervisor<
     change(&policy)
     let after = policy.phase
 
+    defer { if after != .awaitingPath { leftFirstAwaitingPath = true } }
+    if after != .awaitingPath { unconfirmedAnnounced = false }
     if running?.role != after.listener {
       await stopRunning()
-      if before.listener == .allInterfaces, after.listener == .chosenInterface {
-        await closeFallbackConnections()
-      }
       if after.listener == .chosenInterface {
-        chosenReadyLine = before == .awaitingPath ? .listening : .restored
+        chosenReadyLine =
+          before == .awaitingPath && !leftFirstAwaitingPath ? .listening : .restored
       }
       if let role = after.listener, !start(role) {
         // Unreachable: `listening` follows only a path update that carried a handle.
@@ -389,12 +447,15 @@ package final class ServerListenerSupervisor<
     return true
   }
 
-  /// Stops the running listener and waits until its port is free.
+  /// Stops the running listener and waits until its port is free. When it is the
+  /// all-interfaces listener, every connection it accepted is closed, except the live
+  /// session (security review F4 of PR #397).
   private func stopRunning() async {
     guard let current = running else { return }
     running = nil
     current.listener.stop()
     await current.listener.stopped()
+    if current.role == .allInterfaces { await closeFallbackConnections() }
   }
 
   private func announceReady(_ role: ServerListenerRole) {
@@ -434,7 +495,7 @@ package final class ServerListenerSupervisor<
     }
   }
 
-  /// The restore: every fallback connection that is not the live session is closed.
+  /// Every fallback connection that is not the live session is closed.
   private func closeFallbackConnections() async {
     let closing = fallbackConnections.filter { $0.key != liveConnection }
     for (id, connection) in closing.sorted(by: { $0.key < $1.key }) {
@@ -483,31 +544,68 @@ package final class ServerListenerSupervisor<
   }
 }
 
-/// Watches the path monitor for one interface name and reports its handle, or `nil` when
-/// it is absent, down or unsatisfied. One `NWPathMonitor` per interface type, as in the
-/// catalog (M4-NETIF-003); the first report waits for every monitor's first update.
-/// Nothing here logs; the name never leaves this type.
+/// The kernel's view of an interface name: present (`if_nametoindex` finds it) with
+/// `IFF_UP` and `IFF_RUNNING` (`SIOCGIFFLAGS`). Any failure reads as not up, which only
+/// confirms an absence the path monitor already reports.
+package enum MacKernelInterfaceState {
+  /// `_IOWR('i', 17, struct ifreq)`.
+  private static let getFlagsRequest: UInt = 0xC020_6911
+
+  package static func isUp(_ name: String) -> Bool {
+    guard if_nametoindex(name) != 0 else { return false }
+    let socketDescriptor = socket(AF_INET, SOCK_DGRAM, 0)
+    guard socketDescriptor >= 0 else { return false }
+    defer { close(socketDescriptor) }
+    var request = ifreq()
+    let bytes = Array(name.utf8)
+    guard bytes.count < MemoryLayout.size(ofValue: request.ifr_name) else { return false }
+    withUnsafeMutableBytes(of: &request.ifr_name) { buffer in
+      for (index, byte) in bytes.enumerated() { buffer[index] = byte }
+    }
+    guard ioctl(socketDescriptor, getFlagsRequest, &request) == 0 else { return false }
+    let flags = Int32(request.ifr_ifru.ifru_flags)
+    let required = Int32(IFF_UP | IFF_RUNNING)
+    return flags & required == required
+  }
+}
+
+/// What the supervisor needs to know about the chosen interface.
+package struct MacInterfaceEvidence: Equatable, Sendable {
+  /// The path monitor's handle, `nil` when no monitor offers the interface.
+  package let handle: NWInterface?
+  /// `MacKernelInterfaceState.isUp` for the name.
+  package let kernelReportsUp: Bool
+}
+
+/// Watches the path monitors and the kernel for one interface name. One `NWPathMonitor`
+/// per interface type, as in the catalog (M4-NETIF-003); the first report waits for every
+/// monitor's first update. While no monitor offers the interface the kernel state is
+/// re-read every second, because the path monitor may never update again. Nothing here
+/// logs; the name never leaves this type.
 package final class MacInterfacePathMonitor: @unchecked Sendable {
   private static let monitoredTypes: [NWInterface.InterfaceType] = [
     .wifi, .wiredEthernet, .cellular, .loopback, .other,
   ]
+  private static let kernelPollInterval = DispatchTimeInterval.seconds(1)
 
-  /// The chosen interface's handle on every change; never the same value twice in a row.
-  package let updates: AsyncStream<NWInterface?>
+  /// The evidence on every change; never the same value twice in a row.
+  package let updates: AsyncStream<MacInterfaceEvidence>
 
   private let name: String
-  private let continuation: AsyncStream<NWInterface?>.Continuation
+  private let continuation: AsyncStream<MacInterfaceEvidence>.Continuation
   private let queue = DispatchQueue(label: "MacPlatform.MacInterfacePathMonitor")
   private let monitors: [NWPathMonitor]
+  private let timer: DispatchSourceTimer
   private let lock = NSLock()
   private var latest: [Int: [NWInterface]] = [:]
-  private var reported: NWInterface??
+  private var reported: MacInterfaceEvidence?
 
   package init(name: String) {
     self.name = name
     (updates, continuation) = AsyncStream.makeStream(
-      of: NWInterface?.self, bufferingPolicy: .bufferingNewest(1))
+      of: MacInterfaceEvidence.self, bufferingPolicy: .bufferingNewest(1))
     monitors = Self.monitoredTypes.map { NWPathMonitor(requiredInterfaceType: $0) }
+    timer = DispatchSource.makeTimerSource(queue: queue)
   }
 
   package func start() {
@@ -517,23 +615,30 @@ package final class MacInterfacePathMonitor: @unchecked Sendable {
       }
       monitor.start(queue: queue)
     }
+    timer.setEventHandler { [weak self] in self?.update(nil, []) }
+    timer.schedule(deadline: .now() + Self.kernelPollInterval, repeating: Self.kernelPollInterval)
+    timer.resume()
   }
 
   package func cancel() {
     for monitor in monitors { monitor.cancel() }
+    timer.cancel()
     continuation.finish()
   }
 
-  private func update(_ index: Int, _ interfaces: [NWInterface]) {
-    let next: NWInterface?? = lock.withLock {
-      latest[index] = interfaces
+  /// `index` is the monitor that delivered `interfaces`; `nil` for a kernel poll.
+  private func update(_ index: Int?, _ interfaces: [NWInterface]) {
+    let kernelReportsUp = MacKernelInterfaceState.isUp(name)
+    let next: MacInterfaceEvidence? = lock.withLock {
+      if let index { latest[index] = interfaces }
       guard latest.count == monitors.count else { return nil }
-      let found = monitors.indices.lazy.compactMap { [latest, name] in
+      let handle = monitors.indices.lazy.compactMap { [latest, name] in
         latest[$0]?.first { $0.name == name }
       }.first
-      if let reported, reported == found { return nil }
-      reported = .some(found)
-      return .some(found)
+      let evidence = MacInterfaceEvidence(handle: handle, kernelReportsUp: kernelReportsUp)
+      if reported == evidence { return nil }
+      reported = evidence
+      return evidence
     }
     if let next { continuation.yield(next) }
   }

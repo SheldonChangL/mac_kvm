@@ -162,8 +162,14 @@ of being counted silently.
   away. A live session is never torn down by the server; it ends only if its connection
   fails.
 - Fallback (only with `--allow-interface-fallback`). The only trigger is path evidence:
-  the path monitor reports the chosen interface absent, down or unsatisfied, continuously
-  for at least 10 seconds. Then the server starts an `.anyInterface` listener on the same
+  the chosen interface is absent, continuously for at least 10 seconds. Absent means the
+  path monitor does not offer the interface (absent, down or unsatisfied) and the kernel
+  confirms it: `if_nametoindex` does not find the name, or `SIOCGIFFLAGS` lacks `IFF_UP` or
+  `IFF_RUNNING`. When the path monitor does not offer the interface but the kernel reports
+  it present and up (a lost gateway, or a link the path monitor never offers, #399), the
+  evidence is unconfirmed: it never starts or continues the hysteresis, ends a running
+  hysteresis or fallback, and the server does not listen (amended after the security review
+  of PR #397). Then the server starts an `.anyInterface` listener on the same
   port. During the 10 seconds it does not listen. A listener `.failed` or `.waiting` is
   never a trigger by itself; it is classified as below. Unknown failures never widen
   exposure.
@@ -171,7 +177,8 @@ of being counted silently.
   path monitor reports the interface gone (a cable pull). After a listener failure that is
   not `EADDRINUSE`, the supervisor stops that listener, does not listen, and waits a grace
   period of at most 2 seconds for a path update. If the path then shows the chosen
-  interface absent, down or unsatisfied, the failure is an interface loss: strict goes to
+  interface absent, confirmed by the kernel as above, the failure is an interface loss
+  (unconfirmed evidence is not): strict goes to
   its wait, opt-in fallback starts its 10-second hysteresis (counted from the failure). If
   the path still shows the interface available when the grace period ends, the failure is
   fatal, exactly as today.

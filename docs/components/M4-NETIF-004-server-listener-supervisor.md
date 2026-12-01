@@ -15,9 +15,10 @@ listener, on every interface or, with `--loopback-only`, on loopback.
 | `MacTLSServerListener.failure` | same | Why a listener ended on its own: `.addressInUse` (`EADDRINUSE` only) or `.other`. `nil` after a stop by the owner. No platform detail is kept. |
 | `MacTLSServerListener.stopped()` | same | Returns once the `NWListener` reached `.cancelled`, so the port is free. |
 | `ServerInterfaceOptions` | `ServerInterfaceOptions.swift` | Pure parser for the exit-64 rules; the name rule is injected (the app passes KVMCore's `InterfaceName.isValid`). |
-| `ServerListenerSupervisor` | `ServerListenerSupervisor.swift` | Runs the one listener the policy names, tags accepted connections, closes fallback connections on restore, emits the fixed status lines. |
-| `ServerListenerPolicy` | same | The calls of KVMCore's `ServerInterfacePolicy`. MacPlatform is a separate package and cannot see KVMCore's `package` declarations; `ServerPolicyAdapter` in `ServerRuntime.swift` maps the real policy one to one. |
-| `MacInterfacePathMonitor` | same | One `NWPathMonitor` per interface type, as in the catalog; reports the chosen interface's handle or `nil`. |
+| `ServerListenerSupervisor` | `ServerListenerSupervisor.swift` | Runs the one listener the policy names, tags accepted connections, closes the fallback listener's connections whenever it stops, emits the fixed status lines. |
+| `ServerListenerPolicy` | same | The calls of KVMCore's `ServerInterfacePolicy`. MacPlatform is a separate package and cannot see KVMCore's `package` declarations; `ServerPolicyAdapter` (`Apps/macOS/MacKVM/ServerPolicyAdapter.swift`) maps the real policy one to one. |
+| `MacInterfacePathMonitor` | same | One `NWPathMonitor` per interface type, as in the catalog, plus the kernel state of the name (`MacKernelInterfaceState`), re-read every second while no monitor offers the interface. Reports both on every change. Resolution goes through this monitor rather than the catalog's `interface(named:)`; both use the same per-type monitors. |
+| `MacKernelInterfaceState` | same | `if_nametoindex` and `SIOCGIFFLAGS`: present with `IFF_UP` and `IFF_RUNNING`, or not. |
 
 ## Command line
 
@@ -39,21 +40,31 @@ listener, on every interface or, with `--loopback-only`, on loopback.
 - Every input (path update, listener ready or failed, accepted connection, deadline, live
   session start or end, stop) is an event on one task, handled in order.
 - Before the first path update nothing listens and no hysteresis runs.
+- Absence needs kernel confirmation (security review F1 of PR #397). A path report with a
+  handle means available. A report without a handle means absent only when the kernel
+  also reports the name missing or without `IFF_UP`/`IFF_RUNNING`. When the kernel
+  reports it present and up, the evidence is unconfirmed: it never starts or continues
+  the hysteresis, and a running hysteresis or fallback ends (the policy starts over in
+  `awaitingPath`, keeping the live session's flag; the fallback listener stops). The
+  server then does not listen and says so with the strict or the waiting line. So a lost
+  gateway (path `.unsatisfied`, link up) or a direct cable without a router (never offered
+  by the path monitor, tracked as #399) never widens exposure.
 - A swap stops the old listener and awaits `stopped()` before the new one starts, so two
   listeners never run at once. Network framework closes the socket asynchronously: a bind
   right after `cancel()` without waiting fails with `EADDRINUSE` (probe below), which this
   ADR makes fatal.
-- On a restore (all interfaces to the chosen interface) every connection the fallback
-  listener accepted is closed, except the live session.
+- Whenever the all-interfaces listener stops (restore, unconfirmed evidence, a fatal
+  failure or `stop()`), every connection it accepted is closed, except the live session.
 - A live session is the one that completed its handshake, passed the `--client` allowlist
   and claimed the client slot (`ServerRuntime` reports it right after `ClientSlot.claim`).
   The supervisor passes the listener that accepted it to the policy; a fallback session
   stays flagged after the restore until it ends.
 - Deadlines are absolute: the supervisor sleeps until the reading reaches the deadline,
   then calls `advance(to:)`.
-- `EADDRINUSE` ends the server with exit 69 ("could not listen: the port is in use"), the
-  status of a first listener that cannot bind. Any other fatal stop is "the listener
-  stopped", as today.
+- Every fatal stop exits 69, the status of an automatic listener that cannot bind, so the
+  launcher can tell it from a normal stop (exit 0): `EADDRINUSE` with "could not listen:
+  the port is in use", any other unexplained listener failure with "could not listen: the
+  listener failed".
 
 ## Status lines
 
@@ -80,8 +91,17 @@ name, an index or an address.
 - `EADDRINUSE` arrives as `NWListener.State.failed(.posix(.EADDRINUSE))`.
 - `allowLocalEndpointReuse` is not needed: with it off, a swap with a live accepted
   connection and a swap right after a server-closed session (`TIME_WAIT` on the port)
-  both bind. Another socket cannot bind the port while the listener runs, with or without
-  `SO_REUSEADDR` or `SO_REUSEPORT`.
+  both bind.
+- The listener binds the wildcard address (`tcp46 *.port`, `SO_REUSEADDR` set by Network
+  framework, no `SO_REUSEPORT`) and relies on the kernel's bound-interface filter. Another
+  socket cannot bind the wildcard address on the port while the listener runs, with or
+  without `SO_REUSEADDR` or `SO_REUSEPORT`. A process of the same user can, however, bind a
+  more specific address (for example the chosen interface's address) on the same port with
+  `SO_REUSEADDR` or `SO_REUSEPORT`, and then receives the connections to that address; it
+  can also take the port in the gap of a swap, which ends the server with exit 69. This is
+  outside the threat model: the client pins the server certificate, so the effect is denial
+  of service (and connection metadata), the same as in automatic mode. Network framework
+  offers no exclusive-address option.
 
 ## Known limitations
 
@@ -96,6 +116,15 @@ name, an index or an address.
   network that addresses the chosen interface's IP is part of M4-NETIF-010.
 - A new handle for the same name while listening (no absence reported in between) keeps
   the running listener on the old handle.
+- A fallback session that claims the client slot just as a restore is handled may be
+  closed: the restore can run before the supervisor learns the session is live. The client
+  reconnects, now on the chosen interface; exposure never widens (Tier C F2 of PR #397,
+  accepted).
+- The interface options are tested in `ServerInterfaceOptionsTests`; the app's
+  `ServerPolicyAdapter` over the real KVMCore policy is compared with the supervisor tests'
+  `ReferenceServerPolicy` in `Tests/SystemTests/ServerPolicyDifferentialTests.swift`, which
+  compiles both files through symlinks (the system test target sees KVMCore and
+  MacPlatform but not the app executable, and Package.swift stays unchanged).
 - The DEBUG `smoke` command accepts the interface options but installs no failure
   handler, so a supervised stop there prints nothing.
 

@@ -5,48 +5,6 @@ import KVMContracts
 import KVMCore
 import MacPlatform
 
-/// KVMCore's server interface policy (M4-NETIF-002) as the supervisor's policy. A
-/// one-to-one mapping: every call and every state passes through unchanged.
-struct ServerPolicyAdapter: ServerListenerPolicy {
-  private var policy: ServerInterfacePolicy
-
-  init(_ policy: ServerInterfacePolicy) { self.policy = policy }
-
-  var phase: ServerListenerPhase {
-    switch policy.state {
-    case .awaitingPath: .awaitingPath
-    case .listening: .listening
-    case .strictWaiting: .strictWaiting
-    case .waitingBeforeFallback: .waitingBeforeFallback
-    case .classifyingListenerFailure: .classifyingListenerFailure
-    case .fallbackListening: .fallbackListening
-    case .stopped(.addressInUse): .stopped(.addressInUse)
-    case .stopped(.listenerFailed): .stopped(.listenerFailed)
-    }
-  }
-
-  var nextDeadline: Duration? { policy.nextDeadline }
-
-  mutating func advance(to now: Duration) { policy.advance(to: now) }
-
-  mutating func pathChanged(chosenInterfaceAvailable: Bool, now: Duration) {
-    policy.pathChanged(chosenInterfaceAvailable: chosenInterfaceAvailable, now: now)
-  }
-
-  mutating func listenerFailed(addressInUse: Bool, now: Duration) {
-    policy.listenerFailed(addressInUse: addressInUse, now: now)
-  }
-
-  mutating func sessionBecameLive(acceptedBy listener: ServerListenerRole) {
-    switch listener {
-    case .chosenInterface: policy.liveSessionStarted(acceptedBy: .chosenInterface)
-    case .allInterfaces: policy.liveSessionStarted(acceptedBy: .allInterfaces)
-    }
-  }
-
-  mutating func sessionEnded() { policy.liveSessionEnded() }
-}
-
 typealias InterfaceSupervisor = MacServerListenerSupervisor<ServerPolicyAdapter>
 
 /// Composes one server run: the TLS listener, the admission gate, the single
@@ -124,8 +82,7 @@ final class ServerRuntime: @unchecked Sendable {
       let port = configuration.port
       // Built before the first path update, so no hysteresis starts on non-evidence.
       supervisor = InterfaceSupervisor(
-        policy: ServerPolicyAdapter(
-          ServerInterfacePolicy(fallbackAllowed: allowFallback, now: time.now())),
+        policy: ServerPolicyAdapter(fallbackAllowed: allowFallback, now: time.now()),
         now: time.now,
         sleepUntil: { deadline in
           // `ContinuousClock` readings, as `time.now` takes them.
@@ -168,17 +125,20 @@ final class ServerRuntime: @unchecked Sendable {
       }
     }
     let paths = Task {
-      for await interface in pathMonitor.updates { supervisor.pathChanged(interface) }
+      for await evidence in pathMonitor.updates {
+        supervisor.pathChanged(evidence.handle, kernelReportsUp: evidence.kernelReportsUp)
+      }
     }
     let run = Task { [self] in
       let stop = await supervisor.run()
       pathMonitor.cancel()
       let (stopping, failure) = lock.withLock { (self.stopping, self.onFailure) }
       guard !stopping else { return }
-      switch stop {
-      // A port in use stays fatal, with the status of a first listener that cannot bind.
-      case .addressInUse: failure?("could not listen: the port is in use", 69)
-      case .listenerFailed, nil: failure?("the listener stopped", 0)
+      // Every fatal stop exits non-zero (69), as when the automatic listener cannot bind.
+      if let stop {
+        failure?(stop.reason, stop.exitStatus)
+      } else {
+        failure?("the listener stopped", 0)
       }
     }
     lock.withLock { tasks = [accept, paths, run, makeTicker()] }

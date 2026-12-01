@@ -7,93 +7,9 @@ import Testing
 // M4-NETIF-004: `ServerListenerSupervisor` with a fake listener factory, a fake path source
 // and a manual clock, so no test waits for real time. MacPlatform cannot see KVMCore's
 // `package` declarations (it is a separate package), so the policy here is
-// `ReferencePolicy`, a line-by-line transcription of `KVMCore.ServerInterfacePolicy`
-// (M4-NETIF-002); the app wraps the real one in a one-to-one adapter.
-
-// MARK: - Reference policy (transcribes KVMCore.ServerInterfacePolicy)
-
-private struct ReferencePolicy: ServerListenerPolicy {
-  static let hysteresis = Duration.seconds(10)
-  static let grace = Duration.seconds(2)
-
-  enum State: Equatable {
-    case awaitingPath, listening, strictWaiting, fallbackListening
-    case waitingBeforeFallback(since: Duration)
-    case classifying(since: Duration)
-    case stopped(ServerListenerStop)
-  }
-
-  let fallbackAllowed: Bool
-  var state = State.awaitingPath
-  var latest: Duration
-  var live: ServerListenerRole?
-
-  init(fallbackAllowed: Bool, now: Duration) {
-    self.fallbackAllowed = fallbackAllowed
-    latest = now
-  }
-
-  var phase: ServerListenerPhase {
-    switch state {
-    case .awaitingPath: .awaitingPath
-    case .listening: .listening
-    case .strictWaiting: .strictWaiting
-    case .fallbackListening: .fallbackListening
-    case .waitingBeforeFallback: .waitingBeforeFallback
-    case .classifying: .classifyingListenerFailure
-    case .stopped(let stop): .stopped(stop)
-    }
-  }
-
-  var nextDeadline: Duration? {
-    switch state {
-    case .waitingBeforeFallback(let since): since + Self.hysteresis
-    case .classifying(let since): since + Self.grace
-    default: nil
-    }
-  }
-
-  mutating func advance(to now: Duration) {
-    latest = max(latest, now)
-    switch state {
-    case .waitingBeforeFallback(let since) where latest - since >= Self.hysteresis:
-      state = .fallbackListening
-    case .classifying(let since) where latest - since >= Self.grace:
-      state = .stopped(.listenerFailed)
-    default: break
-    }
-  }
-
-  mutating func pathChanged(chosenInterfaceAvailable available: Bool, now: Duration) {
-    advance(to: now)
-    switch (state, available) {
-    case (.stopped, _), (.listening, true), (.classifying, true): return
-    case (.awaitingPath, true), (.strictWaiting, true), (.waitingBeforeFallback, true),
-      (.fallbackListening, true):
-      state = .listening
-    case (.strictWaiting, false), (.waitingBeforeFallback, false), (.fallbackListening, false):
-      return
-    case (.awaitingPath, false), (.listening, false):
-      state = fallbackAllowed ? .waitingBeforeFallback(since: latest) : .strictWaiting
-    case (.classifying(let since), false):
-      state = fallbackAllowed ? .waitingBeforeFallback(since: since) : .strictWaiting
-    }
-  }
-
-  mutating func listenerFailed(addressInUse: Bool, now: Duration) {
-    advance(to: now)
-    switch state {
-    case .listening:
-      state = addressInUse ? .stopped(.addressInUse) : .classifying(since: latest)
-    case .fallbackListening:
-      state = .stopped(addressInUse ? .addressInUse : .listenerFailed)
-    default: return
-    }
-  }
-
-  mutating func sessionBecameLive(acceptedBy listener: ServerListenerRole) { live = listener }
-  mutating func sessionEnded() { live = nil }
-}
+// `ReferenceServerPolicy` (ReferenceServerPolicy.swift), a line-by-line transcription of
+// `KVMCore.ServerInterfacePolicy`; `ServerPolicyDifferentialTests` in the root package's
+// system tests checks it against the app's adapter over the real policy.
 
 // MARK: - Manual clock
 
@@ -202,6 +118,15 @@ private final class ListenerLog: @unchecked Sendable {
     return value
   }
 
+  /// Waits until exactly `count` listeners run.
+  func waitUntilRunning(_ count: Int) async {
+    while true {
+      let (running, recorded) = lock.withLock { (self.running, events.count) }
+      if running == count { return }
+      await waitForCount(recorded + 1)
+    }
+  }
+
   /// Waits until at least `count` events were recorded.
   func waitForCount(_ count: Int) async {
     await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
@@ -287,7 +212,7 @@ private final class FakeListener: SupervisedServerListener, @unchecked Sendable 
 
 // MARK: - Harness
 
-private typealias Supervisor = ServerListenerSupervisor<ReferencePolicy, FakeListener, String>
+private typealias Supervisor = ServerListenerSupervisor<ReferenceServerPolicy, FakeListener, String>
 
 private final class Harness: @unchecked Sendable {
   static let chosenName = "enx001122334455"
@@ -308,7 +233,7 @@ private final class Harness: @unchecked Sendable {
     statusIterator = statuses.makeAsyncIterator()
     let statusContinuation = statusContinuation
     supervisor = Supervisor(
-      policy: ReferencePolicy(fallbackAllowed: fallbackAllowed, now: clock.now),
+      policy: ReferenceServerPolicy(fallbackAllowed: fallbackAllowed, now: clock.now),
       now: { clock.now }, sleepUntil: { await clock.sleep(until: $0) },
       makeListener: { request in
         switch request {
@@ -326,7 +251,11 @@ private final class Harness: @unchecked Sendable {
     run = Task { await supervisor.run() }
   }
 
-  func path(available: Bool) { supervisor.pathChanged(available ? Self.chosenName : nil) }
+  /// The path monitor offers the interface or not; by default the kernel agrees.
+  func path(available: Bool, kernelReportsUp: Bool? = nil) {
+    supervisor.pathChanged(
+      available ? Self.chosenName : nil, kernelReportsUp: kernelReportsUp ?? available)
+  }
 
   func nextStatus() async -> ServerInterfaceStatus? { await statusIterator.next() }
 
@@ -509,7 +438,9 @@ struct ServerListenerSupervisorTests {
     harness.path(available: true)
     harness.path(available: false)
     harness.path(available: true)
+    // Every event is handled; only the last chosen listener's start task may still run.
     await harness.settle()
+    await harness.log.waitUntilRunning(1)
     #expect(harness.log.maximumConcurrent <= 1)
     #expect(harness.log.currentlyRunning == 1)
     #expect(harness.log.all.filter { $0 == .started(.allInterfaces) }.count == 1)
@@ -616,5 +547,153 @@ struct ServerListenerSupervisorTests {
     harness.supervisor.liveSessionEnded(1)
     harness.path(available: false)
     await harness.settle()
+  }
+
+  // MARK: Kernel-confirmed absence (security review F1 of PR #397)
+
+  @Test("RED: the path says gone but the kernel says up: never widens, at start or later")
+  func unconfirmedAbsenceNeverWidens() async throws {
+    let harness = Harness(fallbackAllowed: true)
+    // A direct cable without a router: no monitor offers it, the kernel reports it up.
+    harness.path(available: false, kernelReportsUp: true)
+    #expect(await harness.nextStatus() == .waitingBeforeFallback)
+    harness.clock.advance(by: .seconds(3_600))
+    await harness.settle()
+    #expect(harness.log.all.isEmpty)
+    // Listening, then the gateway is lost: the path is unsatisfied, the link is up.
+    harness.path(available: true)
+    #expect(await harness.nextStatus() == .listening)
+    harness.path(available: false, kernelReportsUp: true)
+    harness.clock.advance(by: .seconds(3_600))
+    await harness.settle()
+    #expect(harness.log.all == [.started(.chosenInterface)])
+    harness.supervisor.stop()
+    #expect(await harness.run.value == nil)
+    #expect(!harness.log.all.contains(.started(.allInterfaces)))
+  }
+
+  @Test("RED: strict with unconfirmed absence reports not listening and never listens wide")
+  func unconfirmedAbsenceStrict() async {
+    let harness = Harness(fallbackAllowed: false)
+    harness.path(available: false, kernelReportsUp: true)
+    #expect(await harness.nextStatus() == .strictNotListening)
+    harness.clock.advance(by: .seconds(3_600))
+    await harness.settle()
+    #expect(harness.log.all.isEmpty)
+    harness.supervisor.stop()
+    #expect(await harness.run.value == nil)
+  }
+
+  @Test("RED: path and kernel both say gone for 10 s: widens")
+  func confirmedAbsenceWidens() async {
+    let harness = Harness(fallbackAllowed: true)
+    harness.path(available: false, kernelReportsUp: false)
+    #expect(await harness.nextStatus() == .waitingBeforeFallback)
+    harness.clock.advance(by: .seconds(10))
+    #expect(await harness.nextStatus() == .fallbackListening)
+    #expect(harness.log.all == [.started(.allInterfaces)])
+    harness.supervisor.stop()
+    #expect(await harness.run.value == nil)
+  }
+
+  @Test("RED: an unconfirmed report ends a running hysteresis; it restarts from zero")
+  func unconfirmedAbsenceRestartsHysteresis() async {
+    let harness = Harness(fallbackAllowed: true)
+    harness.path(available: false)
+    #expect(await harness.nextStatus() == .waitingBeforeFallback)
+    harness.clock.advance(by: .seconds(5))
+    harness.path(available: false, kernelReportsUp: true)
+    #expect(await harness.nextStatus() == .waitingBeforeFallback)
+    harness.clock.advance(by: .seconds(1))
+    harness.path(available: false, kernelReportsUp: false)
+    #expect(await harness.nextStatus() == .waitingBeforeFallback)
+    harness.clock.advance(by: .seconds(9))
+    await harness.settle()
+    #expect(harness.log.all.isEmpty)
+    harness.clock.advance(by: .seconds(1))
+    #expect(await harness.nextStatus() == .fallbackListening)
+    harness.supervisor.stop()
+    #expect(await harness.run.value == nil)
+  }
+
+  @Test("RED: an unconfirmed report during fallback stops it, closes pending, keeps live")
+  func unconfirmedAbsenceEndsFallback() async throws {
+    let harness = Harness(fallbackAllowed: true)
+    harness.path(available: false)
+    #expect(await harness.nextStatus() == .waitingBeforeFallback)
+    harness.clock.advance(by: .seconds(10))
+    #expect(await harness.nextStatus() == .fallbackListening)
+    let fallback = try #require(harness.log.latest)
+    let liveConnection = fallback.accept()
+    let live = try #require(await harness.nextAccepted())
+    let pending = fallback.accept()
+    _ = try #require(await harness.nextAccepted())
+    harness.supervisor.liveSessionStarted(live.id)
+    #expect(await harness.nextStatus() == .clientConnectedDuringFallback)
+
+    harness.path(available: false, kernelReportsUp: true)
+    #expect(await harness.nextStatus() == .waitingBeforeFallback)
+    #expect(harness.log.all == [.started(.allInterfaces), .released(.allInterfaces)])
+    #expect(pending.closed)
+    #expect(!liveConnection.closed)
+    // The flag survives the reset: the restore still reports it.
+    harness.path(available: true)
+    #expect(await harness.nextStatus() == .restored)
+    #expect(await harness.nextStatus() == .liveSessionNotOnChosenInterface)
+    harness.supervisor.stop()
+    #expect(await harness.run.value == nil)
+  }
+
+  // MARK: Fallback connections whenever the fallback listener stops (security review F4)
+
+  @Test("RED: a fatal stop of the fallback listener closes its pending connections")
+  func fallbackFailureClosesPending() async throws {
+    let harness = Harness(fallbackAllowed: true)
+    harness.path(available: false)
+    #expect(await harness.nextStatus() == .waitingBeforeFallback)
+    harness.clock.advance(by: .seconds(10))
+    #expect(await harness.nextStatus() == .fallbackListening)
+    let fallback = try #require(harness.log.latest)
+    let pending = fallback.accept()
+    _ = try #require(await harness.nextAccepted())
+    fallback.fail(.other)
+    #expect(await harness.run.value == .listenerFailed)
+    #expect(pending.closed)
+  }
+
+  @Test("RED: stop() during fallback closes its pending connections")
+  func stopDuringFallbackClosesPending() async throws {
+    let harness = Harness(fallbackAllowed: true)
+    harness.path(available: false)
+    #expect(await harness.nextStatus() == .waitingBeforeFallback)
+    harness.clock.advance(by: .seconds(10))
+    #expect(await harness.nextStatus() == .fallbackListening)
+    let pending = try #require(harness.log.latest).accept()
+    _ = try #require(await harness.nextAccepted())
+    harness.supervisor.stop()
+    #expect(await harness.run.value == nil)
+    #expect(pending.closed)
+  }
+
+  // MARK: Exit status (Tier C F3)
+
+  @Test("RED: every fatal stop exits 69 with a fixed reason and no name")
+  func fatalStopsExitNonZero() {
+    for stop in [ServerListenerStop.addressInUse, .listenerFailed] {
+      #expect(stop.exitStatus == 69)
+      #expect(!stop.reason.contains(Harness.chosenName))
+    }
+    #expect(ServerListenerStop.addressInUse.reason == "could not listen: the port is in use")
+    #expect(ServerListenerStop.listenerFailed.reason == "could not listen: the listener failed")
+  }
+
+  // MARK: Kernel probe
+
+  @Test("the kernel probe reports loopback up and a missing or invalid name not up")
+  func kernelProbe() {
+    #expect(MacKernelInterfaceState.isUp("lo0"))
+    #expect(!MacKernelInterfaceState.isUp("zz9"))
+    #expect(!MacKernelInterfaceState.isUp(""))
+    #expect(!MacKernelInterfaceState.isUp(String(repeating: "a", count: 40)))
   }
 }
