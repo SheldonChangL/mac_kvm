@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="TestResults" errors="0" tests="45" failures="0" skipped="1" time="0.088332083">
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceSettingsTests" name="showMissing()" time="0.000566875" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceSettingsTests" name="strictFailsClosed()" time="0.001007125" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceSettingsTests" name="resolution()" time="0.000529167" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceSettingsTests" name="showWithoutKind()" time="0.001792" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceSettingsTests" name="corruptFile(_:)" time="0.011861792" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceSettingsTests" name="refusedFile()" time="0.0025935" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceSettingsTests" name="setInterfaceStoresKind()" time="0.0071355" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceSettingsTests" name="connectPrecedence()" time="0.00711375" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceSettingsTests" name="unknownStoredKind()" time="0.001878583" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceCommandLineTests" name="liveInterfaces()" time="0.000458917" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceCommandLineTests" name="exitCodes()" time="0.000308125" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceCommandLineTests" name="interfacesOutput()" time="0.00203525" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceCommandLineTests" name="usageMatrix(_:)" time="0.007200417" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceCommandLineTests" name="parserAccepts()" time="0.000858625" />
+    <testcase classname="LinuxPlatformTests.LinuxNetworkInterfaceCatalogTests" name="ipv6Table()" time="0.001569042" />
+    <testcase classname="LinuxPlatformTests.LinuxNetworkInterfaceCatalogTests" name="states()" time="0.006328625" />
+    <testcase classname="LinuxPlatformTests.LinuxNetworkInterfaceCatalogTests" name="kinds()" time="0.010988625" />
+    <testcase classname="LinuxPlatformTests.LinuxNetworkInterfaceCatalogTests" name="filtered()" time="0.008937959" />
+    <testcase classname="LinuxPlatformTests.LinuxNetworkInterfaceCatalogTests" name="emptyRoot()" time="0.000185291" />
+    <testcase classname="LinuxPlatformTests.LinuxNetworkInterfaceCatalogTests" name="unreadableRoot()" time="0.000108083" />
+    <testcase classname="LinuxPlatformTests.LinuxNetworkInterfaceCatalogTests" name="liveCatalog()" time="0.00189625" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="unknownKind()" time="0.0041505" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="absentAndLoaded()" time="0.002268709" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="foreignOwnerChowned()" >
+      <skipped>needs root to chown; the hook-based tests cover non-root runs</skipped>
+    </testcase>
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="unsafeDirectory()" time="0.000946709" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="directoryRefused()" time="0.000235583" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="foreignFileSimulated()" time="0.001004833" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="sizeLimit()" time="0.019657834" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="fifoRefused()" time="0.000224209" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="writableRefused()" time="0.006415291" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="createsDirectories()" time="0.001376917" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="configSymlinkAllowed()" time="0.001363042" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="unreadable(_:)" time="0.023936333" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="staleTemporaryFiles()" time="0.002339709" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="writeReplacesSymlink()" time="0.001856583" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="unstorableInterface()" time="0.000411291" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="noHome()" time="0.000110042" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="optionalFields()" time="0.002007583" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="writeNeedsStrict()" time="0.000145292" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="unsafeParent()" time="0.000960917" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="temporaryFileExclusive()" time="0.001924875" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="automaticIsAbsent()" time="0.005210542" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="writeRoundTrip()" time="0.006253709" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="foreignDirectorySimulated()" time="0.000961333" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="directorySymlinkRefused()" time="0.000964833" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="symlinkRefused()" time="0.001057834" />
+  </testsuite>
+</testsuites>

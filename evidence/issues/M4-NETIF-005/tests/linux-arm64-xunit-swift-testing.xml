@@ -1,165 +1,399 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <testsuites>
-  <testsuite name="TestResults" errors="0" tests="578" failures="0" skipped="41" time="3.240868752">
-    <testcase classname="LinuxPlatformTests.LinuxScreenBackendX11Tests" name="resizeIsReported()" >
-      <skipped />
-    </testcase>
-    <testcase classname="LinuxPlatformTests.LinuxScreenBackendX11Tests" name="queryGuardWithoutEventThread()" >
-      <skipped />
-    </testcase>
-    <testcase classname="LinuxPlatformTests.LinuxScreenBackendX11Tests" name="stopTwice()" >
-      <skipped />
-    </testcase>
-    <testcase classname="LinuxPlatformTests.LinuxScreenBackendX11Tests" name="serverLoss()" >
-      <skipped />
-    </testcase>
-    <testcase classname="LinuxPlatformTests.LinuxScreenBackendX11Tests" name="serverWithoutRandR()" >
-      <skipped />
-    </testcase>
-    <testcase classname="LinuxPlatformTests.LinuxScreenBackendX11Tests" name="geometryOfTheRootWindow()" >
-      <skipped />
-    </testcase>
-    <testcase classname="LinuxPlatformTests.LinuxScreenBackendX11Tests" name="concurrentStops()" >
-      <skipped />
-    </testcase>
-    <testcase classname="LinuxPlatformTests.LinuxScreenBackendX11Tests" name="noDescriptorLeak()" >
-      <skipped />
-    </testcase>
-    <testcase classname="LinuxPlatformTests.LinuxScreenBackendX11Tests" name="stopReleasesWaitingConsumer()" >
-      <skipped />
-    </testcase>
-    <testcase classname="LinuxPlatformTests.LinuxScreenBackendX11Tests" name="nothingAfterStop()" >
-      <skipped />
-    </testcase>
-    <testcase classname="LinuxPlatformTests.LinuxScreenBackendX11Tests" name="pointerPosition()" >
-      <skipped />
-    </testcase>
-    <testcase classname="LinuxPlatformTests.LinuxScreenBackendX11Tests" name="queryAfterServerDeath()" >
-      <skipped />
-    </testcase>
-    <testcase classname="LinuxPlatformTests.LinuxScreenBackendX11Tests" name="newestGeometryWins()" >
-      <skipped />
-    </testcase>
-    <testcase classname="LinuxPlatformTests.LinuxScreenBackendHeadlessTests" name="unreachableDisplay()" time="0.073643667" />
-    <testcase classname="LinuxPlatformTests.LinuxX11ClipboardPureTests" name="readDeadline()" time="0.069950167" />
-    <testcase classname="LinuxPlatformTests.LinuxX11ClipboardPureTests" name="incrThreshold()" time="0.068520417" />
-    <testcase classname="LinuxPlatformTests.LinuxX11ClipboardPureTests" name="targetList()" time="0.069435792" />
-    <testcase classname="LinuxPlatformTests.LinuxX11ClipboardPureTests" name="latin1()" time="0.06961875" />
-    <testcase classname="LinuxPlatformTests.LinuxX11ClipboardPureTests" name="hashStability()" time="0.073154958" />
-    <testcase classname="LinuxPlatformTests.LinuxTLSTransportLoopbackTests" name="macIdentity()" >
-      <skipped />
-    </testcase>
-    <testcase classname="LinuxPlatformTests.LinuxLifecycleMonitorTests" name="liveProbes()" time="0.106373917" />
-    <testcase classname="LinuxPlatformTests.LinuxLifecycleMonitorTests" name="monitorResume()" time="0.106533625" />
-    <testcase classname="LinuxPlatformTests.LinuxLifecycleMonitorTests" name="stopSilences()" time="0.106533667" />
-    <testcase classname="LinuxPlatformTests.LinuxLifecycleMonitorTests" name="monitorNetwork()" time="0.106635041" />
-    <testcase classname="LinuxPlatformTests.LinuxLifecycleMonitorTests" name="resumeDetector()" time="0.1067445" />
-    <testcase classname="LinuxPlatformTests.LinuxLifecycleMonitorTests" name="networkEdges()" time="0.106741209" />
-    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRecordTests" name="nothingStored()" time="0.100427375" />
-    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRecordTests" name="roundTrip()" time="0.188565375" />
-    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRecordTests" name="duplicateInsert()" time="0.162287375" />
-    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRecordTests" name="emptyFile()" time="0.104466541" />
-    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRecordTests" name="secondInstance()" time="0.103462208" />
-    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRecordTests" name="directoryResolution()" time="0.159001917" />
-    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRecordTests" name="wrongLengthInsert()" time="0.070030417" />
-    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRecordTests" name="cancellation()" time="0.16370625" />
-    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRefusalTests" name="wrongTypes()" time="0.171125125" />
-    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRefusalTests" name="directorySwappedAfterCheck()" time="0.090584125" />
-    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRefusalTests" name="foreignFileOwner()" time="0.161551542" />
-    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRefusalTests" name="narrowFile(mode:)" time="0.08995425" />
-    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRefusalTests" name="foreignDirectoryOwner()" time="0.171082833" />
-    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRefusalTests" name="injectedWideMode()" time="0.161217458" />
-    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRefusalTests" name="writableParent()" time="0.177379834" />
-    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRefusalTests" name="missingParent()" time="0.090104208" />
-    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRefusalTests" name="malformedLine()" time="0.226379084" />
-    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRefusalTests" name="symlinkDirectory()" time="0.158604459" />
-    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRefusalTests" name="fileSwappedAfterCheck()" time="0.090209458" />
-    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRefusalTests" name="wideDirectory(mode:)" time="0.158409875" />
-    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRefusalTests" name="symlinkFile()" time="0.161451167" />
-    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRefusalTests" name="wideFile(mode:)" time="0.161840916" />
-    <testcase classname="LinuxPlatformTests.LinuxX11InjectorTableTests" name="pixelRoundTrip()" time="0.08064275" />
-    <testcase classname="LinuxPlatformTests.LinuxX11InjectorTableTests" name="pixelClamp()" time="0.075085708" />
-    <testcase classname="LinuxPlatformTests.LinuxX11InjectorTableTests" name="buttonTable()" time="0.073447458" />
-    <testcase classname="LinuxPlatformTests.LinuxX11InjectorTableTests" name="modifierGroup()" time="0.073950208" />
-    <testcase classname="LinuxPlatformTests.LinuxX11InjectorTableTests" name="outOfDomain()" time="0.073707042" />
-    <testcase classname="LinuxPlatformTests.LinuxX11InjectorTableTests" name="everyMemberMaps()" time="0.075760917" />
-    <testcase classname="LinuxPlatformTests.LinuxX11InjectorTableTests" name="wheelTable()" time="0.072780458" />
-    <testcase classname="LinuxPlatformTests.LinuxX11InjectorTableTests" name="wheelCap()" time="0.072793167" />
-    <testcase classname="LinuxPlatformTests.LinuxScreenGeometryRulesTests" name="oversizeFails()" time="0.07602225" />
-    <testcase classname="LinuxPlatformTests.LinuxScreenGeometryRulesTests" name="changeDefinition()" time="0.075977667" />
-    <testcase classname="LinuxPlatformTests.LinuxScreenGeometryRulesTests" name="happyPath()" time="0.075813208" />
-    <testcase classname="LinuxPlatformTests.LinuxScreenGeometryRulesTests" name="errorShapes()" time="0.076163625" />
-    <testcase classname="LinuxPlatformTests.LinuxScreenGeometryRulesTests" name="zeroSizeFails()" time="0.075689666" />
-    <testcase classname="LinuxPlatformTests.LinuxScreenGeometryRulesTests" name="boundarySizes()" time="0.075352625" />
-    <testcase classname="LinuxPlatformTests.LinuxTrustedServerRecordFileTests" name="wellFormed()" time="0.06613675" />
-    <testcase classname="LinuxPlatformTests.LinuxTrustedServerRecordFileTests" name="refused()" time="0.066860458" />
-    <testcase classname="LinuxPlatformTests.LinuxTrustedServerRecordFileTests" name="fingerprintText()" time="0.066231333" />
-    <testcase classname="LinuxPlatformTests.LinuxTrustedServerRecordFileTests" name="oversized()" time="0.073069708" />
-    <testcase classname="LinuxPlatformTests.LinuxDisplayDetectionTests" name="unrelatedVariables()" time="0.076434" />
-    <testcase classname="LinuxPlatformTests.LinuxDisplayDetectionTests" name="unknownSessionType()" time="0.076527083" />
-    <testcase classname="LinuxPlatformTests.LinuxDisplayDetectionTests" name="deterministic()" time="0.078038333" />
-    <testcase classname="LinuxPlatformTests.LinuxDisplayDetectionTests" name="blankValues()" time="0.07621325" />
-    <testcase classname="LinuxPlatformTests.LinuxDisplayDetectionTests" name="nothingSet()" time="0.07630525" />
-    <testcase classname="LinuxPlatformTests.LinuxDisplayDetectionTests" name="x11Session()" time="0.075954167" />
-    <testcase classname="LinuxPlatformTests.LinuxDisplayDetectionTests" name="waylandDisplay()" time="0.075425083" />
-    <testcase classname="LinuxPlatformTests.LinuxDisplayDetectionTests" name="x11TypeWithoutDisplay()" time="0.076545875" />
-    <testcase classname="LinuxPlatformTests.LinuxDisplayDetectionTests" name="supportedServers()" time="0.076742834" />
-    <testcase classname="LinuxPlatformTests.LinuxDisplayDetectionTests" name="waylandSessionType()" time="0.076622208" />
-    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreAtomicTests" name="concurrentSamePeer()" time="0.203666209" />
-    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreAtomicTests" name="renameReplace()" time="0.175353292" />
-    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreAtomicTests" name="concurrentDifferentPeers()" time="0.496881292" />
-    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreAtomicTests" name="twoProcesses()" time="0.395794042" />
-    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreAtomicTests" name="twoProcessHelper()" time="0.073468917" />
-    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreAtomicTests" name="leftoverTemporary()" time="0.167513083" />
-    <testcase classname="LinuxPlatformTests.LinuxX11ClipboardX11Tests" name="readOverLimit()" >
+  <testsuite name="TestResults" errors="0" tests="584" failures="0" skipped="41" time="3.043115626">
+    <testcase classname="KVMCoreTests" name="clipboardLoopGuardRejectsInboundPayloadClaimingLocalOrigin()" time="0.038995834" />
+    <testcase classname="KVMCoreTests.ReleaseAllKeysExecuteTests" name="everyStepFailingIsFailedNotPartial()" time="0.060394041" />
+    <testcase classname="KVMCoreTests.ReleaseAllKeysExecuteTests" name="aFailedRunCanBeRepeatedAndRetriesEveryStep()" time="0.063059625" />
+    <testcase classname="KVMCoreTests.ReleaseAllKeysExecuteTests" name="oneFailureInATwoStepPlanIsPartial()" time="0.060425583" />
+    <testcase classname="KVMCoreTests.ReleaseAllKeysExecuteTests" name="aFailureOnTheSecondStepStillAttemptsTheRest()" time="0.069285875" />
+    <testcase classname="KVMCoreTests.ReleaseAllKeysExecuteTests" name="aSingleStepPlanIsCompletedOrFailed()" time="0.063003833" />
+    <testcase classname="KVMCoreTests.ReleaseAllKeysExecuteTests" name="twoFailuresInAThreeStepPlanArePartial()" time="0.060360417" />
+    <testcase classname="KVMCoreTests.ReleaseAllKeysExecuteTests" name="anEmptyPlanIsNotRequiredAndTouchesNothing()" time="0.060297292" />
+    <testcase classname="KVMCoreTests.ReleaseAllKeysExecuteTests" name="releasesEveryStepInPlanOrderAndReportsCompleted()" time="0.060192625" />
+    <testcase classname="KVMCoreTests.ReleaseAllKeysExecuteTests" name="aFailureOnTheFirstStepStillAttemptsTheRest()" time="0.060481417" />
+    <testcase classname="KVMCoreTests.ReleaseAllKeysExecuteTests" name="eachRunAttemptsEachStepExactlyOnce()" time="0.06946925" />
+    <testcase classname="KVMCoreTests.ReleaseAllKeysExecuteTests" name="planAndExecuteFromHeldInputReleaseEverythingInOrder()" time="0.068951041" />
+    <testcase classname="KVMCoreTests.ReleaseAllKeysExecuteTests" name="aFailureOnTheLastStepIsPartial()" time="0.063206667" />
+    <testcase classname="KVMCoreTests.ReleaseAllKeysExecuteTests" name="runningThePlanTwiceIsHarmless()" time="0.069096833" />
+    <testcase classname="KVMCoreTests.ModifierStateLedgerTests" name="ownBitOfAModifierPressOrReleaseIsNotComparedButItsOtherBitsAre()" time="0.068918208" />
+    <testcase classname="KVMCoreTests.ModifierStateLedgerTests" name="bothSidesOfAModifierCollapseAndTheFirstReleaseReleases()" time="0.069528625" />
+    <testcase classname="KVMCoreTests.ModifierStateLedgerTests" name="eventsOtherThanKeysChangeNothingAndReportNothing()" time="0.068397416" />
+    <testcase classname="KVMCoreTests.ModifierStateLedgerTests" name="serverChainRoundTripKeepsTheLedgerOnTheServersState()" time="0.068775041" />
+    <testcase classname="KVMCoreTests.ModifierStateLedgerTests" name="staleModifierIsReportedAndStaysHeldUntilItsOwnRelease()" time="0.069203792" />
+    <testcase classname="KVMCoreTests.ModifierStateLedgerTests" name="capsLockFollowsTheFramesLockBitThroughBothTogglePatterns()" time="0.068972583" />
+    <testcase classname="KVMCoreTests.ModifierStateLedgerTests" name="ownersOnSeparateTasksAndACancelledTaskGetTheSameResults()" time="0.099376084" />
+    <testcase classname="KVMCoreTests.ModifierStateLedgerTests" name="ledgersAreEquatableValuesThatCopyIndependently()" time="0.068599458" />
+    <testcase classname="KVMCoreTests.ModifierStateLedgerTests" name="modifierHeldAtEnterIsReportedAsImpliedAndNeverSynthesized()" time="0.068634333" />
+    <testcase classname="KVMCoreTests.ModifierStateLedgerTests" name="lockBitChangesThatNoCapsLockEventExplainsAreReportedOnce()" time="0.068838667" />
+    <testcase classname="KVMCoreTests.ModifierStateLedgerTests" name="productionSourceImportsOnlyKVMContractsAndNeverLogs()" time="0.069546" />
+    <testcase classname="KVMCoreTests.ModifierStateLedgerTests" name="repeatOfAModifierChangesNothingAndAnUnheldRepeatIsImplied()" time="0.068747375" />
+    <testcase classname="KVMCoreTests.ModifierStateLedgerTests" name="clearForgetsEveryModifierAndTheLockBitAndIsIdempotent()" time="0.068409125" />
+    <testcase classname="KVMCoreTests.ModifierStateLedgerTests" name="randomSequencesFollowTheRulesStatedOverTheWholeHistory()" time="0.147934917" />
+    <testcase classname="KVMCoreTests.ModifierStateLedgerTests" name="eachModifierKeyHoldsItsOwnFlagFromItsPressToItsRelease()" time="0.069278417" />
+    <testcase classname="KVMCoreTests.ModifierStateLedgerTests" name="otherKeysNeverChangeTheHeldModifiers()" time="0.069006209" />
+    <testcase classname="KVMCoreTests.ModifierStateLedgerTests" name="reconcileReportsEveryFieldOnItsOwnAgainstEveryLedgerState()" time="0.072405958" />
+    <testcase classname="KVMCoreTests.ModifierStateLedgerTests" name="newLedgerHoldsNothingAndAgreesWithAnEmptyReport()" time="0.069268042" />
+    <testcase classname="KVMCoreTests.ModifierStateLedgerTests" name="discrepancyIsEmptyOnlyWhenNoFieldDiffers()" time="0.069691584" />
+    <testcase classname="KVMCoreTests.ModifierStateLedgerTests" name="serverReleasesBeforeLeavingLeaveNothingHeld()" time="0.068885041" />
+    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="liveSessionFlaggedAcrossRestore()" time="0.068697792" />
+    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="staleListenerFailureIgnored()" time="0.068652083" />
+    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="fallbackListenerFailureIsFatal()" time="0.068591209" />
+    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="strictNeverFallsBackFuzz()" time="0.071122708" />
+    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="fallbackSessionCompletingAfterRestoreIsFlagged()" time="0.06894125" />
+    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="timeSource()" time="0.068793708" />
+    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="fallbackOnlyFromPathEvidence()" time="0.096544792" />
+    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="restoreIsImmediate()" time="0.06811475" />
+    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="liveSessionOnChosenInterface()" time="0.068746916" />
+    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="awaitingPathStartsNothing()" time="0.068651167" />
+    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="listenerFailureThenPathLossStrict()" time="0.068559042" />
+    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="scopedSessionCompletingWhileWaitingIsNotFlagged()" time="0.068059042" />
+    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="listenerFailureThenPathLossFallback()" time="0.069434459" />
+    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="pathLossAfterGraceIsFatal()" time="0.068615417" />
+    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="hysteresisBoundary()" time="0.068878667" />
+    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="listenerFailureWithPathAvailableIsFatal()" time="0.068665541" />
+    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="flapRestartsHysteresis()" time="0.068705416" />
+    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="fallbackStartsWaiting()" time="0.068149333" />
+    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="graceAvailableThenAbsent()" time="0.0691775" />
+    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="happyPath()" time="0.068627625" />
+    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="clockGoingBackwards()" time="0.068345541" />
+    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="strictStartsWaiting()" time="0.0688115" />
+    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="addressInUseIsFatal()" time="0.068717125" />
+    <testcase classname="KVMCoreTests" name="mockTransportFailsClosedOnBoundedBufferOverflow()" time="0.033099375" />
+    <testcase classname="KVMCoreTests" name="clipboardLoopGuardOversizedRejectionMatchesTheM1052Codec()" time="0.038704875" />
+    <testcase classname="KVMCoreTests.ServerFailSafeTests" name="partial()" time="0.060649625" />
+    <testcase classname="KVMCoreTests.ServerFailSafeTests" name="concurrent()" time="0.086948958" />
+    <testcase classname="KVMCoreTests.ServerFailSafeTests" name="order()" time="0.060647791" />
+    <testcase classname="KVMCoreTests.ServerFailSafeTests" name="recoverAll()" time="0.060892667" />
+    <testcase classname="KVMCoreTests.ServerFailSafeTests" name="reentrancy()" time="0.060503958" />
+    <testcase classname="KVMCoreTests.ServerFailSafeTests" name="failed()" time="0.060903667" />
+    <testcase classname="KVMCoreTests.ServerFailSafeTests" name="repeated()" time="0.060744583" />
+    <testcase classname="KVMCoreTests" name="mockTransportDisconnectIsIdempotentAndFinishesIncomingBytesOnce()" time="0.039798708" />
+    <testcase classname="KVMCoreTests" name="clipboardLoopGuardResetForgetsTheRememberedPayload()" time="0.031278291" />
+    <testcase classname="KVMCoreTests" name="clipboardLoopGuardRejectsPayloadOneByteOverTheLimitInBothDirections()" time="0.035233125" />
+    <testcase classname="KVMCoreTests" name="mockTransportInjectsCancellationDomainFailure()" time="0.035277167" />
+    <testcase classname="KVMCoreTests" name="clipboardLoopGuardSuppressesPeerEchoOfAnOutboundPayload()" time="0.041776917" />
+    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="enterMovesThePointerFirstThenBecomesActive()" time="0.070090042" />
+    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="pointerMoveFailureFailsClosed()" time="0.100436334" />
+    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="injectFailureFailsClosed()" time="0.069553541" />
+    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="concurrentTerminatesRunOneCleanup()" time="0.102892042" />
+    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="unpairedRepeatIsNeverInjected()" time="0.069390792" />
+    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="runStopsReadingOnceItsGenerationIsClosed()" time="0.104318209" />
+    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="runTerminatesWithTheInjectionFailureTrigger()" time="0.099990583" />
+    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="oldGenerationStreamCannotInjectIntoTheNewSession()" time="0.10311" />
+    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="duplicateDownIsDropped()" time="0.068695458" />
+    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="streamEndReleasesEverything()" time="0.101282833" />
+    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="clipboardApplyFailureIsCountedAndTheSessionGoesOn()" time="0.069174834" />
+    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="unheldReleaseIsInjectedButNotRecorded()" time="0.068378708" />
+    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="repeatOfAHeldKeyIsInjected()" time="0.069010958" />
+    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="streamErrorReleasesEverything(error:expected:)" time="0.100752791" />
+    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="newGenerationStartsOnlyAfterTheOldCleanup()" time="0.103970292" />
+    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="localClipboardEchoOfAppliedPayloadIsRejected()" time="0.068779042" />
+    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="inputWhileInactiveIsDroppedAndCounted()" time="0.069923083" />
+    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="sweepReleasesWhatTheQueueResetDropped()" time="0.100975458" />
+    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="leaveReleasesInPlanOrderThenResetsAndBecomesInactive()" time="0.070066416" />
+    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="diagnosticsHoldNoIdentifiers()" time="0.069269875" />
+    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="terminateReleasesEverything(trigger:)" time="0.10060075" />
+    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="failedLeaveReleaseFailsClosedAndCleanupReleases()" time="0.100274833" />
+    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="leaveForAnotherScreenChangesNothing()" time="0.069122208" />
+    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="randomStreamsCutAtRandomPointsKeepTheInvariants()" time="0.308651" />
+    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="enterForAnotherScreenIsDroppedAndCounted()" time="0.069686958" />
+    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="cancelledRunTerminatesAsCancelled()" time="0.103952791" />
+    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="beginSessionWaitsForAnInFlightCleanup()" time="0.103860667" />
+    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="inboundClipboardPassesTheLoopGuardBeforeItIsApplied()" time="0.068749292" />
+    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="pointerMovesAndScrollsAreInjected()" time="0.069712709" />
+    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="oversizedInboundClipboardIsRejected()" time="0.068974542" />
+    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="localClipboardWhileInactiveIsNotSent()" time="0.069478958" />
+    <testcase classname="KVMCoreTests" name="mockTransportRejectsNonPositiveBufferLimit()" time="0.033382458" />
+    <testcase classname="KVMCoreTests" name="clipboardLoopGuardSerializesThroughAnOwningActor()" time="0.115756875" />
+    <testcase classname="KVMCoreTests" name="clipboardLoopGuardChecksSizeBeforeOriginAndIdentity()" time="0.040500916" />
+    <testcase classname="KVMCoreTests" name="clipboardLoopGuardSuppressesDuplicateContentFromAnotherRemoteDevice()" time="0.040030167" />
+    <testcase classname="KVMCoreTests.ServerClipboardRouterTests" name="clientCopyAfterLocalChange()" time="0.068467333" />
+    <testcase classname="KVMCoreTests.ServerClipboardRouterTests" name="localToClient()" time="0.069368583" />
+    <testcase classname="KVMCoreTests.ServerClipboardRouterTests" name="invalidInbound()" time="0.069410084" />
+    <testcase classname="KVMCoreTests.ServerClipboardRouterTests" name="forget()" time="0.06982875" />
+    <testcase classname="KVMCoreTests.ServerClipboardRouterTests" name="inboundHashRecomputed()" time="0.068751041" />
+    <testcase classname="KVMCoreTests.ServerClipboardRouterTests" name="nothingToSend()" time="0.068741083" />
+    <testcase classname="KVMCoreTests.ServerClipboardRouterTests" name="everyClientOnce()" time="0.068529958" />
+    <testcase classname="KVMCoreTests.ServerClipboardRouterTests" name="failedApplyIsForgotten()" time="0.069341875" />
+    <testcase classname="KVMCoreTests.ServerClipboardRouterTests" name="clientToLocal()" time="0.069969959" />
+    <testcase classname="KVMCoreTests.ServerClipboardRouterTests" name="sameContentNewGeneration()" time="0.069235333" />
+    <testcase classname="KVMCoreTests.ServerClipboardRouterTests" name="redacted()" time="0.069959416" />
+    <testcase classname="KVMCoreTests.ServerClipboardRouterTests" name="sizeLimit()" time="0.068832458" />
+    <testcase classname="KVMCoreTests.ServerClipboardRouterTests" name="noEchoStorm()" time="0.069628458" />
+    <testcase classname="KVMCoreTests.InterfaceFailureClassificationTests" name="countedCodesCount(_:)" time="0.055462667" />
+    <testcase classname="KVMCoreTests.InterfaceFailureClassificationTests" name="constants()" time="0.056095458" />
+    <testcase classname="KVMCoreTests.InterfaceFailureClassificationTests" name="everyOtherCodeNeverCounts()" time="0.055934792" />
+    <testcase classname="KVMCoreTests" name="mockTransportRecordsOutboundBytesInCallOrder()" time="0.040620542" />
+    <testcase classname="KVMCoreTests" name="mockTransportDeliversScriptedInboundChunksInOrder()" time="0.042893167" />
+    <testcase classname="KVMCoreTests" name="clipboardLoopGuardRunsOffTheMainThread()" time="0.085618125" />
+    <testcase classname="KVMCoreTests.ReconnectManagerTests" name="standardBackoff()" time="0.106621625" />
+    <testcase classname="KVMCoreTests.ReconnectManagerTests" name="invalidBackoff()" time="0.106187042" />
+    <testcase classname="KVMCoreTests.ReconnectManagerTests" name="capsAtFifteenSeconds()" time="0.11146975" />
+    <testcase classname="KVMCoreTests.ReconnectManagerTests" name="nonRetryableStops()" time="0.109814042" />
+    <testcase classname="KVMCoreTests.ReconnectManagerTests" name="disconnectIdempotent()" time="0.109223708" />
+    <testcase classname="KVMCoreTests.ReconnectManagerTests" name="establishedResetsBackoff()" time="0.1106985" />
+    <testcase classname="KVMCoreTests.ReconnectManagerTests" name="newGenerationCancelsOld()" time="0.109631" />
+    <testcase classname="KVMCoreTests.ReconnectManagerTests" name="manualDisconnectNeverReconnects()" time="0.110486792" />
+    <testcase classname="KVMCoreTests.ReconnectManagerTests" name="retriesUntilConnected()" time="0.11013325" />
+    <testcase classname="KVMCoreTests.EmergencyEscapeTests" name="neverForwarded()" time="0.070047833" />
+    <testcase classname="KVMCoreTests.EmergencyEscapeTests" name="escapeIsLocalFirst()" time="0.070231083" />
+    <testcase classname="KVMCoreTests.EmergencyEscapeTests" name="chordMatches()" time="0.070172417" />
+    <testcase classname="KVMCoreTests.EmergencyEscapeTests" name="nonMatches()" time="0.068716708" />
+    <testcase classname="KVMCoreTests" name="clipboardLoopGuardMeasuresUTF8BytesNotCharacters()" time="0.032042333" />
+    <testcase classname="KVMCoreTests" name="clipboardLoopGuardRejectsARepeatedHashUnderANewTransaction()" time="0.032620875" />
+    <testcase classname="KVMCoreTests.CaptureQueueTests" name="overflowWakesConsumer()" time="0.082644959" />
+    <testcase classname="KVMCoreTests.CaptureQueueTests" name="overflowLatches()" time="0.05510075" />
+    <testcase classname="KVMCoreTests.CaptureQueueTests" name="wrapAround()" time="0.05504425" />
+    <testcase classname="KVMCoreTests.CaptureQueueTests" name="secondConsumer()" time="0.08241875" />
+    <testcase classname="KVMCoreTests.CaptureQueueTests" name="cancellation()" time="0.08290375" />
+    <testcase classname="KVMCoreTests.CaptureQueueTests" name="moveCoalescing()" time="0.054835042" />
+    <testcase classname="KVMCoreTests.CaptureQueueTests" name="drainMaximum()" time="0.05510175" />
+    <testcase classname="KVMCoreTests.CaptureQueueTests" name="order()" time="0.05480125" />
+    <testcase classname="KVMCoreTests.CaptureQueueTests" name="nextWakesConsumer()" time="0.0822875" />
+    <testcase classname="KVMCoreTests.CaptureQueueTests" name="closeIsIdempotent()" time="0.082348792" />
+    <testcase classname="KVMCoreTests.CaptureQueueTests" name="cancelledSecondConsumerLeavesTheFirstWaiting()" time="0.08409575" />
+    <testcase classname="KVMCoreTests.CaptureQueueTests" name="fullDropsMove()" time="0.055182334" />
+    <testcase classname="KVMCoreTests.CaptureQueueTests" name="invalidCapacity()" time="0.055259959" />
+    <testcase classname="KVMCoreTests.CaptureQueueTests" name="scrollCoalescing()" time="0.054854042" />
+    <testcase classname="KVMCoreTests.ReleaseAllKeysPlanTests" name="anUnclassifiedKeyIsAnOrdinaryKey()" time="0.052198417" />
+    <testcase classname="KVMCoreTests.ReleaseAllKeysPlanTests" name="everyStepIsARelease()" time="0.052635542" />
+    <testcase classname="KVMCoreTests.ReleaseAllKeysPlanTests" name="modifierKeysReleaseNewestFirst()" time="0.05269175" />
+    <testcase classname="KVMCoreTests.ReleaseAllKeysPlanTests" name="capsLockIsAModifierKeyAndReleasesWithTheModifiers()" time="0.0562775" />
+    <testcase classname="KVMCoreTests.ReleaseAllKeysPlanTests" name="nonModifierKeysReleaseNewestFirst()" time="0.052404375" />
+    <testcase classname="KVMCoreTests.ReleaseAllKeysPlanTests" name="eachKeyReleaseCarriesTheModifiersRecordedAtItsPress()" time="0.0521695" />
+    <testcase classname="KVMCoreTests.ReleaseAllKeysPlanTests" name="nothingHeldMakesAnEmptyPlan()" time="0.052378166" />
+    <testcase classname="KVMCoreTests.ReleaseAllKeysPlanTests" name="buttonsReleaseNewestFirst()" time="0.052004709" />
+    <testcase classname="KVMCoreTests.ReleaseAllKeysPlanTests" name="planningIsPureAndRepeatable()" time="0.052525583" />
+    <testcase classname="KVMCoreTests.ReleaseAllKeysPlanTests" name="keysThenButtonsThenModifiersWithEachGroupInReversePressOrder()" time="0.052144791" />
+    <testcase classname="KVMCoreTests.ReleaseAllKeysPlanTests" name="everyModifierKeyReleasesAfterTheButtons()" time="0.052395667" />
+    <testcase classname="KVMCoreTests" name="clipboardLoopGuardRejectsTheExactSamePayloadTwice()" time="0.032138042" />
+    <testcase classname="KVMCoreTests" name="clipboardLoopGuardRedactsItsRememberedIdentity()" time="0.0423035" />
+    <testcase classname="KVMCoreTests" name="clipboardLoopGuardRejectsARepeatedTransactionEvenWithNewContent()" time="0.040713292" />
+    <testcase classname="KVMCoreTests" name="clipboardLoopGuardRejectionsRenderOnlyFixedTaxonomy()" time="0.036085" />
+    <testcase classname="KVMCoreTests" name="clipboardLoopGuardAdmitsEmptyTextUnderTheSmallestLimit()" time="0.041604625" />
+    <testcase classname="KVMCoreTests" name="clipboardLoopGuardIsDeterministicAcrossRepeatedRuns()" time="0.036004375" />
+    <testcase classname="KVMCoreTests" name="clipboardLoopGuardCopiesAreIndependentValues()" time="0.034031167" />
+    <testcase classname="KVMCoreTests.InputStateReducerTests" name="forcedLocal()" time="0.069145708" />
+    <testcase classname="KVMCoreTests.InputStateReducerTests" name="suppressionInvariant()" time="0.06949075" />
+    <testcase classname="KVMCoreTests.InputStateReducerTests" name="sessionLossInRemote()" time="0.069031583" />
+    <testcase classname="KVMCoreTests.InputStateReducerTests" name="staleAndDuplicate()" time="0.069112459" />
+    <testcase classname="KVMCoreTests.InputStateReducerTests" name="idempotency()" time="0.069176958" />
+    <testcase classname="KVMCoreTests.InputStateReducerTests" name="totality()" time="0.069348458" />
+    <testcase classname="KVMCoreTests.InputStateReducerTests" name="rollback()" time="0.069089083" />
+    <testcase classname="KVMCoreTests.InputStateReducerTests" name="happyPath()" time="0.069044833" />
+    <testcase classname="KVMCoreTests" name="mockTransportCleanupCompletesInsideAnAlreadyCancelledTask()" time="0.085497375" />
+    <testcase classname="KVMCoreTests" name="clipboardLoopGuardIsSendable()" time="0.033190458" />
+    <testcase classname="KVMCoreTests.MacRecoveryCoordinatorTests" name="duplicateWakeSupersedesThroughTheReconnectManager()" time="0.10573525" />
+    <testcase classname="KVMCoreTests.MacRecoveryCoordinatorTests" name="wakeWithoutNetworkDoesNotConnect()" time="0.105355333" />
+    <testcase classname="KVMCoreTests.MacRecoveryCoordinatorTests" name="networkLossWhileConnectedDoesNothing()" time="0.105752916" />
+    <testcase classname="KVMCoreTests.MacRecoveryCoordinatorTests" name="lateNetworkAfterWakeConnectsOnce()" time="0.106671959" />
+    <testcase classname="KVMCoreTests.MacRecoveryCoordinatorTests" name="cancelledCallersStillHaveTheirSignalsProcessed()" time="0.106683667" />
+    <testcase classname="KVMCoreTests.MacRecoveryCoordinatorTests" name="networkReportsWithoutAWakeCauseNoEffect()" time="0.106824417" />
+    <testcase classname="KVMCoreTests.MacRecoveryCoordinatorTests" name="wakeConnectsAtOnceWhenTheNetworkIsAvailable()" time="0.105182375" />
+    <testcase classname="KVMCoreTests.MacRecoveryCoordinatorTests" name="repeatedSleepRunsTheCleanupEveryTime()" time="0.105099083" />
+    <testcase classname="KVMCoreTests.MacRecoveryCoordinatorTests" name="beforeAnyNetworkSignalTheNetworkCountsAsAvailable()" time="0.1045345" />
+    <testcase classname="KVMCoreTests.MacRecoveryCoordinatorTests" name="sleepAndWakeDriveTheReconnectManager()" time="0.107213458" />
+    <testcase classname="KVMCoreTests.MacRecoveryCoordinatorTests" name="duplicateWakesConnectOncePerWakeAndOncePerOutage()" time="0.107204417" />
+    <testcase classname="KVMCoreTests.MacRecoveryCoordinatorTests" name="sleepRunsTheCleanupHookBeforeDisconnecting()" time="0.105834" />
+    <testcase classname="KVMCoreTests.MacRecoveryCoordinatorTests" name="signalsAreProcessedOneAtATimeInArrivalOrder()" time="0.106388625" />
+    <testcase classname="KVMCoreTests.MacRecoveryCoordinatorTests" name="productionSourceImportsNoPlatformModuleAndNeverLogs()" time="0.104209667" />
+    <testcase classname="KVMCoreTests.MacRecoveryCoordinatorTests" name="sleepCancelsAPendingWakeReconnect()" time="0.106409208" />
+    <testcase classname="KVMCoreTests" name="mockTransportInjectsNormalEndOfStreamAfterScriptedChunks()" time="0.035573667" />
+    <testcase classname="KVMCoreTests.EdgeDetectorTests" name="rearm()" time="0.055539333" />
+    <testcase classname="KVMCoreTests.EdgeDetectorTests" name="unlinked()" time="0.05554725" />
+    <testcase classname="KVMCoreTests.EdgeDetectorTests" name="corners()" time="0.055596208" />
+    <testcase classname="KVMCoreTests.EdgeDetectorTests" name="reset()" time="0.055199041" />
+    <testcase classname="KVMCoreTests.EdgeDetectorTests" name="configurationBounds()" time="0.055376041" />
+    <testcase classname="KVMCoreTests.EdgeDetectorTests" name="activation()" time="0.055377542" />
+    <testcase classname="KVMCoreTests.EdgeDetectorTests" name="tickActivation()" time="0.055532625" />
+    <testcase classname="KVMCoreTests.EdgeDetectorTests" name="cancellation()" time="0.055622583" />
+    <testcase classname="KVMCoreTests.EdgeDetectorTests" name="invalidSamples()" time="0.055392708" />
+    <testcase classname="KVMCoreTests" name="clipboardLoopGuardAcceptsPayloadExactlyAtTheByteLimit()" time="0.042129167" />
+    <testcase classname="KVMCoreTests.FailSafeCoordinatorInFlightTests" name="joinersGetFirstResult()" time="0.108315958" />
+    <testcase classname="KVMCoreTests.FailSafeCoordinatorInFlightTests" name="asyncCallerRuns()" time="0.10520725" />
+    <testcase classname="KVMCoreTests" name="clipboardLoopGuardComparesHashesAsOpaqueExactValues()" time="0.035137042" />
+    <testcase classname="KVMCoreTests" name="clipboardLoopGuardNeverSendsARemotePayloadBack()" time="0.039279917" />
+    <testcase classname="KVMCoreTests" name="clipboardLoopGuardRemembersOnlyTheLastAdmittedIdentity()" time="0.035377042" />
+    <testcase classname="KVMCoreTests" name="mockTransportRejectsEmptyScriptedInboundChunk()" time="0.033537083" />
+    <testcase classname="KVMCoreTests" name="clipboardLoopGuardIndependentOwnersDoNotInterfere()" time="0.085647292" />
+    <testcase classname="KVMCoreTests" name="clipboardLoopGuardSuppressesLocalEchoOfAnAppliedInboundPayload()" time="0.041351833" />
+    <testcase classname="KVMCoreTests" name="clipboardLoopGuardAdmitsFirstInboundRemotePayload()" time="0.035483833" />
+    <testcase classname="KVMCoreTests.InterfacePreferenceTests" name="settingsMissingStrict()" time="0.055504417" />
+    <testcase classname="KVMCoreTests.InterfacePreferenceTests" name="settingsValues()" time="0.056278459" />
+    <testcase classname="KVMCoreTests.InterfacePreferenceTests" name="byteLimitBoundary()" time="0.055415208" />
+    <testcase classname="KVMCoreTests.InterfacePreferenceTests" name="autoIsReserved()" time="0.055239708" />
+    <testcase classname="KVMCoreTests.InterfacePreferenceTests" name="unusableSettingsFile()" time="0.056261958" />
+    <testcase classname="KVMCoreTests.InterfacePreferenceTests" name="descriptionHidesName()" time="0.056297542" />
+    <testcase classname="KVMCoreTests.InterfacePreferenceTests" name="clientDefaults()" time="0.055768042" />
+    <testcase classname="KVMCoreTests.InterfacePreferenceTests" name="rejectsInvalidNames(_:)" time="0.055820333" />
+    <testcase classname="KVMCoreTests.InterfacePreferenceTests" name="automaticWithoutName()" time="0.055757667" />
+    <testcase classname="KVMCoreTests.InterfacePreferenceTests" name="invalidCommandLineName()" time="0.058219084" />
+    <testcase classname="KVMCoreTests.InterfacePreferenceTests" name="settingsInvalid()" time="0.052711791" />
+    <testcase classname="KVMCoreTests.InterfacePreferenceTests" name="modifierWithoutName()" time="0.05632025" />
+    <testcase classname="KVMCoreTests.InterfacePreferenceTests" name="serverDefaults()" time="0.05931825" />
+    <testcase classname="KVMCoreTests.InterfacePreferenceTests" name="acceptsValidNames(_:)" time="0.055221917" />
+    <testcase classname="KVMCoreTests.ServerSessionTests" name="peerEnd()" time="0.087835208" />
+    <testcase classname="KVMCoreTests.ServerSessionTests" name="wrongState()" time="0.069008667" />
+    <testcase classname="KVMCoreTests.ServerSessionTests" name="cancelledQueuedLeaveIsStillSent()" time="0.100870459" />
+    <testcase classname="KVMCoreTests.ServerSessionTests" name="closeIdempotent()" time="0.069140541" />
+    <testcase classname="KVMCoreTests.ServerSessionTests" name="peerEventsDelivered()" time="0.068873458" />
+    <testcase classname="KVMCoreTests.ServerSessionTests" name="enterFailure()" time="0.069457209" />
+    <testcase classname="KVMCoreTests.ServerSessionTests" name="leaveDuringPendingEnter()" time="0.099412416" />
+    <testcase classname="KVMCoreTests.ServerSessionTests" name="connectFailure()" time="0.069047375" />
+    <testcase classname="KVMCoreTests.ServerSessionTests" name="lifecycle()" time="0.069030708" />
+    <testcase classname="KVMCoreTests.ServerSessionTests" name="singleWriter()" time="0.100947125" />
+    <testcase classname="KVMCoreTests.ServerSessionTests" name="cancelledQueuedEnterSendsNothing()" time="0.101732916" />
+    <testcase classname="KVMCoreTests.ServerSessionTests" name="sendFailure()" time="0.068919209" />
+    <testcase classname="KVMCoreTests.ServerSessionTests" name="cancelledQueuedForwardNeverSends()" time="0.1005105" />
+    <testcase classname="KVMCoreTests.ReturnCoordinateMapperTests" name="cornerClamp()" time="0.067606375" />
+    <testcase classname="KVMCoreTests.ReturnCoordinateMapperTests" name="normalized()" time="0.067609375" />
+    <testcase classname="KVMCoreTests.ReturnCoordinateMapperTests" name="invalid()" time="0.066912958" />
+    <testcase classname="KVMCoreTests.ReturnCoordinateMapperTests" name="avoidsImmediateReswitch()" time="0.067272125" />
+    <testcase classname="KVMCoreTests.ReturnCoordinateMapperTests" name="reentry()" time="0.06751175" />
+    <testcase classname="KVMCoreTests" name="mockTransportRejectsInvalidLifecycleOperations()" time="0.042953625" />
+    <testcase classname="KVMCoreTests" name="clipboardLoopGuardAdmitsFirstOutboundLocalPayload()" time="0.033655541" />
+    <testcase classname="KVMCoreTests" name="mockTransportInjectsTypedTransportFailure()" time="0.041915666" />
+    <testcase classname="KVMCoreTests.OutboundCoordinateMapperTests" name="tracking()" time="0.069386875" />
+    <testcase classname="KVMCoreTests.OutboundCoordinateMapperTests" name="invalidConfiguration()" time="0.069121708" />
+    <testcase classname="KVMCoreTests.OutboundCoordinateMapperTests" name="entryPoints()" time="0.070056333" />
+    <testcase classname="KVMCoreTests.OutboundCoordinateMapperTests" name="invalidLocalSize()" time="0.069267833" />
+    <testcase classname="KVMCoreTests.OutboundCoordinateMapperTests" name="normalized()" time="0.069737666" />
+    <testcase classname="KVMCoreTests.OutboundCoordinateMapperTests" name="returnEdge()" time="0.068862416" />
+    <testcase classname="KVMCoreTests.OutboundCoordinateMapperTests" name="offsetClamping()" time="0.069437041" />
+    <testcase classname="KVMCoreTests.OutboundCoordinateMapperTests" name="otherEdgesClamp()" time="0.06967675" />
+    <testcase classname="KVMCoreTests.SessionManagerTests" name="lifecycle()" time="0.049951917" />
+    <testcase classname="KVMCoreTests.SessionManagerTests" name="concurrency()" time="0.106277625" />
+    <testcase classname="KVMCoreTests.SessionManagerTests" name="closeAll()" time="0.050614541" />
+    <testcase classname="KVMCoreTests.SessionManagerTests" name="uniqueActive()" time="0.056447667" />
+    <testcase classname="KVMCoreTests.SessionManagerTests" name="rejections()" time="0.056630792" />
+    <testcase classname="KVMCoreTests" name="clipboardLoopGuardAdmitsSuccessiveDistinctPayloadsInBothDirections()" time="0.038251417" />
+    <testcase classname="KVMCoreTests.ClientInterfacePolicyTests" name="staleAttemptReportsIgnored()" time="0.06899325" />
+    <testcase classname="KVMCoreTests.ClientInterfacePolicyTests" name="returnsAfterSessionEnds()" time="0.069020458" />
+    <testcase classname="KVMCoreTests.ClientInterfacePolicyTests" name="newGenerationResets()" time="0.06913825" />
+    <testcase classname="KVMCoreTests.ClientInterfacePolicyTests" name="happyPath()" time="0.069246667" />
+    <testcase classname="KVMCoreTests.ClientInterfacePolicyTests" name="staleGenerationReportsIgnored()" time="0.06889775" />
+    <testcase classname="KVMCoreTests.ClientInterfacePolicyTests" name="missingInterfaceIsAutomatic()" time="0.069477" />
+    <testcase classname="KVMCoreTests.ClientInterfacePolicyTests" name="strictNeverFallsBackFuzz()" time="0.072592875" />
+    <testcase classname="KVMCoreTests.ClientInterfacePolicyTests" name="staleSessionEndIgnored()" time="0.06889125" />
+    <testcase classname="KVMCoreTests.ClientInterfacePolicyTests" name="failureIdempotency()" time="0.069304958" />
+    <testcase classname="KVMCoreTests.ClientInterfacePolicyTests" name="endForLaterAttemptWithoutEstablishIgnored()" time="0.06896375" />
+    <testcase classname="KVMCoreTests.ClientInterfacePolicyTests" name="automaticAttemptDuringFallbackDoesNotCount()" time="0.069166625" />
+    <testcase classname="KVMCoreTests.ClientInterfacePolicyTests" name="strictWaits()" time="0.070003209" />
+    <testcase classname="KVMCoreTests.ClientInterfacePolicyTests" name="sessionEndWithoutEstablishIgnored()" time="0.068933833" />
+    <testcase classname="KVMCoreTests.ClientInterfacePolicyTests" name="thresholdBoundary(_:)" time="0.068699042" />
+    <testcase classname="KVMCoreTests.ClientInterfacePolicyTests" name="neverCountedLeavesCounter()" time="0.068904625" />
+    <testcase classname="KVMCoreTests.ClientInterfacePolicyTests" name="failureAfterEstablishedIsIgnored()" time="0.068755042" />
+    <testcase classname="KVMCoreTests.ClientInterfacePolicyTests" name="automaticPreference()" time="0.0690645" />
+    <testcase classname="KVMCoreTests" name="clipboardLoopGuardAcceptsInboundFromAnyRemoteDevice()" time="0.031517167" />
+    <testcase classname="KVMCoreTests.EnterRemoteTriggerTests" name="noSwitch()" time="0.06914475" />
+    <testcase classname="KVMCoreTests.EnterRemoteTriggerTests" name="heldInputBlocksSwitch()" time="0.069325125" />
+    <testcase classname="KVMCoreTests.EnterRemoteTriggerTests" name="invalid()" time="0.068654125" />
+    <testcase classname="KVMCoreTests.EnterRemoteTriggerTests" name="tick()" time="0.068840375" />
+    <testcase classname="KVMCoreTests.EnterRemoteTriggerTests" name="intent()" time="0.070482791" />
+    <testcase classname="KVMCoreTests.EnterRemoteTriggerTests" name="nonLocalStates()" time="0.069174208" />
+    <testcase classname="KVMCoreTests" name="clipboardLoopGuardResetIsIdempotent()" time="0.031278667" />
+    <testcase classname="KVMCoreTests" name="clipboardLoopGuardAdmitsContentAgainOnceOtherContentIntervened()" time="0.035891125" />
+    <testcase classname="KVMCoreTests.ServerFailSafeInFlightTests" name="synchronousCallerNeverWaits()" time="0.101915667" />
+    <testcase classname="KVMCoreTests.ServerFailSafeInFlightTests" name="recoverAllJoinsInFlightRecovery()" time="0.105191958" />
+    <testcase classname="KVMCoreTests.LeaveRemoteFlowTests" name="otherTriggers()" time="0.068614958" />
+    <testcase classname="KVMCoreTests.LeaveRemoteFlowTests" name="sequence()" time="0.062669125" />
+    <testcase classname="KVMCoreTests.LeaveRemoteFlowTests" name="returnEdge()" time="0.068927625" />
+    <testcase classname="KVMCoreTests.EventTapLifecycleTests" name="idempotent()" time="0.068826583" />
+    <testcase classname="KVMCoreTests.EventTapLifecycleTests" name="invalidBudget()" time="0.068843833" />
+    <testcase classname="KVMCoreTests.EventTapLifecycleTests" name="restartBudget()" time="0.068609083" />
+    <testcase classname="KVMCoreTests.EventTapLifecycleTests" name="budgetReset()" time="0.06893075" />
+    <testcase classname="KVMCoreTests.EventTapLifecycleTests" name="installFails()" time="0.069730125" />
+    <testcase classname="KVMCoreTests.EventTapLifecycleTests" name="terminate()" time="0.070274458" />
+    <testcase classname="KVMCoreTests" name="clipboardLoopGuardRejectionLeavesStateUnchanged()" time="0.038945625" />
+    <testcase classname="KVMCoreTests" name="mockTransportTreatsZeroLengthSendAsSuccessfulNoOp()" time="0.033848291" />
+    <testcase classname="KVMCoreTests.ServerCoordinatorTests" name="normalReturnRearms()" time="0.059304834" />
+    <testcase classname="KVMCoreTests.ServerCoordinatorTests" name="heldInputLocksToClient()" time="0.059894041" />
+    <testcase classname="KVMCoreTests.ServerCoordinatorTests" name="enter()" time="0.06030875" />
+    <testcase classname="KVMCoreTests.ServerCoordinatorTests" name="secureInputBlocksRemote()" time="0.058502416" />
+    <testcase classname="KVMCoreTests.ServerCoordinatorTests" name="enterPreconditions()" time="0.058429917" />
+    <testcase classname="KVMCoreTests.ServerCoordinatorTests" name="remoteMotion()" time="0.058754459" />
+    <testcase classname="KVMCoreTests.ServerCoordinatorTests" name="clientGone()" time="0.060375875" />
+    <testcase classname="KVMCoreTests.ServerCoordinatorTests" name="unusableClientSize()" time="0.058854167" />
+    <testcase classname="KVMCoreTests.ServerCoordinatorTests" name="unqueuedLeaveCompletes()" time="0.059440583" />
+    <testcase classname="KVMCoreTests.ServerCoordinatorTests" name="tickCompletesDwell()" time="0.0584055" />
+    <testcase classname="KVMCoreTests.ServerCoordinatorTests" name="forwardOverflowFailsOpen()" time="0.060424916" />
+    <testcase classname="KVMCoreTests.ServerCoordinatorTests" name="forcedReturnDisarmsTheEdge()" time="0.060407375" />
+    <testcase classname="KVMCoreTests.ServerCoordinatorTests" name="returnEdge()" time="0.058660292" />
+    <testcase classname="KVMCoreTests.ServerCoordinatorTests" name="upFollowsDown()" time="0.06073925" />
+    <testcase classname="KVMCoreTests.ServerCoordinatorTests" name="hugeDeltaIsBounded()" time="0.103814917" />
+    <testcase classname="KVMCoreTests.ServerCoordinatorTests" name="emergencyEscape()" time="0.059442458" />
+    <testcase classname="KVMCoreTests.ServerCoordinatorTests" name="unsupportedInputIsDropped()" time="0.058873917" />
+    <testcase classname="KVMCoreTests.ServerCoordinatorTests" name="enterRollback()" time="0.060963084" />
+    <testcase classname="KVMCoreTests.ScreenRouterTests" name="rollback()" time="0.055629458" />
+    <testcase classname="KVMCoreTests.ScreenRouterTests" name="invalidLocal()" time="0.055966167" />
+    <testcase classname="KVMCoreTests.ScreenRouterTests" name="linkedEdges()" time="0.056239125" />
+    <testcase classname="KVMCoreTests.ScreenRouterTests" name="noTarget()" time="0.055613042" />
+    <testcase classname="KVMCoreTests.ScreenRouterTests" name="activation()" time="0.054593333" />
+    <testcase classname="KVMCoreTests.ScreenRouterTests" name="routing()" time="0.055628625" />
+    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="keysOverTheBoundAreInjectedCountedAndFlagged()" time="0.067600375" />
+    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="aReleaseOfAnUnheldKeyIsInjectedButNotRecorded()" time="0.067537" />
+    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="aRepeatOfAnUnheldKeyIsDropped()" time="0.068083959" />
+    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="capsLockIsAnOrdinaryHeldKey()" time="0.067779125" />
+    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="resetForgetsEverything()" time="0.068024541" />
+    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="heldKeysKeepPressOrderAndTheModifiersAtThePress()" time="0.067979584" />
+    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="aDownOfAnUnheldKeyIsInjectedAndHeld()" time="0.068247416" />
+    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="smallBoundsAreEnforcedForKeys()" time="0.067908541" />
+    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="aNegativeBoundBehavesAsZero()" time="0.067674084" />
+    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="buttonsFollowTheSameRules()" time="0.0684105" />
+    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="aRepeatOfAHeldKeyIsInjected()" time="0.067808417" />
+    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="theSnapshotCarriesNoKeyOrButtonIdentity()" time="0.067787667" />
+    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="aNegativeOrZeroBoundHoldsNothing()" time="0.067579459" />
+    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="aReleaseOfAHeldKeyIsInjectedAndFreed()" time="0.068087458" />
+    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="theClipboardTransactionIsTracked()" time="0.068052667" />
+    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="untrackedButtonsAreCountedAndSticky()" time="0.068270709" />
+    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="aDuplicateDownOfAHeldKeyIsDropped()" time="0.067833209" />
+    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="aButtonReleaseFreesOnlyItsOwnButton()" time="0.068224375" />
+    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="heldKeysMatchTheUnmatchedInjectedDowns(seed:)" time="0.070296167" />
+    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="theModifierLedgerFollowsInjectedKeyEvents()" time="0.068066" />
+    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="eventsWithoutHeldStateAreIgnored()" time="0.068653291" />
+    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="buttonsOverTheBoundAreInjectedCountedAndFlagged()" time="0.068070125" />
+    <testcase classname="KVMCoreTests.CleanupHooksTests" name="hangingDisconnectIsBoundedAndReported()" time="0.108301208" />
+    <testcase classname="KVMCoreTests.CleanupHooksTests" name="failedRecoveryIsReported()" time="0.107034042" />
+    <testcase classname="KVMCoreTests.CleanupHooksTests" name="recoveryRunsOnDedicatedThread()" time="0.106483875" />
+    <testcase classname="KVMCoreTests.CleanupHooksTests" name="outcomeIsPrivacySafe()" time="0.10426075" />
+    <testcase classname="KVMCoreTests.CleanupHooksTests" name="promptDisconnectCancelsTimer()" time="0.10660375" />
+    <testcase classname="KVMCoreTests.CleanupHooksTests" name="roundTrip(trigger:)" time="0.104454333" />
+    <testcase classname="KVMCoreTests.CleanupHooksTests" name="newGenerationRunsAgain()" time="0.107375542" />
+    <testcase classname="KVMCoreTests.CleanupHooksTests" name="promptDisconnectIsNotTimedOut()" time="0.106342625" />
+    <testcase classname="KVMCoreTests.CleanupHooksTests" name="throwingClockCountsAsExpired()" time="0.106612167" />
+    <testcase classname="KVMCoreTests.CleanupHooksTests" name="emptyPlanBoundary()" time="0.106446791" />
+    <testcase classname="KVMCoreTests.CleanupHooksTests" name="secondTriggerSameGenerationDoesNotRun()" time="0.106424417" />
+    <testcase classname="KVMCoreTests.CleanupHooksTests" name="eachTriggerRunsOnceInOrder(trigger:)" time="0.106937625" />
+    <testcase classname="KVMCoreTests.CleanupHooksTests" name="unknownGenerationIsRejected()" time="0.104085083" />
+    <testcase classname="KVMCoreTests.CleanupHooksTests" name="olderGenerationStillRuns()" time="0.106578542" />
+    <testcase classname="KVMCoreTests.CleanupHooksTests" name="mappingTable()" time="0.104423417" />
+    <testcase classname="KVMCoreTests.CleanupHooksTests" name="concurrentTriggersRunOnce()" time="0.107405958" />
+    <testcase classname="KVMCoreTests.FailSafeCoordinatorTests" name="planFromLedger()" time="0.101568542" />
+    <testcase classname="KVMCoreTests.FailSafeCoordinatorTests" name="everyStepAttempted()" time="0.101697208" />
+    <testcase classname="KVMCoreTests.FailSafeCoordinatorTests" name="releaseFailed()" time="0.101303" />
+    <testcase classname="KVMCoreTests.FailSafeCoordinatorTests" name="releasePartial()" time="0.101813166" />
+    <testcase classname="KVMCoreTests.FailSafeCoordinatorTests" name="noReportBeforeRecovery()" time="0.101276667" />
+    <testcase classname="KVMCoreTests.FailSafeCoordinatorTests" name="order()" time="0.101542" />
+    <testcase classname="KVMCoreTests.FailSafeCoordinatorTests" name="droppedReleaseCoveredBySweep()" time="0.101071291" />
+    <testcase classname="KVMCoreTests.FailSafeCoordinatorTests" name="emptyPlan()" time="0.10166325" />
+    <testcase classname="KVMCoreTests.FailSafeCoordinatorTests" name="allFailed()" time="0.101969084" />
+    <testcase classname="KVMCoreTests.FailSafeCoordinatorTests" name="concurrent()" time="0.102435791" />
+    <testcase classname="KVMCoreTests.FailSafeCoordinatorTests" name="repeated()" time="0.101908334" />
+    <testcase classname="KVMCoreTests.FailSafeCoordinatorTests" name="reportHasNoIdentity()" time="0.101872375" />
+    <testcase classname="KVMCoreTests.FailSafeCoordinatorTests" name="reentrancy()" time="0.101699541" />
+    <testcase classname="KVMCoreTests.FailSafeCoordinatorTests" name="emptyPlanAllOthersFail()" time="0.101696625" />
+    <testcase classname="KVMCoreTests.FailSafeCoordinatorTests" name="overflowCoveredBySweep()" time="0.101695459" />
+    <testcase classname="KVMCoreTests.ServerFailSafeActiveTargetTests" name="reportsActiveTarget()" time="0.0680405" />
+    <testcase classname="LinuxPlatformTests.LinuxX11ClipboardX11Tests" name="stopDuringRead()" >
       <skipped>needs MACKVM_X11_TESTS=1 and an X server</skipped>
     </testcase>
     <testcase classname="LinuxPlatformTests.LinuxX11ClipboardX11Tests" name="writeThenPeerReads()" >
       <skipped>needs MACKVM_X11_TESTS=1 and an X server</skipped>
     </testcase>
-    <testcase classname="LinuxPlatformTests.LinuxX11ClipboardX11Tests" name="targetsAndString()" >
-      <skipped>needs MACKVM_X11_TESTS=1 and an X server</skipped>
-    </testcase>
-    <testcase classname="LinuxPlatformTests.LinuxX11ClipboardX11Tests" name="ownerChangesForPeer()" >
-      <skipped>needs MACKVM_X11_TESTS=1 and an X server</skipped>
-    </testcase>
-    <testcase classname="LinuxPlatformTests.LinuxX11ClipboardX11Tests" name="ownerChangesNotForSelf()" >
-      <skipped>needs MACKVM_X11_TESTS=1 and an X server</skipped>
-    </testcase>
-    <testcase classname="LinuxPlatformTests.LinuxX11ClipboardX11Tests" name="stopIdempotent()" >
-      <skipped>needs MACKVM_X11_TESTS=1 and an X server</skipped>
-    </testcase>
-    <testcase classname="LinuxPlatformTests.LinuxX11ClipboardX11Tests" name="noDisplay()" >
-      <skipped>needs MACKVM_X11_TESTS=1 and an X server</skipped>
-    </testcase>
-    <testcase classname="LinuxPlatformTests.LinuxX11ClipboardX11Tests" name="ownershipLostToPeer()" >
+    <testcase classname="LinuxPlatformTests.LinuxX11ClipboardX11Tests" name="ownerTimeout()" >
       <skipped>needs MACKVM_X11_TESTS=1 and an X server</skipped>
     </testcase>
     <testcase classname="LinuxPlatformTests.LinuxX11ClipboardX11Tests" name="cancelled()" >
-      <skipped>needs MACKVM_X11_TESTS=1 and an X server</skipped>
-    </testcase>
-    <testcase classname="LinuxPlatformTests.LinuxX11ClipboardX11Tests" name="oneMiBOut()" >
-      <skipped>needs MACKVM_X11_TESTS=1 and an X server</skipped>
-    </testcase>
-    <testcase classname="LinuxPlatformTests.LinuxX11ClipboardX11Tests" name="abandonedTransfer()" >
-      <skipped>needs MACKVM_X11_TESTS=1 and an X server</skipped>
-    </testcase>
-    <testcase classname="LinuxPlatformTests.LinuxX11ClipboardX11Tests" name="peerWritesThenRead()" >
-      <skipped>needs MACKVM_X11_TESTS=1 and an X server</skipped>
-    </testcase>
-    <testcase classname="LinuxPlatformTests.LinuxX11ClipboardX11Tests" name="stopDuringRead()" >
-      <skipped>needs MACKVM_X11_TESTS=1 and an X server</skipped>
-    </testcase>
-    <testcase classname="LinuxPlatformTests.LinuxX11ClipboardX11Tests" name="noOwner()" >
-      <skipped>needs MACKVM_X11_TESTS=1 and an X server</skipped>
-    </testcase>
-    <testcase classname="LinuxPlatformTests.LinuxX11ClipboardX11Tests" name="invalidUTF8()" >
-      <skipped>needs MACKVM_X11_TESTS=1 and an X server</skipped>
-    </testcase>
-    <testcase classname="LinuxPlatformTests.LinuxX11ClipboardX11Tests" name="errorHandlerScope()" >
-      <skipped>needs MACKVM_X11_TESTS=1 and an X server</skipped>
-    </testcase>
-    <testcase classname="LinuxPlatformTests.LinuxX11ClipboardX11Tests" name="ownerTimeout()" >
       <skipped>needs MACKVM_X11_TESTS=1 and an X server</skipped>
     </testcase>
     <testcase classname="LinuxPlatformTests.LinuxX11ClipboardX11Tests" name="writeOverLimit()" >
@@ -168,539 +402,311 @@
     <testcase classname="LinuxPlatformTests.LinuxX11ClipboardX11Tests" name="ownerLoss()" >
       <skipped>needs MACKVM_X11_TESTS=1 and an X server</skipped>
     </testcase>
+    <testcase classname="LinuxPlatformTests.LinuxX11ClipboardX11Tests" name="ownerChangesNotForSelf()" >
+      <skipped>needs MACKVM_X11_TESTS=1 and an X server</skipped>
+    </testcase>
+    <testcase classname="LinuxPlatformTests.LinuxX11ClipboardX11Tests" name="noOwner()" >
+      <skipped>needs MACKVM_X11_TESTS=1 and an X server</skipped>
+    </testcase>
+    <testcase classname="LinuxPlatformTests.LinuxX11ClipboardX11Tests" name="ownerChangesForPeer()" >
+      <skipped>needs MACKVM_X11_TESTS=1 and an X server</skipped>
+    </testcase>
+    <testcase classname="LinuxPlatformTests.LinuxX11ClipboardX11Tests" name="abandonedTransfer()" >
+      <skipped>needs MACKVM_X11_TESTS=1 and an X server</skipped>
+    </testcase>
+    <testcase classname="LinuxPlatformTests.LinuxX11ClipboardX11Tests" name="targetsAndString()" >
+      <skipped>needs MACKVM_X11_TESTS=1 and an X server</skipped>
+    </testcase>
+    <testcase classname="LinuxPlatformTests.LinuxX11ClipboardX11Tests" name="noDisplay()" >
+      <skipped>needs MACKVM_X11_TESTS=1 and an X server</skipped>
+    </testcase>
+    <testcase classname="LinuxPlatformTests.LinuxX11ClipboardX11Tests" name="readOverLimit()" >
+      <skipped>needs MACKVM_X11_TESTS=1 and an X server</skipped>
+    </testcase>
+    <testcase classname="LinuxPlatformTests.LinuxX11ClipboardX11Tests" name="ownershipLostToPeer()" >
+      <skipped>needs MACKVM_X11_TESTS=1 and an X server</skipped>
+    </testcase>
+    <testcase classname="LinuxPlatformTests.LinuxX11ClipboardX11Tests" name="invalidUTF8()" >
+      <skipped>needs MACKVM_X11_TESTS=1 and an X server</skipped>
+    </testcase>
+    <testcase classname="LinuxPlatformTests.LinuxX11ClipboardX11Tests" name="errorHandlerScope()" >
+      <skipped>needs MACKVM_X11_TESTS=1 and an X server</skipped>
+    </testcase>
+    <testcase classname="LinuxPlatformTests.LinuxX11ClipboardX11Tests" name="peerWritesThenRead()" >
+      <skipped>needs MACKVM_X11_TESTS=1 and an X server</skipped>
+    </testcase>
+    <testcase classname="LinuxPlatformTests.LinuxX11ClipboardX11Tests" name="stopIdempotent()" >
+      <skipped>needs MACKVM_X11_TESTS=1 and an X server</skipped>
+    </testcase>
+    <testcase classname="LinuxPlatformTests.LinuxX11ClipboardX11Tests" name="oneMiBOut()" >
+      <skipped>needs MACKVM_X11_TESTS=1 and an X server</skipped>
+    </testcase>
     <testcase classname="LinuxPlatformTests.LinuxX11ClipboardX11Tests" name="oneMiBIn()" >
       <skipped>needs MACKVM_X11_TESTS=1 and an X server</skipped>
     </testcase>
-    <testcase classname="LinuxPlatformTests.LinuxX11InjectorPortTests" name="releaseOrder()" time="0.06790925" />
-    <testcase classname="LinuxPlatformTests.LinuxX11InjectorPortTests" name="closeReleases()" time="0.070689166" />
-    <testcase classname="LinuxPlatformTests.LinuxX11InjectorPortTests" name="partialSweep()" time="0.072338334" />
-    <testcase classname="LinuxPlatformTests.LinuxX11InjectorPortTests" name="noKeyCode()" time="0.066492459" />
-    <testcase classname="LinuxPlatformTests.LinuxX11InjectorPortTests" name="unknownKeys()" time="0.066344459" />
-    <testcase classname="LinuxPlatformTests.LinuxX11InjectorPortTests" name="notInput()" time="0.067632708" />
-    <testcase classname="LinuxPlatformTests.LinuxX11InjectorPortTests" name="platformLost()" time="0.06644775" />
-    <testcase classname="LinuxPlatformTests.LinuxX11InjectorPortTests" name="scrollNotches()" time="0.066668208" />
-    <testcase classname="LinuxPlatformTests.LinuxX11InjectorPortTests" name="releaseStep()" time="0.069962416" />
-    <testcase classname="LinuxPlatformTests.LinuxX11InjectorPortTests" name="releaseRemaining()" time="0.067254541" />
-    <testcase classname="LinuxPlatformTests.LinuxX11InjectorPortTests" name="buttonReleaseUsesPressedCode()" time="0.066213042" />
-    <testcase classname="LinuxPlatformTests.LinuxX11InjectorPortTests" name="releaseUsesPressedCode()" time="0.067016375" />
-    <testcase classname="LinuxPlatformTests.LinuxX11InjectorPortTests" name="keyHappyPath()" time="0.0703685" />
-    <testcase classname="LinuxPlatformTests.LinuxX11InjectorPortTests" name="motion()" time="0.068822042" />
-    <testcase classname="LinuxPlatformTests.LinuxX11InjectorPortTests" name="basicButtons()" time="0.066783708" />
-    <testcase classname="LinuxPlatformTests.LinuxX11InjectorPortTests" name="repeatNotInjected()" time="0.070030958" />
-    <testcase classname="LinuxPlatformTests.LinuxX11InjectorPortTests" name="buttonUnavailable()" time="0.066625708" />
-    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="sizeLimit()" time="0.033015875" />
-    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="foreignOwnerChowned()" time="0.008310542" />
-    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="symlinkRefused()" time="0.010836958" />
-    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="unreadable(_:)" time="0.048829334" />
-    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="automaticIsAbsent()" time="0.010466959" />
-    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="createsDirectories()" time="0.009163458" />
-    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="writeReplacesSymlink()" time="0.007149709" />
-    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="writableRefused()" time="0.023036375" />
-    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="directorySymlinkRefused()" time="0.009355375" />
-    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="writeRoundTrip()" time="0.013432125" />
-    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="foreignDirectorySimulated()" time="0.01453" />
-    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="foreignFileSimulated()" time="0.003882834" />
-    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="unsafeParent()" time="0.004549708" />
-    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="fifoRefused()" time="0.000329917" />
-    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="optionalFields()" time="0.006124" />
-    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="temporaryFileExclusive()" time="0.011890792" />
-    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="unsafeDirectory()" time="0.003876791" />
-    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="configSymlinkAllowed()" time="0.008779875" />
-    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="staleTemporaryFiles()" time="0.038450916" />
-    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="writeNeedsStrict()" time="0.001499042" />
-    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="absentAndLoaded()" time="0.075065209" />
-    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="noHome()" time="0.0001965" />
-    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="directoryRefused()" time="0.0004" />
-    <testcase classname="LinuxPlatformTests.LinuxNetworkInterfaceCatalogTests" name="states()" time="0.009727792" />
-    <testcase classname="LinuxPlatformTests.LinuxNetworkInterfaceCatalogTests" name="kinds()" time="0.013142916" />
-    <testcase classname="LinuxPlatformTests.LinuxNetworkInterfaceCatalogTests" name="filtered()" time="0.021220167" />
-    <testcase classname="LinuxPlatformTests.LinuxNetworkInterfaceCatalogTests" name="liveCatalog()" time="0.067057542" />
-    <testcase classname="LinuxPlatformTests.LinuxNetworkInterfaceCatalogTests" name="unreadableRoot()" time="0.003265625" />
-    <testcase classname="LinuxPlatformTests.LinuxNetworkInterfaceCatalogTests" name="emptyRoot()" time="0.000770916" />
-    <testcase classname="LinuxPlatformTests.LinuxInjectionDrainTests" name="failureStops()" time="0.070120166" />
-    <testcase classname="LinuxPlatformTests.LinuxInjectionDrainTests" name="sweepCoversDroppedRelease()" time="0.069763625" />
-    <testcase classname="LinuxPlatformTests.LinuxInjectionDrainTests" name="bounded()" time="0.070135541" />
-    <testcase classname="LinuxPlatformTests.LinuxInjectionDrainTests" name="clearFromWorker()" time="0.070789375" />
-    <testcase classname="LinuxPlatformTests.LinuxInjectionDrainTests" name="order()" time="0.070368625" />
-    <testcase classname="LinuxPlatformTests.LinuxInjectionDrainTests" name="joinsInFlight()" time="0.2186365" />
-    <testcase classname="LinuxPlatformTests.LinuxTLSTransportTests" name="tls11Refused()" time="0.0232725" />
-    <testcase classname="LinuxPlatformTests.LinuxTLSTransportTests" name="handshakeTimeout()" time="0.343830875" />
-    <testcase classname="LinuxPlatformTests.LinuxTLSTransportTests" name="disconnectTwice()" time="0.096775333" />
-    <testcase classname="LinuxPlatformTests.LinuxTLSTransportTests" name="flowControlLimits()" time="0.000893375" />
-    <testcase classname="LinuxPlatformTests.LinuxTLSTransportTests" name="tlsErrorAfterHandshake()" time="0.025778917" />
-    <testcase classname="LinuxPlatformTests.LinuxTLSTransportTests" name="endOfStream()" time="0.026673042" />
-    <testcase classname="LinuxPlatformTests.LinuxTLSTransportTests" name="slowConsumerLargePayload()" time="0.76570175" />
-    <testcase classname="LinuxPlatformTests.LinuxTLSTransportTests" name="unknownIdentity()" time="0.081706209" />
-    <testcase classname="LinuxPlatformTests.LinuxTLSTransportTests" name="disconnectDuringConnect()" time="0.053503417" />
-    <testcase classname="LinuxPlatformTests.LinuxTLSTransportTests" name="singleUse()" time="0.022819125" />
-    <testcase classname="LinuxPlatformTests.LinuxTLSTransportTests" name="chunkBound()" time="0.033576292" />
-    <testcase classname="LinuxPlatformTests.LinuxTLSTransportTests" name="stalledConsumerIsBounded()" time="1.340956417" />
-    <testcase classname="LinuxPlatformTests.LinuxTLSTransportTests" name="wrongDigestLength()" time="0.024669292" />
-    <testcase classname="LinuxPlatformTests.LinuxTLSTransportTests" name="sendBeforeConnect()" time="0.005270959" />
-    <testcase classname="LinuxPlatformTests.LinuxTLSTransportTests" name="matchingPin()" time="0.180837709" />
-    <testcase classname="LinuxPlatformTests.LinuxTLSTransportTests" name="refused()" time="0.015738792" />
-    <testcase classname="LinuxPlatformTests.LinuxTLSTransportTests" name="requestFields()" time="0.00015525" />
-    <testcase classname="LinuxPlatformTests.LinuxTLSTransportTests" name="changedIdentity()" time="0.073326667" />
-    <testcase classname="LinuxPlatformTests.LinuxTLSTransportTests" name="cancelDuringConnect()" time="0.055147542" />
-    <testcase classname="LinuxPlatformTests.LinuxTLSTransportTests" name="pinsTheLeaf()" time="0.060956875" />
-    <testcase classname="LinuxPlatformTests.LinuxHeadlessTestModeTests" name="x11TestsFlag()" time="0.073439667" />
+    <testcase classname="LinuxPlatformTests.LinuxToolchainLockTests" name="manifestPinsExactVersions()" time="0.050047584" />
+    <testcase classname="LinuxPlatformTests.LinuxToolchainLockTests" name="constantsMatchLock()" time="0.049958916" />
+    <testcase classname="LinuxPlatformTests.LinuxToolchainLockTests" name="lockTargetsX11()" time="0.049786458" />
+    <testcase classname="LinuxPlatformTests.LinuxTrustPolicyTests" name="table()" time="0.042556375" />
+    <testcase classname="LinuxPlatformTests.LinuxTrustPolicyTests" name="firstUseStorageFailure()" time="0.106980625" />
+    <testcase classname="LinuxPlatformTests.LinuxTrustPolicyTests" name="firstUseExisting()" time="0.123453042" />
+    <testcase classname="LinuxPlatformTests.LinuxTrustPolicyTests" name="warningRedaction()" time="0.042951041" />
+    <testcase classname="LinuxPlatformTests.LinuxTrustPolicyTests" name="firstUse()" time="0.138911166" />
+    <testcase classname="LinuxPlatformTests.LinuxTLSTransportTests" name="handshakeTimeout()" time="0.349206584" />
+    <testcase classname="LinuxPlatformTests.LinuxTLSTransportTests" name="refused()" time="0.021254459" />
+    <testcase classname="LinuxPlatformTests.LinuxTLSTransportTests" name="tlsErrorAfterHandshake()" time="0.023441791" />
+    <testcase classname="LinuxPlatformTests.LinuxTLSTransportTests" name="changedIdentity()" time="0.028294375" />
+    <testcase classname="LinuxPlatformTests.LinuxTLSTransportTests" name="endOfStream()" time="0.024124291" />
+    <testcase classname="LinuxPlatformTests.LinuxTLSTransportTests" name="flowControlLimits()" time="0.000179209" />
+    <testcase classname="LinuxPlatformTests.LinuxTLSTransportTests" name="wrongDigestLength()" time="0.039453375" />
+    <testcase classname="LinuxPlatformTests.LinuxTLSTransportTests" name="tls11Refused()" time="0.021860791" />
+    <testcase classname="LinuxPlatformTests.LinuxTLSTransportTests" name="cancelDuringConnect()" time="0.052855584" />
+    <testcase classname="LinuxPlatformTests.LinuxTLSTransportTests" name="slowConsumerLargePayload()" time="0.711155042" />
+    <testcase classname="LinuxPlatformTests.LinuxTLSTransportTests" name="matchingPin()" time="0.240436917" />
+    <testcase classname="LinuxPlatformTests.LinuxTLSTransportTests" name="pinsTheLeaf()" time="0.0583295" />
+    <testcase classname="LinuxPlatformTests.LinuxTLSTransportTests" name="stalledConsumerIsBounded()" time="1.223508834" />
+    <testcase classname="LinuxPlatformTests.LinuxTLSTransportTests" name="chunkBound()" time="0.026605875" />
+    <testcase classname="LinuxPlatformTests.LinuxTLSTransportTests" name="singleUse()" time="0.023481" />
+    <testcase classname="LinuxPlatformTests.LinuxTLSTransportTests" name="disconnectTwice()" time="0.097853041" />
+    <testcase classname="LinuxPlatformTests.LinuxTLSTransportTests" name="sendBeforeConnect()" time="0.005427666" />
+    <testcase classname="LinuxPlatformTests.LinuxTLSTransportTests" name="unknownIdentity()" time="0.028999292" />
+    <testcase classname="LinuxPlatformTests.LinuxTLSTransportTests" name="disconnectDuringConnect()" time="0.056493334" />
+    <testcase classname="LinuxPlatformTests.LinuxTLSTransportTests" name="requestFields()" time="0.000522125" />
+    <testcase classname="LinuxPlatformTests.LinuxScreenBackendX11Tests" name="concurrentStops()" >
+      <skipped />
+    </testcase>
+    <testcase classname="LinuxPlatformTests.LinuxScreenBackendX11Tests" name="queryGuardWithoutEventThread()" >
+      <skipped />
+    </testcase>
+    <testcase classname="LinuxPlatformTests.LinuxScreenBackendX11Tests" name="geometryOfTheRootWindow()" >
+      <skipped />
+    </testcase>
+    <testcase classname="LinuxPlatformTests.LinuxScreenBackendX11Tests" name="stopReleasesWaitingConsumer()" >
+      <skipped />
+    </testcase>
+    <testcase classname="LinuxPlatformTests.LinuxScreenBackendX11Tests" name="stopTwice()" >
+      <skipped />
+    </testcase>
+    <testcase classname="LinuxPlatformTests.LinuxScreenBackendX11Tests" name="pointerPosition()" >
+      <skipped />
+    </testcase>
+    <testcase classname="LinuxPlatformTests.LinuxScreenBackendX11Tests" name="serverLoss()" >
+      <skipped />
+    </testcase>
+    <testcase classname="LinuxPlatformTests.LinuxScreenBackendX11Tests" name="queryAfterServerDeath()" >
+      <skipped />
+    </testcase>
+    <testcase classname="LinuxPlatformTests.LinuxScreenBackendX11Tests" name="resizeIsReported()" >
+      <skipped />
+    </testcase>
+    <testcase classname="LinuxPlatformTests.LinuxScreenBackendX11Tests" name="serverWithoutRandR()" >
+      <skipped />
+    </testcase>
+    <testcase classname="LinuxPlatformTests.LinuxScreenBackendX11Tests" name="newestGeometryWins()" >
+      <skipped />
+    </testcase>
+    <testcase classname="LinuxPlatformTests.LinuxScreenBackendX11Tests" name="nothingAfterStop()" >
+      <skipped />
+    </testcase>
+    <testcase classname="LinuxPlatformTests.LinuxScreenBackendX11Tests" name="noDescriptorLeak()" >
+      <skipped />
+    </testcase>
+    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreAtomicTests" name="renameReplace()" time="0.141463917" />
+    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreAtomicTests" name="concurrentSamePeer()" time="0.163348458" />
+    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreAtomicTests" name="leftoverTemporary()" time="0.140335959" />
+    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreAtomicTests" name="twoProcessHelper()" time="0.045640708" />
+    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreAtomicTests" name="twoProcesses()" time="0.47674875" />
+    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreAtomicTests" name="concurrentDifferentPeers()" time="0.635947292" />
+    <testcase classname="LinuxPlatformTests.LinuxScreenGeometryRulesTests" name="changeDefinition()" time="0.045536083" />
+    <testcase classname="LinuxPlatformTests.LinuxScreenGeometryRulesTests" name="zeroSizeFails()" time="0.045624958" />
+    <testcase classname="LinuxPlatformTests.LinuxScreenGeometryRulesTests" name="errorShapes()" time="0.045690083" />
+    <testcase classname="LinuxPlatformTests.LinuxScreenGeometryRulesTests" name="boundarySizes()" time="0.045712542" />
+    <testcase classname="LinuxPlatformTests.LinuxScreenGeometryRulesTests" name="happyPath()" time="0.046568375" />
+    <testcase classname="LinuxPlatformTests.LinuxScreenGeometryRulesTests" name="oversizeFails()" time="0.045605916" />
+    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRefusalTests" name="symlinkFile()" time="0.136433209" />
+    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRefusalTests" name="injectedWideMode()" time="0.136102916" />
+    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRefusalTests" name="writableParent()" time="0.146317958" />
+    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRefusalTests" name="fileSwappedAfterCheck()" time="0.0806585" />
+    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRefusalTests" name="malformedLine()" time="0.178674542" />
+    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRefusalTests" name="narrowFile(mode:)" time="0.081033375" />
+    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRefusalTests" name="wideFile(mode:)" time="0.135270375" />
+    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRefusalTests" name="wideDirectory(mode:)" time="0.136096916" />
+    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRefusalTests" name="wrongTypes()" time="0.137697167" />
+    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRefusalTests" name="foreignFileOwner()" time="0.137022542" />
+    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRefusalTests" name="directorySwappedAfterCheck()" time="0.08053725" />
+    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRefusalTests" name="missingParent()" time="0.081420959" />
+    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRefusalTests" name="symlinkDirectory()" time="0.136525292" />
+    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRefusalTests" name="foreignDirectoryOwner()" time="0.137518167" />
+    <testcase classname="LinuxPlatformTests.LinuxX11ClipboardPureTests" name="readDeadline()" time="0.04592025" />
+    <testcase classname="LinuxPlatformTests.LinuxX11ClipboardPureTests" name="targetList()" time="0.049985292" />
+    <testcase classname="LinuxPlatformTests.LinuxX11ClipboardPureTests" name="latin1()" time="0.050194833" />
+    <testcase classname="LinuxPlatformTests.LinuxX11ClipboardPureTests" name="hashStability()" time="0.057238792" />
+    <testcase classname="LinuxPlatformTests.LinuxX11ClipboardPureTests" name="incrThreshold()" time="0.046146458" />
     <testcase classname="LinuxPlatformTests.LinuxHeadlessTestModeTests" name="x11GateSeesDisplay()" >
       <skipped />
     </testcase>
-    <testcase classname="LinuxPlatformTests.LinuxToolchainLockTests" name="constantsMatchLock()" time="0.060041916" />
-    <testcase classname="LinuxPlatformTests.LinuxToolchainLockTests" name="lockTargetsX11()" time="0.063746" />
-    <testcase classname="LinuxPlatformTests.LinuxToolchainLockTests" name="manifestPinsExactVersions()" time="0.066174167" />
-    <testcase classname="LinuxPlatformTests.LinuxX11InjectorXvfbTests" name="missingXTest()" >
+    <testcase classname="LinuxPlatformTests.LinuxHeadlessTestModeTests" name="x11TestsFlag()" time="0.042493458" />
+    <testcase classname="LinuxPlatformTests.LinuxTLSTransportLoopbackTests" name="macIdentity()" >
       <skipped />
     </testcase>
-    <testcase classname="LinuxPlatformTests.LinuxX11InjectorXvfbTests" name="keycodes()" >
-      <skipped />
-    </testcase>
-    <testcase classname="LinuxPlatformTests.LinuxX11InjectorXvfbTests" name="pointer()" >
-      <skipped />
-    </testcase>
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="sizeLimit()" time="0.020780541" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="unsafeDirectory()" time="0.001449709" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="unstorableInterface()" time="0.000179459" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="fifoRefused()" time="0.0002635" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="unsafeParent()" time="0.002100583" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="writeReplacesSymlink()" time="0.004471917" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="optionalFields()" time="0.005149042" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="automaticIsAbsent()" time="0.015235458" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="staleTemporaryFiles()" time="0.00472875" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="absentAndLoaded()" time="0.052946292" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="noHome()" time="8.4833e-05" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="temporaryFileExclusive()" time="0.003969125" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="configSymlinkAllowed()" time="0.002801375" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="writeNeedsStrict()" time="0.000653042" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="foreignFileSimulated()" time="0.001730292" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="unreadable(_:)" time="0.316819541" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="directorySymlinkRefused()" time="0.00183375" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="writeRoundTrip()" time="0.015185125" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="symlinkRefused()" time="0.001582541" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="createsDirectories()" time="0.002726708" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="foreignDirectorySimulated()" time="0.001469667" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="writableRefused()" time="0.012160583" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="foreignOwnerChowned()" time="0.001241583" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="directoryRefused()" time="0.000613" />
+    <testcase classname="LinuxPlatformTests.LinuxClientSettingsStoreTests" name="unknownKind()" time="0.014508417" />
+    <testcase classname="LinuxPlatformTests.LinuxInjectionDrainTests" name="joinsInFlight()" time="0.216934291" />
+    <testcase classname="LinuxPlatformTests.LinuxInjectionDrainTests" name="failureStops()" time="0.046482666" />
+    <testcase classname="LinuxPlatformTests.LinuxInjectionDrainTests" name="sweepCoversDroppedRelease()" time="0.045646042" />
+    <testcase classname="LinuxPlatformTests.LinuxInjectionDrainTests" name="bounded()" time="0.042922167" />
+    <testcase classname="LinuxPlatformTests.LinuxInjectionDrainTests" name="clearFromWorker()" time="0.047425875" />
+    <testcase classname="LinuxPlatformTests.LinuxInjectionDrainTests" name="order()" time="0.043488" />
+    <testcase classname="LinuxPlatformTests.LinuxX11InjectorPortTests" name="keyHappyPath()" time="0.0453455" />
+    <testcase classname="LinuxPlatformTests.LinuxX11InjectorPortTests" name="notInput()" time="0.043300625" />
+    <testcase classname="LinuxPlatformTests.LinuxX11InjectorPortTests" name="scrollNotches()" time="0.045924041" />
+    <testcase classname="LinuxPlatformTests.LinuxX11InjectorPortTests" name="unknownKeys()" time="0.045674625" />
+    <testcase classname="LinuxPlatformTests.LinuxX11InjectorPortTests" name="buttonUnavailable()" time="0.045573167" />
+    <testcase classname="LinuxPlatformTests.LinuxX11InjectorPortTests" name="motion()" time="0.045981916" />
+    <testcase classname="LinuxPlatformTests.LinuxX11InjectorPortTests" name="releaseOrder()" time="0.045640542" />
+    <testcase classname="LinuxPlatformTests.LinuxX11InjectorPortTests" name="releaseUsesPressedCode()" time="0.043306041" />
+    <testcase classname="LinuxPlatformTests.LinuxX11InjectorPortTests" name="repeatNotInjected()" time="0.045699375" />
+    <testcase classname="LinuxPlatformTests.LinuxX11InjectorPortTests" name="buttonReleaseUsesPressedCode()" time="0.046017583" />
+    <testcase classname="LinuxPlatformTests.LinuxX11InjectorPortTests" name="releaseStep()" time="0.046037334" />
+    <testcase classname="LinuxPlatformTests.LinuxX11InjectorPortTests" name="noKeyCode()" time="0.045986417" />
+    <testcase classname="LinuxPlatformTests.LinuxX11InjectorPortTests" name="releaseRemaining()" time="0.047609208" />
+    <testcase classname="LinuxPlatformTests.LinuxX11InjectorPortTests" name="partialSweep()" time="0.045832209" />
+    <testcase classname="LinuxPlatformTests.LinuxX11InjectorPortTests" name="closeReleases()" time="0.045824333" />
+    <testcase classname="LinuxPlatformTests.LinuxX11InjectorPortTests" name="basicButtons()" time="0.045785333" />
+    <testcase classname="LinuxPlatformTests.LinuxX11InjectorPortTests" name="platformLost()" time="0.046143" />
+    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRecordTests" name="nothingStored()" time="0.084645459" />
+    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRecordTests" name="cancellation()" time="0.128091542" />
+    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRecordTests" name="duplicateInsert()" time="0.137429125" />
+    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRecordTests" name="emptyFile()" time="0.106382417" />
+    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRecordTests" name="directoryResolution()" time="0.121427791" />
+    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRecordTests" name="wrongLengthInsert()" time="0.0465505" />
+    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRecordTests" name="secondInstance()" time="0.115672791" />
+    <testcase classname="LinuxPlatformTests.LinuxTrustedServerStoreRecordTests" name="roundTrip()" time="0.146789541" />
     <testcase classname="LinuxPlatformTests.LinuxX11InjectorXvfbTests" name="noDisplay()" >
       <skipped />
     </testcase>
     <testcase classname="LinuxPlatformTests.LinuxX11InjectorXvfbTests" name="autorepeat()" >
       <skipped />
     </testcase>
+    <testcase classname="LinuxPlatformTests.LinuxX11InjectorXvfbTests" name="keycodes()" >
+      <skipped />
+    </testcase>
     <testcase classname="LinuxPlatformTests.LinuxX11InjectorXvfbTests" name="releaseAllLeavesNothingDown()" >
       <skipped />
     </testcase>
-    <testcase classname="LinuxPlatformTests.LinuxTrustPolicyTests" name="firstUseExisting()" time="0.163698875" />
-    <testcase classname="LinuxPlatformTests.LinuxTrustPolicyTests" name="warningRedaction()" time="0.066836" />
-    <testcase classname="LinuxPlatformTests.LinuxTrustPolicyTests" name="firstUseStorageFailure()" time="0.104782" />
-    <testcase classname="LinuxPlatformTests.LinuxTrustPolicyTests" name="table()" time="0.067007417" />
-    <testcase classname="LinuxPlatformTests.LinuxTrustPolicyTests" name="firstUse()" time="0.174468875" />
-    <testcase classname="MacKVMUnitTests" name="unitTestTargetRequiresNoOSPermission()" time="0.034171667" />
-    <testcase classname="MacKVMIntegrationTests.M2ServerControlPathIntegrationTests" name="controlPath()" time="0.113927375" />
-    <testcase classname="MacKVMIntegrationTests.LinuxClientPlatformTests" name="handlerChain()" time="0.106839583" />
-    <testcase classname="MacKVMIntegrationTests.LinuxClientPlatformTests" name="unitFile()" time="0.00275375" />
-    <testcase classname="MacKVMIntegrationTests.LinuxClientTLSLargeClipboardTests" name="largeClipboardOnEnter()" time="0.393057501" />
-    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceCommandLineTests" name="parserAccepts()" time="0.106664792" />
-    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceCommandLineTests" name="usageMatrix(_:)" time="0.013642584" />
-    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceCommandLineTests" name="interfacesOutput()" time="0.006399416" />
-    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceCommandLineTests" name="liveInterfaces()" time="0.000531541" />
-    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceCommandLineTests" name="exitCodes()" time="0.000388834" />
-    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceSettingsTests" name="connectPrecedence()" time="0.011850042" />
-    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceSettingsTests" name="setInterfaceStoresKind()" time="0.0286135" />
-    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceSettingsTests" name="corruptFile(_:)" time="0.027620667" />
-    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceSettingsTests" name="refusedFile()" time="0.018326833" />
-    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceSettingsTests" name="showWithoutKind()" time="0.004533042" />
-    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceSettingsTests" name="resolution()" time="0.106431125" />
-    <testcase classname="MacKVMIntegrationTests.LinuxClientRuntimeTests" name="cancelledAttemptIsCleanedUp()" time="0.020889667" />
-    <testcase classname="MacKVMIntegrationTests.LinuxClientRuntimeTests" name="fullFlow()" time="0.1231305" />
-    <testcase classname="MacKVMIntegrationTests.LinuxClientRuntimeTests" name="appliedServerClipboardIsNotEchoed()" time="0.025788666" />
-    <testcase classname="MacKVMIntegrationTests.LinuxClientRuntimeTests" name="serverStreamKilled()" time="0.007461583" />
-    <testcase classname="MacKVMIntegrationTests.LinuxClientRuntimeTests" name="secondServerClipboardInOneSession()" time="0.174104292" />
-    <testcase classname="MacKVMIntegrationTests.LinuxClientRuntimeTests" name="displayLossFromInjector()" time="0.002994542" />
-    <testcase classname="MacKVMIntegrationTests.LinuxClientRuntimeTests" name="displayLossFromScreen()" time="0.002756542" />
-    <testcase classname="MacKVMIntegrationTests.LinuxClientRuntimeTests" name="wakeReleasesBeforeNewSession()" time="0.009629625" />
-    <testcase classname="MacKVMIntegrationTests.LinuxClientRuntimeTests" name="terminationRefusesConnect()" time="0.00250225" />
-    <testcase classname="MacKVMIntegrationTests.LinuxClientRuntimeTests" name="displayLossParksTheDrainWorker()" time="0.002626416" />
-    <testcase classname="MacKVMIntegrationTests.LinuxClientRuntimeTests" name="displayLossFromXlib()" time="0.001459291" />
-    <testcase classname="MacKVMIntegrationTests.LinuxClientRuntimeTests" name="networkReportedBeforeWake()" time="0.011246958" />
-    <testcase classname="MacKVMIntegrationTests.LinuxClientTrustTests" name="unknownNonInteractive()" time="0.118186083" />
-    <testcase classname="MacKVMIntegrationTests.LinuxClientTrustTests" name="promptInterrupted(byDisplayLoss:)" time="0.004574709" />
-    <testcase classname="MacKVMIntegrationTests.LinuxClientTrustTests" name="storeUnavailable()" time="0.000877167" />
-    <testcase classname="MacKVMIntegrationTests.LinuxClientTrustTests" name="evaluator()" time="0.000292708" />
-    <testcase classname="MacKVMIntegrationTests.LinuxClientTrustTests" name="unknownInteractiveDecline()" time="0.001771625" />
-    <testcase classname="MacKVMIntegrationTests.LinuxClientTrustTests" name="promptEndOfInput()" time="0.002570792" />
-    <testcase classname="MacKVMIntegrationTests.LinuxClientTrustTests" name="changedFingerprint()" time="0.001922" />
-    <testcase classname="MacKVMIntegrationTests.LinuxClientTrustTests" name="unknownInteractiveTrust()" time="0.005121875" />
-    <testcase classname="MacKVMIntegrationTests.LinuxClientCommandLineTests" name="threadsFailure()" time="0.000183542" />
-    <testcase classname="MacKVMIntegrationTests.LinuxClientCommandLineTests" name="fingerprintCommands()" time="0.000620167" />
-    <testcase classname="MacKVMIntegrationTests.LinuxClientCommandLineTests" name="earlyExitCodes()" time="0.001257167" />
-    <testcase classname="MacKVMIntegrationTests.LinuxClientCommandLineTests" name="connectAndSignal()" time="0.002073125" />
-    <testcase classname="MacKVMIntegrationTests.LinuxClientCommandLineTests" name="bootstrapOrder()" time="0.000287166" />
-    <testcase classname="MacKVMIntegrationTests.LinuxClientCommandLineTests" name="parserAccepts()" time="0.106664209" />
-    <testcase classname="MacKVMIntegrationTests.LinuxClientCommandLineTests" name="parserRejects(_:)" time="0.013786833" />
-    <testcase classname="MacKVMIntegrationTests.BarrierClientServerLoopbackIntegrationTests" name="serverCloseWithAKeyHeld()" time="0.115097417" />
-    <testcase classname="MacKVMIntegrationTests.BarrierClientServerLoopbackIntegrationTests" name="fullSessionCrossesTheWireBothWays()" time="0.211282292" />
-    <testcase classname="MacKVMIntegrationTests" name="integrationTestTargetUsesDeclaredFixtureRoots()" time="0.035291584" />
-    <testcase classname="KVMCoreTests.MacRecoveryCoordinatorTests" name="lateNetworkAfterWakeConnectsOnce()" time="0.106159291" />
-    <testcase classname="KVMCoreTests.MacRecoveryCoordinatorTests" name="beforeAnyNetworkSignalTheNetworkCountsAsAvailable()" time="0.103807417" />
-    <testcase classname="KVMCoreTests.MacRecoveryCoordinatorTests" name="sleepRunsTheCleanupHookBeforeDisconnecting()" time="0.104666833" />
-    <testcase classname="KVMCoreTests.MacRecoveryCoordinatorTests" name="duplicateWakeSupersedesThroughTheReconnectManager()" time="0.104945625" />
-    <testcase classname="KVMCoreTests.MacRecoveryCoordinatorTests" name="cancelledCallersStillHaveTheirSignalsProcessed()" time="0.10634" />
-    <testcase classname="KVMCoreTests.MacRecoveryCoordinatorTests" name="repeatedSleepRunsTheCleanupEveryTime()" time="0.104918209" />
-    <testcase classname="KVMCoreTests.MacRecoveryCoordinatorTests" name="wakeWithoutNetworkDoesNotConnect()" time="0.103973416" />
-    <testcase classname="KVMCoreTests.MacRecoveryCoordinatorTests" name="signalsAreProcessedOneAtATimeInArrivalOrder()" time="0.106030375" />
-    <testcase classname="KVMCoreTests.MacRecoveryCoordinatorTests" name="sleepCancelsAPendingWakeReconnect()" time="0.106144625" />
-    <testcase classname="KVMCoreTests.MacRecoveryCoordinatorTests" name="networkLossWhileConnectedDoesNothing()" time="0.104985833" />
-    <testcase classname="KVMCoreTests.MacRecoveryCoordinatorTests" name="productionSourceImportsNoPlatformModuleAndNeverLogs()" time="0.101456875" />
-    <testcase classname="KVMCoreTests.MacRecoveryCoordinatorTests" name="sleepAndWakeDriveTheReconnectManager()" time="0.106992708" />
-    <testcase classname="KVMCoreTests.MacRecoveryCoordinatorTests" name="duplicateWakesConnectOncePerWakeAndOncePerOutage()" time="0.107273834" />
-    <testcase classname="KVMCoreTests.MacRecoveryCoordinatorTests" name="wakeConnectsAtOnceWhenTheNetworkIsAvailable()" time="0.103968792" />
-    <testcase classname="KVMCoreTests.MacRecoveryCoordinatorTests" name="networkReportsWithoutAWakeCauseNoEffect()" time="0.106136667" />
-    <testcase classname="KVMCoreTests.ClientInterfacePolicyTests" name="automaticPreference()" time="0.076537083" />
-    <testcase classname="KVMCoreTests.ClientInterfacePolicyTests" name="newGenerationResets()" time="0.076601625" />
-    <testcase classname="KVMCoreTests.ClientInterfacePolicyTests" name="returnsAfterSessionEnds()" time="0.07555275" />
-    <testcase classname="KVMCoreTests.ClientInterfacePolicyTests" name="strictWaits()" time="0.075835917" />
-    <testcase classname="KVMCoreTests.ClientInterfacePolicyTests" name="staleAttemptReportsIgnored()" time="0.07545475" />
-    <testcase classname="KVMCoreTests.ClientInterfacePolicyTests" name="staleSessionEndIgnored()" time="0.07720725" />
-    <testcase classname="KVMCoreTests.ClientInterfacePolicyTests" name="failureAfterEstablishedIsIgnored()" time="0.07553775" />
-    <testcase classname="KVMCoreTests.ClientInterfacePolicyTests" name="missingInterfaceIsAutomatic()" time="0.075789709" />
-    <testcase classname="KVMCoreTests.ClientInterfacePolicyTests" name="happyPath()" time="0.076689417" />
-    <testcase classname="KVMCoreTests.ClientInterfacePolicyTests" name="endForLaterAttemptWithoutEstablishIgnored()" time="0.07677175" />
-    <testcase classname="KVMCoreTests.ClientInterfacePolicyTests" name="automaticAttemptDuringFallbackDoesNotCount()" time="0.076972458" />
-    <testcase classname="KVMCoreTests.ClientInterfacePolicyTests" name="staleGenerationReportsIgnored()" time="0.07692025" />
-    <testcase classname="KVMCoreTests.ClientInterfacePolicyTests" name="strictNeverFallsBackFuzz()" time="0.0818445" />
-    <testcase classname="KVMCoreTests.ClientInterfacePolicyTests" name="neverCountedLeavesCounter()" time="0.076651125" />
-    <testcase classname="KVMCoreTests.ClientInterfacePolicyTests" name="thresholdBoundary(_:)" time="0.076443708" />
-    <testcase classname="KVMCoreTests.ClientInterfacePolicyTests" name="failureIdempotency()" time="0.076852458" />
-    <testcase classname="KVMCoreTests.ClientInterfacePolicyTests" name="sessionEndWithoutEstablishIgnored()" time="0.076729917" />
-    <testcase classname="KVMCoreTests" name="clipboardLoopGuardResetForgetsTheRememberedPayload()" time="0.047556792" />
-    <testcase classname="KVMCoreTests.CaptureQueueTests" name="order()" time="0.059455333" />
-    <testcase classname="KVMCoreTests.CaptureQueueTests" name="invalidCapacity()" time="0.059009167" />
-    <testcase classname="KVMCoreTests.CaptureQueueTests" name="drainMaximum()" time="0.059413084" />
-    <testcase classname="KVMCoreTests.CaptureQueueTests" name="closeIsIdempotent()" time="0.076383916" />
-    <testcase classname="KVMCoreTests.CaptureQueueTests" name="nextWakesConsumer()" time="0.075814666" />
-    <testcase classname="KVMCoreTests.CaptureQueueTests" name="overflowLatches()" time="0.059165458" />
-    <testcase classname="KVMCoreTests.CaptureQueueTests" name="cancellation()" time="0.078170167" />
-    <testcase classname="KVMCoreTests.CaptureQueueTests" name="scrollCoalescing()" time="0.059264125" />
-    <testcase classname="KVMCoreTests.CaptureQueueTests" name="secondConsumer()" time="0.076835708" />
-    <testcase classname="KVMCoreTests.CaptureQueueTests" name="overflowWakesConsumer()" time="0.0761365" />
-    <testcase classname="KVMCoreTests.CaptureQueueTests" name="moveCoalescing()" time="0.059090917" />
-    <testcase classname="KVMCoreTests.CaptureQueueTests" name="fullDropsMove()" time="0.059173666" />
-    <testcase classname="KVMCoreTests.CaptureQueueTests" name="cancelledSecondConsumerLeavesTheFirstWaiting()" time="0.078771916" />
-    <testcase classname="KVMCoreTests.CaptureQueueTests" name="wrapAround()" time="0.059842375" />
-    <testcase classname="KVMCoreTests.LeaveRemoteFlowTests" name="otherTriggers()" time="0.0767315" />
-    <testcase classname="KVMCoreTests.LeaveRemoteFlowTests" name="sequence()" time="0.077132708" />
-    <testcase classname="KVMCoreTests.LeaveRemoteFlowTests" name="returnEdge()" time="0.077068042" />
-    <testcase classname="KVMCoreTests" name="mockTransportDeliversScriptedInboundChunksInOrder()" time="0.060065125" />
-    <testcase classname="KVMCoreTests" name="mockTransportCleanupCompletesInsideAnAlreadyCancelledTask()" time="0.095414" />
-    <testcase classname="KVMCoreTests.ServerCoordinatorTests" name="forwardOverflowFailsOpen()" time="0.076998375" />
-    <testcase classname="KVMCoreTests.ServerCoordinatorTests" name="enterRollback()" time="0.077012458" />
-    <testcase classname="KVMCoreTests.ServerCoordinatorTests" name="enter()" time="0.076629667" />
-    <testcase classname="KVMCoreTests.ServerCoordinatorTests" name="upFollowsDown()" time="0.076805042" />
-    <testcase classname="KVMCoreTests.ServerCoordinatorTests" name="unsupportedInputIsDropped()" time="0.077129708" />
-    <testcase classname="KVMCoreTests.ServerCoordinatorTests" name="hugeDeltaIsBounded()" time="0.099479083" />
-    <testcase classname="KVMCoreTests.ServerCoordinatorTests" name="heldInputLocksToClient()" time="0.07697825" />
-    <testcase classname="KVMCoreTests.ServerCoordinatorTests" name="tickCompletesDwell()" time="0.076854292" />
-    <testcase classname="KVMCoreTests.ServerCoordinatorTests" name="normalReturnRearms()" time="0.076719292" />
-    <testcase classname="KVMCoreTests.ServerCoordinatorTests" name="emergencyEscape()" time="0.076911542" />
-    <testcase classname="KVMCoreTests.ServerCoordinatorTests" name="enterPreconditions()" time="0.07742025" />
-    <testcase classname="KVMCoreTests.ServerCoordinatorTests" name="remoteMotion()" time="0.076748625" />
-    <testcase classname="KVMCoreTests.ServerCoordinatorTests" name="secureInputBlocksRemote()" time="0.07664225" />
-    <testcase classname="KVMCoreTests.ServerCoordinatorTests" name="clientGone()" time="0.07766975" />
-    <testcase classname="KVMCoreTests.ServerCoordinatorTests" name="forcedReturnDisarmsTheEdge()" time="0.077657916" />
-    <testcase classname="KVMCoreTests.ServerCoordinatorTests" name="returnEdge()" time="0.077031083" />
-    <testcase classname="KVMCoreTests.ServerCoordinatorTests" name="unusableClientSize()" time="0.07661625" />
-    <testcase classname="KVMCoreTests.ServerCoordinatorTests" name="unqueuedLeaveCompletes()" time="0.077663833" />
-    <testcase classname="KVMCoreTests" name="clipboardLoopGuardAcceptsPayloadExactlyAtTheByteLimit()" time="0.055303209" />
-    <testcase classname="KVMCoreTests" name="clipboardLoopGuardOversizedRejectionMatchesTheM1052Codec()" time="0.0600645" />
-    <testcase classname="KVMCoreTests.ScreenRouterTests" name="invalidLocal()" time="0.074405375" />
-    <testcase classname="KVMCoreTests.ScreenRouterTests" name="routing()" time="0.074369708" />
-    <testcase classname="KVMCoreTests.ScreenRouterTests" name="rollback()" time="0.074852541" />
-    <testcase classname="KVMCoreTests.ScreenRouterTests" name="activation()" time="0.074365625" />
-    <testcase classname="KVMCoreTests.ScreenRouterTests" name="noTarget()" time="0.074229667" />
-    <testcase classname="KVMCoreTests.ScreenRouterTests" name="linkedEdges()" time="0.074460709" />
-    <testcase classname="KVMCoreTests" name="mockTransportRejectsInvalidLifecycleOperations()" time="0.052593375" />
-    <testcase classname="KVMCoreTests" name="clipboardLoopGuardAdmitsContentAgainOnceOtherContentIntervened()" time="0.046803708" />
-    <testcase classname="KVMCoreTests.ServerClipboardRouterTests" name="failedApplyIsForgotten()" time="0.075837042" />
-    <testcase classname="KVMCoreTests.ServerClipboardRouterTests" name="localToClient()" time="0.075674875" />
-    <testcase classname="KVMCoreTests.ServerClipboardRouterTests" name="clientCopyAfterLocalChange()" time="0.075768959" />
-    <testcase classname="KVMCoreTests.ServerClipboardRouterTests" name="forget()" time="0.077239417" />
-    <testcase classname="KVMCoreTests.ServerClipboardRouterTests" name="sizeLimit()" time="0.076394416" />
-    <testcase classname="KVMCoreTests.ServerClipboardRouterTests" name="everyClientOnce()" time="0.07586425" />
-    <testcase classname="KVMCoreTests.ServerClipboardRouterTests" name="nothingToSend()" time="0.075770125" />
-    <testcase classname="KVMCoreTests.ServerClipboardRouterTests" name="invalidInbound()" time="0.076960416" />
-    <testcase classname="KVMCoreTests.ServerClipboardRouterTests" name="inboundHashRecomputed()" time="0.07624825" />
-    <testcase classname="KVMCoreTests.ServerClipboardRouterTests" name="clientToLocal()" time="0.075803417" />
-    <testcase classname="KVMCoreTests.ServerClipboardRouterTests" name="sameContentNewGeneration()" time="0.076587959" />
-    <testcase classname="KVMCoreTests.ServerClipboardRouterTests" name="redacted()" time="0.077125333" />
-    <testcase classname="KVMCoreTests.ServerClipboardRouterTests" name="noEchoStorm()" time="0.076213584" />
-    <testcase classname="KVMCoreTests.EmergencyEscapeTests" name="escapeIsLocalFirst()" time="0.074455833" />
-    <testcase classname="KVMCoreTests.EmergencyEscapeTests" name="nonMatches()" time="0.075102292" />
-    <testcase classname="KVMCoreTests.EmergencyEscapeTests" name="neverForwarded()" time="0.074308583" />
-    <testcase classname="KVMCoreTests.EmergencyEscapeTests" name="chordMatches()" time="0.074579" />
-    <testcase classname="KVMCoreTests.InterfaceFailureClassificationTests" name="everyOtherCodeNeverCounts()" time="0.07675225" />
-    <testcase classname="KVMCoreTests.InterfaceFailureClassificationTests" name="constants()" time="0.076730167" />
-    <testcase classname="KVMCoreTests.InterfaceFailureClassificationTests" name="countedCodesCount(_:)" time="0.076261834" />
-    <testcase classname="KVMCoreTests" name="clipboardLoopGuardSuppressesDuplicateContentFromAnotherRemoteDevice()" time="0.055855" />
-    <testcase classname="KVMCoreTests" name="clipboardLoopGuardRedactsItsRememberedIdentity()" time="0.052491416" />
-    <testcase classname="KVMCoreTests" name="mockTransportInjectsNormalEndOfStreamAfterScriptedChunks()" time="0.059971875" />
-    <testcase classname="KVMCoreTests.ServerFailSafeActiveTargetTests" name="reportsActiveTarget()" time="0.077165167" />
-    <testcase classname="KVMCoreTests" name="mockTransportFailsClosedOnBoundedBufferOverflow()" time="0.0466935" />
-    <testcase classname="KVMCoreTests" name="clipboardLoopGuardRejectsInboundPayloadClaimingLocalOrigin()" time="0.038122375" />
-    <testcase classname="KVMCoreTests" name="mockTransportRecordsOutboundBytesInCallOrder()" time="0.052256958" />
-    <testcase classname="KVMCoreTests.EdgeDetectorTests" name="cancellation()" time="0.07739" />
-    <testcase classname="KVMCoreTests.EdgeDetectorTests" name="invalidSamples()" time="0.077412209" />
-    <testcase classname="KVMCoreTests.EdgeDetectorTests" name="corners()" time="0.077432416" />
-    <testcase classname="KVMCoreTests.EdgeDetectorTests" name="tickActivation()" time="0.076487334" />
-    <testcase classname="KVMCoreTests.EdgeDetectorTests" name="unlinked()" time="0.076284542" />
-    <testcase classname="KVMCoreTests.EdgeDetectorTests" name="reset()" time="0.076228625" />
-    <testcase classname="KVMCoreTests.EdgeDetectorTests" name="rearm()" time="0.076340292" />
-    <testcase classname="KVMCoreTests.EdgeDetectorTests" name="configurationBounds()" time="0.076308833" />
-    <testcase classname="KVMCoreTests.EdgeDetectorTests" name="activation()" time="0.076557625" />
-    <testcase classname="KVMCoreTests" name="clipboardLoopGuardAdmitsEmptyTextUnderTheSmallestLimit()" time="0.047043834" />
-    <testcase classname="KVMCoreTests" name="clipboardLoopGuardRejectionLeavesStateUnchanged()" time="0.041010125" />
-    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="strictNeverFallsBackFuzz()" time="0.08402425" />
-    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="addressInUseIsFatal()" time="0.076152791" />
-    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="timeSource()" time="0.075807667" />
-    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="listenerFailureThenPathLossStrict()" time="0.075786292" />
-    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="listenerFailureWithPathAvailableIsFatal()" time="0.076467209" />
-    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="fallbackStartsWaiting()" time="0.076169792" />
-    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="strictStartsWaiting()" time="0.076384667" />
-    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="scopedSessionCompletingWhileWaitingIsNotFlagged()" time="0.076174" />
-    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="fallbackOnlyFromPathEvidence()" time="0.095109083" />
-    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="clockGoingBackwards()" time="0.076549" />
-    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="staleListenerFailureIgnored()" time="0.075957083" />
-    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="awaitingPathStartsNothing()" time="0.0772025" />
-    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="liveSessionOnChosenInterface()" time="0.075839292" />
-    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="restoreIsImmediate()" time="0.076582" />
-    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="hysteresisBoundary()" time="0.076469333" />
-    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="liveSessionFlaggedAcrossRestore()" time="0.076139917" />
-    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="pathLossAfterGraceIsFatal()" time="0.076524917" />
-    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="happyPath()" time="0.076229875" />
-    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="fallbackListenerFailureIsFatal()" time="0.075805709" />
-    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="graceAvailableThenAbsent()" time="0.0760885" />
-    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="flapRestartsHysteresis()" time="0.076570083" />
-    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="fallbackSessionCompletingAfterRestoreIsFlagged()" time="0.07642475" />
-    <testcase classname="KVMCoreTests.ServerInterfacePolicyTests" name="listenerFailureThenPathLossFallback()" time="0.076758958" />
-    <testcase classname="KVMCoreTests" name="mockTransportRejectsNonPositiveBufferLimit()" time="0.038185333" />
-    <testcase classname="KVMCoreTests" name="mockTransportInjectsTypedTransportFailure()" time="0.056199167" />
-    <testcase classname="KVMCoreTests" name="mockTransportRejectsEmptyScriptedInboundChunk()" time="0.06194875" />
-    <testcase classname="KVMCoreTests.SessionManagerTests" name="closeAll()" time="0.076941625" />
-    <testcase classname="KVMCoreTests.SessionManagerTests" name="lifecycle()" time="0.076277458" />
-    <testcase classname="KVMCoreTests.SessionManagerTests" name="rejections()" time="0.076611583" />
-    <testcase classname="KVMCoreTests.SessionManagerTests" name="uniqueActive()" time="0.077321375" />
-    <testcase classname="KVMCoreTests.SessionManagerTests" name="concurrency()" time="0.098207292" />
-    <testcase classname="KVMCoreTests" name="clipboardLoopGuardRejectsPayloadOneByteOverTheLimitInBothDirections()" time="0.051986167" />
-    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="heldKeysMatchTheUnmatchedInjectedDowns(seed:)" time="0.0851715" />
-    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="aNegativeBoundBehavesAsZero()" time="0.078055667" />
-    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="aDownOfAnUnheldKeyIsInjectedAndHeld()" time="0.077809042" />
-    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="resetForgetsEverything()" time="0.076493625" />
-    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="aDuplicateDownOfAHeldKeyIsDropped()" time="0.076501667" />
-    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="aNegativeOrZeroBoundHoldsNothing()" time="0.076389791" />
-    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="buttonsFollowTheSameRules()" time="0.076942875" />
-    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="buttonsOverTheBoundAreInjectedCountedAndFlagged()" time="0.077211417" />
-    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="heldKeysKeepPressOrderAndTheModifiersAtThePress()" time="0.077012958" />
-    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="eventsWithoutHeldStateAreIgnored()" time="0.076843791" />
-    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="aRepeatOfAHeldKeyIsInjected()" time="0.077259958" />
-    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="aReleaseOfAHeldKeyIsInjectedAndFreed()" time="0.076583834" />
-    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="keysOverTheBoundAreInjectedCountedAndFlagged()" time="0.077593667" />
-    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="smallBoundsAreEnforcedForKeys()" time="0.07637975" />
-    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="untrackedButtonsAreCountedAndSticky()" time="0.076988709" />
-    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="theClipboardTransactionIsTracked()" time="0.076713417" />
-    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="aButtonReleaseFreesOnlyItsOwnButton()" time="0.0771115" />
-    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="aReleaseOfAnUnheldKeyIsInjectedButNotRecorded()" time="0.07717475" />
-    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="theSnapshotCarriesNoKeyOrButtonIdentity()" time="0.07827825" />
-    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="capsLockIsAnOrdinaryHeldKey()" time="0.077223458" />
-    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="theModifierLedgerFollowsInjectedKeyEvents()" time="0.076974208" />
-    <testcase classname="KVMCoreTests.InputStateLedgerTests" name="aRepeatOfAnUnheldKeyIsDropped()" time="0.076607791" />
-    <testcase classname="KVMCoreTests" name="clipboardLoopGuardChecksSizeBeforeOriginAndIdentity()" time="0.0547635" />
-    <testcase classname="KVMCoreTests" name="clipboardLoopGuardRunsOffTheMainThread()" time="0.095574791" />
-    <testcase classname="KVMCoreTests" name="clipboardLoopGuardSerializesThroughAnOwningActor()" time="0.094805084" />
-    <testcase classname="KVMCoreTests.ServerFailSafeTests" name="partial()" time="0.075383625" />
-    <testcase classname="KVMCoreTests.ServerFailSafeTests" name="reentrancy()" time="0.075343667" />
-    <testcase classname="KVMCoreTests.ServerFailSafeTests" name="repeated()" time="0.07533075" />
-    <testcase classname="KVMCoreTests.ServerFailSafeTests" name="order()" time="0.075371" />
-    <testcase classname="KVMCoreTests.ServerFailSafeTests" name="failed()" time="0.075361" />
-    <testcase classname="KVMCoreTests.ServerFailSafeTests" name="concurrent()" time="0.091853625" />
-    <testcase classname="KVMCoreTests.ServerFailSafeTests" name="recoverAll()" time="0.076939583" />
-    <testcase classname="KVMCoreTests" name="clipboardLoopGuardRejectsTheExactSamePayloadTwice()" time="0.037044542" />
-    <testcase classname="KVMCoreTests" name="mockTransportTreatsZeroLengthSendAsSuccessfulNoOp()" time="0.052298333" />
-    <testcase classname="KVMCoreTests" name="clipboardLoopGuardAcceptsInboundFromAnyRemoteDevice()" time="0.034243" />
-    <testcase classname="KVMCoreTests" name="clipboardLoopGuardMeasuresUTF8BytesNotCharacters()" time="0.052007458" />
-    <testcase classname="KVMCoreTests" name="clipboardLoopGuardRejectsARepeatedTransactionEvenWithNewContent()" time="0.060657458" />
-    <testcase classname="KVMCoreTests.EventTapLifecycleTests" name="installFails()" time="0.075510583" />
-    <testcase classname="KVMCoreTests.EventTapLifecycleTests" name="idempotent()" time="0.075653708" />
-    <testcase classname="KVMCoreTests.EventTapLifecycleTests" name="restartBudget()" time="0.0757925" />
-    <testcase classname="KVMCoreTests.EventTapLifecycleTests" name="invalidBudget()" time="0.075585459" />
-    <testcase classname="KVMCoreTests.EventTapLifecycleTests" name="budgetReset()" time="0.075517042" />
-    <testcase classname="KVMCoreTests.EventTapLifecycleTests" name="terminate()" time="0.075641292" />
-    <testcase classname="KVMCoreTests" name="clipboardLoopGuardAdmitsFirstInboundRemotePayload()" time="0.035003125" />
-    <testcase classname="KVMCoreTests.FailSafeCoordinatorInFlightTests" name="joinersGetFirstResult()" time="0.101670209" />
-    <testcase classname="KVMCoreTests.FailSafeCoordinatorInFlightTests" name="asyncCallerRuns()" time="0.097319666" />
-    <testcase classname="KVMCoreTests" name="clipboardLoopGuardSuppressesLocalEchoOfAnAppliedInboundPayload()" time="0.047307417" />
-    <testcase classname="KVMCoreTests.CleanupHooksTests" name="promptDisconnectIsNotTimedOut()" time="0.094290625" />
-    <testcase classname="KVMCoreTests.CleanupHooksTests" name="promptDisconnectCancelsTimer()" time="0.094217417" />
-    <testcase classname="KVMCoreTests.CleanupHooksTests" name="concurrentTriggersRunOnce()" time="0.095092833" />
-    <testcase classname="KVMCoreTests.CleanupHooksTests" name="olderGenerationStillRuns()" time="0.094036667" />
-    <testcase classname="KVMCoreTests.CleanupHooksTests" name="outcomeIsPrivacySafe()" time="0.091165417" />
-    <testcase classname="KVMCoreTests.CleanupHooksTests" name="throwingClockCountsAsExpired()" time="0.092658792" />
-    <testcase classname="KVMCoreTests.CleanupHooksTests" name="eachTriggerRunsOnceInOrder(trigger:)" time="0.094128208" />
-    <testcase classname="KVMCoreTests.CleanupHooksTests" name="failedRecoveryIsReported()" time="0.093992958" />
-    <testcase classname="KVMCoreTests.CleanupHooksTests" name="secondTriggerSameGenerationDoesNotRun()" time="0.092472875" />
-    <testcase classname="KVMCoreTests.CleanupHooksTests" name="newGenerationRunsAgain()" time="0.095432167" />
-    <testcase classname="KVMCoreTests.CleanupHooksTests" name="mappingTable()" time="0.089165792" />
-    <testcase classname="KVMCoreTests.CleanupHooksTests" name="roundTrip(trigger:)" time="0.091361458" />
-    <testcase classname="KVMCoreTests.CleanupHooksTests" name="recoveryRunsOnDedicatedThread()" time="0.094121625" />
-    <testcase classname="KVMCoreTests.CleanupHooksTests" name="unknownGenerationIsRejected()" time="0.090865209" />
-    <testcase classname="KVMCoreTests.CleanupHooksTests" name="emptyPlanBoundary()" time="0.094289792" />
-    <testcase classname="KVMCoreTests.CleanupHooksTests" name="hangingDisconnectIsBoundedAndReported()" time="0.096048583" />
-    <testcase classname="KVMCoreTests" name="clipboardLoopGuardAdmitsSuccessiveDistinctPayloadsInBothDirections()" time="0.051562791" />
-    <testcase classname="KVMCoreTests.EnterRemoteTriggerTests" name="noSwitch()" time="0.077100542" />
-    <testcase classname="KVMCoreTests.EnterRemoteTriggerTests" name="nonLocalStates()" time="0.077246291" />
-    <testcase classname="KVMCoreTests.EnterRemoteTriggerTests" name="tick()" time="0.076131542" />
-    <testcase classname="KVMCoreTests.EnterRemoteTriggerTests" name="heldInputBlocksSwitch()" time="0.0765325" />
-    <testcase classname="KVMCoreTests.EnterRemoteTriggerTests" name="invalid()" time="0.076321375" />
-    <testcase classname="KVMCoreTests.EnterRemoteTriggerTests" name="intent()" time="0.077235583" />
-    <testcase classname="KVMCoreTests.ReturnCoordinateMapperTests" name="cornerClamp()" time="0.074786625" />
-    <testcase classname="KVMCoreTests.ReturnCoordinateMapperTests" name="normalized()" time="0.07485025" />
-    <testcase classname="KVMCoreTests.ReturnCoordinateMapperTests" name="avoidsImmediateReswitch()" time="0.07489575" />
-    <testcase classname="KVMCoreTests.ReturnCoordinateMapperTests" name="invalid()" time="0.074787208" />
-    <testcase classname="KVMCoreTests.ReturnCoordinateMapperTests" name="reentry()" time="0.0747835" />
-    <testcase classname="KVMCoreTests.ServerSessionTests" name="wrongState()" time="0.075206083" />
-    <testcase classname="KVMCoreTests.ServerSessionTests" name="lifecycle()" time="0.074921583" />
-    <testcase classname="KVMCoreTests.ServerSessionTests" name="connectFailure()" time="0.074969042" />
-    <testcase classname="KVMCoreTests.ServerSessionTests" name="cancelledQueuedLeaveIsStillSent()" time="0.096870792" />
-    <testcase classname="KVMCoreTests.ServerSessionTests" name="enterFailure()" time="0.07508525" />
-    <testcase classname="KVMCoreTests.ServerSessionTests" name="cancelledQueuedEnterSendsNothing()" time="0.096655625" />
-    <testcase classname="KVMCoreTests.ServerSessionTests" name="sendFailure()" time="0.075366708" />
-    <testcase classname="KVMCoreTests.ServerSessionTests" name="leaveDuringPendingEnter()" time="0.093477416" />
-    <testcase classname="KVMCoreTests.ServerSessionTests" name="peerEnd()" time="0.089877584" />
-    <testcase classname="KVMCoreTests.ServerSessionTests" name="singleWriter()" time="0.096952" />
-    <testcase classname="KVMCoreTests.ServerSessionTests" name="cancelledQueuedForwardNeverSends()" time="0.096425875" />
-    <testcase classname="KVMCoreTests.ServerSessionTests" name="peerEventsDelivered()" time="0.075404958" />
-    <testcase classname="KVMCoreTests.ServerSessionTests" name="closeIdempotent()" time="0.075027208" />
-    <testcase classname="KVMCoreTests.InterfacePreferenceTests" name="settingsValues()" time="0.074287083" />
-    <testcase classname="KVMCoreTests.InterfacePreferenceTests" name="modifierWithoutName()" time="0.073556125" />
-    <testcase classname="KVMCoreTests.InterfacePreferenceTests" name="acceptsValidNames(_:)" time="0.075133958" />
-    <testcase classname="KVMCoreTests.InterfacePreferenceTests" name="unusableSettingsFile()" time="0.076082" />
-    <testcase classname="KVMCoreTests.InterfacePreferenceTests" name="serverDefaults()" time="0.076120459" />
-    <testcase classname="KVMCoreTests.InterfacePreferenceTests" name="invalidCommandLineName()" time="0.075064708" />
-    <testcase classname="KVMCoreTests.InterfacePreferenceTests" name="settingsInvalid()" time="0.073534" />
-    <testcase classname="KVMCoreTests.InterfacePreferenceTests" name="settingsMissingStrict()" time="0.075122041" />
-    <testcase classname="KVMCoreTests.InterfacePreferenceTests" name="clientDefaults()" time="0.075007125" />
-    <testcase classname="KVMCoreTests.InterfacePreferenceTests" name="automaticWithoutName()" time="0.076147" />
-    <testcase classname="KVMCoreTests.InterfacePreferenceTests" name="autoIsReserved()" time="0.074183917" />
-    <testcase classname="KVMCoreTests.InterfacePreferenceTests" name="descriptionHidesName()" time="0.077948333" />
-    <testcase classname="KVMCoreTests.InterfacePreferenceTests" name="byteLimitBoundary()" time="0.074578042" />
-    <testcase classname="KVMCoreTests.InterfacePreferenceTests" name="rejectsInvalidNames(_:)" time="0.073369625" />
-    <testcase classname="KVMCoreTests" name="clipboardLoopGuardRejectionsRenderOnlyFixedTaxonomy()" time="0.063946417" />
-    <testcase classname="KVMCoreTests" name="clipboardLoopGuardCopiesAreIndependentValues()" time="0.055339458" />
-    <testcase classname="KVMCoreTests" name="clipboardLoopGuardAdmitsFirstOutboundLocalPayload()" time="0.046408" />
-    <testcase classname="KVMCoreTests" name="mockTransportInjectsCancellationDomainFailure()" time="0.041546875" />
-    <testcase classname="KVMCoreTests" name="clipboardLoopGuardIsDeterministicAcrossRepeatedRuns()" time="0.05840725" />
-    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="diagnosticsHoldNoIdentifiers()" time="0.077389375" />
-    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="enterForAnotherScreenIsDroppedAndCounted()" time="0.076214542" />
-    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="duplicateDownIsDropped()" time="0.076254625" />
-    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="pointerMovesAndScrollsAreInjected()" time="0.075913209" />
-    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="clipboardApplyFailureIsCountedAndTheSessionGoesOn()" time="0.0759885" />
-    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="repeatOfAHeldKeyIsInjected()" time="0.076817333" />
-    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="unheldReleaseIsInjectedButNotRecorded()" time="0.076515459" />
-    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="enterMovesThePointerFirstThenBecomesActive()" time="0.076689042" />
-    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="newGenerationStartsOnlyAfterTheOldCleanup()" time="0.09974875" />
-    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="terminateReleasesEverything(trigger:)" time="0.095084291" />
-    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="beginSessionWaitsForAnInFlightCleanup()" time="0.1009155" />
-    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="localClipboardWhileInactiveIsNotSent()" time="0.076387167" />
-    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="unpairedRepeatIsNeverInjected()" time="0.076432583" />
-    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="sweepReleasesWhatTheQueueResetDropped()" time="0.096254125" />
-    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="leaveReleasesInPlanOrderThenResetsAndBecomesInactive()" time="0.076720042" />
-    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="concurrentTerminatesRunOneCleanup()" time="0.100496458" />
-    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="inputWhileInactiveIsDroppedAndCounted()" time="0.075929542" />
-    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="cancelledRunTerminatesAsCancelled()" time="0.101246584" />
-    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="oversizedInboundClipboardIsRejected()" time="0.075969417" />
-    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="leaveForAnotherScreenChangesNothing()" time="0.076543167" />
-    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="streamEndReleasesEverything()" time="0.095406458" />
-    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="localClipboardEchoOfAppliedPayloadIsRejected()" time="0.076185542" />
-    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="streamErrorReleasesEverything(error:expected:)" time="0.096286" />
-    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="oldGenerationStreamCannotInjectIntoTheNewSession()" time="0.100506292" />
-    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="pointerMoveFailureFailsClosed()" time="0.095391875" />
-    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="inboundClipboardPassesTheLoopGuardBeforeItIsApplied()" time="0.076806583" />
-    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="injectFailureFailsClosed()" time="0.076380667" />
-    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="failedLeaveReleaseFailsClosedAndCleanupReleases()" time="0.0947995" />
-    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="randomStreamsCutAtRandomPointsKeepTheInvariants()" time="0.391750334" />
-    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="runTerminatesWithTheInjectionFailureTrigger()" time="0.096620084" />
-    <testcase classname="KVMCoreTests.ClientCoordinatorTests" name="runStopsReadingOnceItsGenerationIsClosed()" time="0.100574792" />
-    <testcase classname="KVMCoreTests.ReconnectManagerTests" name="invalidBackoff()" time="0.096079583" />
-    <testcase classname="KVMCoreTests.ReconnectManagerTests" name="newGenerationCancelsOld()" time="0.10143375" />
-    <testcase classname="KVMCoreTests.ReconnectManagerTests" name="disconnectIdempotent()" time="0.1002945" />
-    <testcase classname="KVMCoreTests.ReconnectManagerTests" name="standardBackoff()" time="0.095880625" />
-    <testcase classname="KVMCoreTests.ReconnectManagerTests" name="retriesUntilConnected()" time="0.101903208" />
-    <testcase classname="KVMCoreTests.ReconnectManagerTests" name="establishedResetsBackoff()" time="0.102594334" />
-    <testcase classname="KVMCoreTests.ReconnectManagerTests" name="capsAtFifteenSeconds()" time="0.103456958" />
-    <testcase classname="KVMCoreTests.ReconnectManagerTests" name="manualDisconnectNeverReconnects()" time="0.102237292" />
-    <testcase classname="KVMCoreTests.ReconnectManagerTests" name="nonRetryableStops()" time="0.101407625" />
-    <testcase classname="KVMCoreTests" name="clipboardLoopGuardResetIsIdempotent()" time="0.053243958" />
-    <testcase classname="KVMCoreTests" name="clipboardLoopGuardNeverSendsARemotePayloadBack()" time="0.052976959" />
-    <testcase classname="KVMCoreTests.InputStateReducerTests" name="staleAndDuplicate()" time="0.076663709" />
-    <testcase classname="KVMCoreTests.InputStateReducerTests" name="rollback()" time="0.076448" />
-    <testcase classname="KVMCoreTests.InputStateReducerTests" name="suppressionInvariant()" time="0.076362125" />
-    <testcase classname="KVMCoreTests.InputStateReducerTests" name="idempotency()" time="0.076641416" />
-    <testcase classname="KVMCoreTests.InputStateReducerTests" name="happyPath()" time="0.076537333" />
-    <testcase classname="KVMCoreTests.InputStateReducerTests" name="sessionLossInRemote()" time="0.076414708" />
-    <testcase classname="KVMCoreTests.InputStateReducerTests" name="totality()" time="0.076481667" />
-    <testcase classname="KVMCoreTests.InputStateReducerTests" name="forcedLocal()" time="0.076646667" />
-    <testcase classname="KVMCoreTests.ReleaseAllKeysPlanTests" name="planningIsPureAndRepeatable()" time="0.0744805" />
-    <testcase classname="KVMCoreTests.ReleaseAllKeysPlanTests" name="keysThenButtonsThenModifiersWithEachGroupInReversePressOrder()" time="0.074403208" />
-    <testcase classname="KVMCoreTests.ReleaseAllKeysPlanTests" name="nonModifierKeysReleaseNewestFirst()" time="0.074589625" />
-    <testcase classname="KVMCoreTests.ReleaseAllKeysPlanTests" name="buttonsReleaseNewestFirst()" time="0.074324625" />
-    <testcase classname="KVMCoreTests.ReleaseAllKeysPlanTests" name="everyModifierKeyReleasesAfterTheButtons()" time="0.074367541" />
-    <testcase classname="KVMCoreTests.ReleaseAllKeysPlanTests" name="eachKeyReleaseCarriesTheModifiersRecordedAtItsPress()" time="0.074175583" />
-    <testcase classname="KVMCoreTests.ReleaseAllKeysPlanTests" name="nothingHeldMakesAnEmptyPlan()" time="0.074170375" />
-    <testcase classname="KVMCoreTests.ReleaseAllKeysPlanTests" name="anUnclassifiedKeyIsAnOrdinaryKey()" time="0.074121625" />
-    <testcase classname="KVMCoreTests.ReleaseAllKeysPlanTests" name="everyStepIsARelease()" time="0.074126458" />
-    <testcase classname="KVMCoreTests.ReleaseAllKeysPlanTests" name="capsLockIsAModifierKeyAndReleasesWithTheModifiers()" time="0.074266917" />
-    <testcase classname="KVMCoreTests.ReleaseAllKeysPlanTests" name="modifierKeysReleaseNewestFirst()" time="0.074872875" />
-    <testcase classname="KVMCoreTests" name="clipboardLoopGuardComparesHashesAsOpaqueExactValues()" time="0.053903375" />
-    <testcase classname="KVMCoreTests.OutboundCoordinateMapperTests" name="otherEdgesClamp()" time="0.076958833" />
-    <testcase classname="KVMCoreTests.OutboundCoordinateMapperTests" name="returnEdge()" time="0.076102041" />
-    <testcase classname="KVMCoreTests.OutboundCoordinateMapperTests" name="offsetClamping()" time="0.076473625" />
-    <testcase classname="KVMCoreTests.OutboundCoordinateMapperTests" name="entryPoints()" time="0.07583675" />
-    <testcase classname="KVMCoreTests.OutboundCoordinateMapperTests" name="normalized()" time="0.076334209" />
-    <testcase classname="KVMCoreTests.OutboundCoordinateMapperTests" name="tracking()" time="0.076138417" />
-    <testcase classname="KVMCoreTests.OutboundCoordinateMapperTests" name="invalidLocalSize()" time="0.075562" />
-    <testcase classname="KVMCoreTests.OutboundCoordinateMapperTests" name="invalidConfiguration()" time="0.075617916" />
-    <testcase classname="KVMCoreTests" name="clipboardLoopGuardRejectsARepeatedHashUnderANewTransaction()" time="0.036626209" />
-    <testcase classname="KVMCoreTests.ReleaseAllKeysExecuteTests" name="eachRunAttemptsEachStepExactlyOnce()" time="0.075615833" />
-    <testcase classname="KVMCoreTests.ReleaseAllKeysExecuteTests" name="anEmptyPlanIsNotRequiredAndTouchesNothing()" time="0.075680917" />
-    <testcase classname="KVMCoreTests.ReleaseAllKeysExecuteTests" name="twoFailuresInAThreeStepPlanArePartial()" time="0.075663417" />
-    <testcase classname="KVMCoreTests.ReleaseAllKeysExecuteTests" name="planAndExecuteFromHeldInputReleaseEverythingInOrder()" time="0.076328417" />
-    <testcase classname="KVMCoreTests.ReleaseAllKeysExecuteTests" name="aSingleStepPlanIsCompletedOrFailed()" time="0.076585" />
-    <testcase classname="KVMCoreTests.ReleaseAllKeysExecuteTests" name="aFailedRunCanBeRepeatedAndRetriesEveryStep()" time="0.075967417" />
-    <testcase classname="KVMCoreTests.ReleaseAllKeysExecuteTests" name="aFailureOnTheLastStepIsPartial()" time="0.075904666" />
-    <testcase classname="KVMCoreTests.ReleaseAllKeysExecuteTests" name="everyStepFailingIsFailedNotPartial()" time="0.075403625" />
-    <testcase classname="KVMCoreTests.ReleaseAllKeysExecuteTests" name="aFailureOnTheSecondStepStillAttemptsTheRest()" time="0.075561375" />
-    <testcase classname="KVMCoreTests.ReleaseAllKeysExecuteTests" name="runningThePlanTwiceIsHarmless()" time="0.075858625" />
-    <testcase classname="KVMCoreTests.ReleaseAllKeysExecuteTests" name="releasesEveryStepInPlanOrderAndReportsCompleted()" time="0.076064875" />
-    <testcase classname="KVMCoreTests.ReleaseAllKeysExecuteTests" name="aFailureOnTheFirstStepStillAttemptsTheRest()" time="0.075683625" />
-    <testcase classname="KVMCoreTests.ReleaseAllKeysExecuteTests" name="oneFailureInATwoStepPlanIsPartial()" time="0.075603625" />
-    <testcase classname="KVMCoreTests.ServerFailSafeInFlightTests" name="synchronousCallerNeverWaits()" time="0.09743775" />
-    <testcase classname="KVMCoreTests.ServerFailSafeInFlightTests" name="recoverAllJoinsInFlightRecovery()" time="0.101829208" />
-    <testcase classname="KVMCoreTests.FailSafeCoordinatorTests" name="emptyPlan()" time="0.095226" />
-    <testcase classname="KVMCoreTests.FailSafeCoordinatorTests" name="overflowCoveredBySweep()" time="0.09535875" />
-    <testcase classname="KVMCoreTests.FailSafeCoordinatorTests" name="droppedReleaseCoveredBySweep()" time="0.095211667" />
-    <testcase classname="KVMCoreTests.FailSafeCoordinatorTests" name="reentrancy()" time="0.095197209" />
-    <testcase classname="KVMCoreTests.FailSafeCoordinatorTests" name="releasePartial()" time="0.094983833" />
-    <testcase classname="KVMCoreTests.FailSafeCoordinatorTests" name="everyStepAttempted()" time="0.095242958" />
-    <testcase classname="KVMCoreTests.FailSafeCoordinatorTests" name="reportHasNoIdentity()" time="0.095285084" />
-    <testcase classname="KVMCoreTests.FailSafeCoordinatorTests" name="emptyPlanAllOthersFail()" time="0.095243625" />
-    <testcase classname="KVMCoreTests.FailSafeCoordinatorTests" name="repeated()" time="0.095303916" />
-    <testcase classname="KVMCoreTests.FailSafeCoordinatorTests" name="releaseFailed()" time="0.095328209" />
-    <testcase classname="KVMCoreTests.FailSafeCoordinatorTests" name="allFailed()" time="0.095013333" />
-    <testcase classname="KVMCoreTests.FailSafeCoordinatorTests" name="order()" time="0.095137833" />
-    <testcase classname="KVMCoreTests.FailSafeCoordinatorTests" name="concurrent()" time="0.097676" />
-    <testcase classname="KVMCoreTests.FailSafeCoordinatorTests" name="noReportBeforeRecovery()" time="0.094787917" />
-    <testcase classname="KVMCoreTests.FailSafeCoordinatorTests" name="planFromLedger()" time="0.094622792" />
-    <testcase classname="KVMCoreTests" name="clipboardLoopGuardIndependentOwnersDoNotInterfere()" time="0.094850875" />
-    <testcase classname="KVMCoreTests.ModifierStateLedgerTests" name="discrepancyIsEmptyOnlyWhenNoFieldDiffers()" time="0.076646125" />
-    <testcase classname="KVMCoreTests.ModifierStateLedgerTests" name="repeatOfAModifierChangesNothingAndAnUnheldRepeatIsImplied()" time="0.076702125" />
-    <testcase classname="KVMCoreTests.ModifierStateLedgerTests" name="modifierHeldAtEnterIsReportedAsImpliedAndNeverSynthesized()" time="0.075815875" />
-    <testcase classname="KVMCoreTests.ModifierStateLedgerTests" name="clearForgetsEveryModifierAndTheLockBitAndIsIdempotent()" time="0.077146083" />
-    <testcase classname="KVMCoreTests.ModifierStateLedgerTests" name="otherKeysNeverChangeTheHeldModifiers()" time="0.076301542" />
-    <testcase classname="KVMCoreTests.ModifierStateLedgerTests" name="productionSourceImportsOnlyKVMContractsAndNeverLogs()" time="0.078273792" />
-    <testcase classname="KVMCoreTests.ModifierStateLedgerTests" name="randomSequencesFollowTheRulesStatedOverTheWholeHistory()" time="0.164931167" />
-    <testcase classname="KVMCoreTests.ModifierStateLedgerTests" name="newLedgerHoldsNothingAndAgreesWithAnEmptyReport()" time="0.074642459" />
-    <testcase classname="KVMCoreTests.ModifierStateLedgerTests" name="serverChainRoundTripKeepsTheLedgerOnTheServersState()" time="0.076943875" />
-    <testcase classname="KVMCoreTests.ModifierStateLedgerTests" name="reconcileReportsEveryFieldOnItsOwnAgainstEveryLedgerState()" time="0.081060959" />
-    <testcase classname="KVMCoreTests.ModifierStateLedgerTests" name="eventsOtherThanKeysChangeNothingAndReportNothing()" time="0.076636834" />
-    <testcase classname="KVMCoreTests.ModifierStateLedgerTests" name="bothSidesOfAModifierCollapseAndTheFirstReleaseReleases()" time="0.076629125" />
-    <testcase classname="KVMCoreTests.ModifierStateLedgerTests" name="staleModifierIsReportedAndStaysHeldUntilItsOwnRelease()" time="0.077089083" />
-    <testcase classname="KVMCoreTests.ModifierStateLedgerTests" name="serverReleasesBeforeLeavingLeaveNothingHeld()" time="0.077139584" />
-    <testcase classname="KVMCoreTests.ModifierStateLedgerTests" name="eachModifierKeyHoldsItsOwnFlagFromItsPressToItsRelease()" time="0.076548542" />
-    <testcase classname="KVMCoreTests.ModifierStateLedgerTests" name="ledgersAreEquatableValuesThatCopyIndependently()" time="0.076405208" />
-    <testcase classname="KVMCoreTests.ModifierStateLedgerTests" name="lockBitChangesThatNoCapsLockEventExplainsAreReportedOnce()" time="0.075802625" />
-    <testcase classname="KVMCoreTests.ModifierStateLedgerTests" name="capsLockFollowsTheFramesLockBitThroughBothTogglePatterns()" time="0.0760245" />
-    <testcase classname="KVMCoreTests.ModifierStateLedgerTests" name="ownersOnSeparateTasksAndACancelledTaskGetTheSameResults()" time="0.100523" />
-    <testcase classname="KVMCoreTests.ModifierStateLedgerTests" name="ownBitOfAModifierPressOrReleaseIsNotComparedButItsOtherBitsAre()" time="0.0764475" />
-    <testcase classname="KVMCoreTests" name="clipboardLoopGuardRemembersOnlyTheLastAdmittedIdentity()" time="0.041440583" />
-    <testcase classname="KVMCoreTests" name="mockTransportDisconnectIsIdempotentAndFinishesIncomingBytesOnce()" time="0.046588375" />
-    <testcase classname="KVMCoreTests" name="clipboardLoopGuardIsSendable()" time="0.035045917" />
-    <testcase classname="KVMCoreTests" name="clipboardLoopGuardSuppressesPeerEchoOfAnOutboundPayload()" time="0.059068083" />
+    <testcase classname="LinuxPlatformTests.LinuxX11InjectorXvfbTests" name="missingXTest()" >
+      <skipped />
+    </testcase>
+    <testcase classname="LinuxPlatformTests.LinuxX11InjectorXvfbTests" name="pointer()" >
+      <skipped />
+    </testcase>
+    <testcase classname="LinuxPlatformTests.LinuxScreenBackendHeadlessTests" name="unreachableDisplay()" time="0.043187083" />
+    <testcase classname="LinuxPlatformTests.LinuxX11InjectorTableTests" name="everyMemberMaps()" time="0.045850041" />
+    <testcase classname="LinuxPlatformTests.LinuxX11InjectorTableTests" name="modifierGroup()" time="0.045551625" />
+    <testcase classname="LinuxPlatformTests.LinuxX11InjectorTableTests" name="wheelTable()" time="0.046267625" />
+    <testcase classname="LinuxPlatformTests.LinuxX11InjectorTableTests" name="outOfDomain()" time="0.045528292" />
+    <testcase classname="LinuxPlatformTests.LinuxX11InjectorTableTests" name="pixelClamp()" time="0.045864791" />
+    <testcase classname="LinuxPlatformTests.LinuxX11InjectorTableTests" name="buttonTable()" time="0.046156292" />
+    <testcase classname="LinuxPlatformTests.LinuxX11InjectorTableTests" name="pixelRoundTrip()" time="0.046719625" />
+    <testcase classname="LinuxPlatformTests.LinuxX11InjectorTableTests" name="wheelCap()" time="0.045669834" />
+    <testcase classname="LinuxPlatformTests.LinuxLifecycleMonitorTests" name="monitorNetwork()" time="0.108341792" />
+    <testcase classname="LinuxPlatformTests.LinuxLifecycleMonitorTests" name="monitorResume()" time="0.109355375" />
+    <testcase classname="LinuxPlatformTests.LinuxLifecycleMonitorTests" name="stopSilences()" time="0.109311" />
+    <testcase classname="LinuxPlatformTests.LinuxLifecycleMonitorTests" name="resumeDetector()" time="0.10937225" />
+    <testcase classname="LinuxPlatformTests.LinuxLifecycleMonitorTests" name="liveProbes()" time="0.109178875" />
+    <testcase classname="LinuxPlatformTests.LinuxLifecycleMonitorTests" name="networkEdges()" time="0.10937825" />
+    <testcase classname="LinuxPlatformTests.LinuxDisplayDetectionTests" name="x11TypeWithoutDisplay()" time="0.041652833" />
+    <testcase classname="LinuxPlatformTests.LinuxDisplayDetectionTests" name="unknownSessionType()" time="0.042830709" />
+    <testcase classname="LinuxPlatformTests.LinuxDisplayDetectionTests" name="x11Session()" time="0.04320975" />
+    <testcase classname="LinuxPlatformTests.LinuxDisplayDetectionTests" name="waylandDisplay()" time="0.043221125" />
+    <testcase classname="LinuxPlatformTests.LinuxDisplayDetectionTests" name="deterministic()" time="0.043251709" />
+    <testcase classname="LinuxPlatformTests.LinuxDisplayDetectionTests" name="nothingSet()" time="0.041681709" />
+    <testcase classname="LinuxPlatformTests.LinuxDisplayDetectionTests" name="unrelatedVariables()" time="0.043174083" />
+    <testcase classname="LinuxPlatformTests.LinuxDisplayDetectionTests" name="blankValues()" time="0.044045583" />
+    <testcase classname="LinuxPlatformTests.LinuxDisplayDetectionTests" name="waylandSessionType()" time="0.042712125" />
+    <testcase classname="LinuxPlatformTests.LinuxDisplayDetectionTests" name="supportedServers()" time="0.046206042" />
+    <testcase classname="LinuxPlatformTests.LinuxTrustedServerRecordFileTests" name="oversized()" time="0.046466625" />
+    <testcase classname="LinuxPlatformTests.LinuxTrustedServerRecordFileTests" name="wellFormed()" time="0.045724834" />
+    <testcase classname="LinuxPlatformTests.LinuxTrustedServerRecordFileTests" name="refused()" time="0.045738542" />
+    <testcase classname="LinuxPlatformTests.LinuxTrustedServerRecordFileTests" name="fingerprintText()" time="0.045744833" />
+    <testcase classname="LinuxPlatformTests.LinuxNetworkInterfaceCatalogTests" name="filtered()" time="0.016266542" />
+    <testcase classname="LinuxPlatformTests.LinuxNetworkInterfaceCatalogTests" name="liveCatalog()" time="0.047501708" />
+    <testcase classname="LinuxPlatformTests.LinuxNetworkInterfaceCatalogTests" name="unreadableRoot()" time="0.000141791" />
+    <testcase classname="LinuxPlatformTests.LinuxNetworkInterfaceCatalogTests" name="kinds()" time="0.02465" />
+    <testcase classname="LinuxPlatformTests.LinuxNetworkInterfaceCatalogTests" name="ipv6Table()" time="0.004147" />
+    <testcase classname="LinuxPlatformTests.LinuxNetworkInterfaceCatalogTests" name="states()" time="0.017371125" />
+    <testcase classname="LinuxPlatformTests.LinuxNetworkInterfaceCatalogTests" name="emptyRoot()" time="0.000496583" />
+    <testcase classname="MacKVMUnitTests" name="unitTestTargetRequiresNoOSPermission()" time="0.031430334" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceCommandLineTests" name="interfacesOutput()" time="0.004847625" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceCommandLineTests" name="exitCodes()" time="0.000344167" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceCommandLineTests" name="liveInterfaces()" time="0.000466541" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceCommandLineTests" name="parserAccepts()" time="0.106278625" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceCommandLineTests" name="usageMatrix(_:)" time="0.010674625" />
+    <testcase classname="MacKVMIntegrationTests" name="integrationTestTargetUsesDeclaredFixtureRoots()" time="0.031564583" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceSettingsTests" name="showMissing()" time="0.000670667" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceSettingsTests" name="unknownStoredKind()" time="0.004277792" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceSettingsTests" name="showWithoutKind()" time="0.004250834" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceSettingsTests" name="refusedFile()" time="0.004653542" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceSettingsTests" name="corruptFile(_:)" time="0.0214955" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceSettingsTests" name="connectPrecedence()" time="0.01124" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceSettingsTests" name="strictFailsClosed()" time="0.001781334" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceSettingsTests" name="resolution()" time="0.106054042" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientInterfaceSettingsTests" name="setInterfaceStoresKind()" time="0.018941292" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientTLSLargeClipboardTests" name="largeClipboardOnEnter()" time="0.386591875" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientCommandLineTests" name="earlyExitCodes()" time="0.000305334" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientCommandLineTests" name="fingerprintCommands()" time="0.000388417" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientCommandLineTests" name="parserAccepts()" time="0.105731625" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientCommandLineTests" name="parserRejects(_:)" time="0.008657959" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientCommandLineTests" name="bootstrapOrder()" time="0.000183042" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientCommandLineTests" name="threadsFailure()" time="0.000279458" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientCommandLineTests" name="connectAndSignal()" time="0.004717875" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientTrustTests" name="storeUnavailable()" time="0.005696292" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientTrustTests" name="unknownNonInteractive()" time="0.110938125" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientTrustTests" name="unknownInteractiveDecline()" time="0.001857166" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientTrustTests" name="promptInterrupted(byDisplayLoss:)" time="0.004715083" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientTrustTests" name="evaluator()" time="0.0001135" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientTrustTests" name="promptEndOfInput()" time="0.005673834" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientTrustTests" name="unknownInteractiveTrust()" time="0.003290791" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientTrustTests" name="changedFingerprint()" time="0.001846708" />
+    <testcase classname="MacKVMIntegrationTests.BarrierClientServerLoopbackIntegrationTests" name="fullSessionCrossesTheWireBothWays()" time="0.200877959" />
+    <testcase classname="MacKVMIntegrationTests.BarrierClientServerLoopbackIntegrationTests" name="serverCloseWithAKeyHeld()" time="0.112034125" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientRuntimeTests" name="terminationRefusesConnect()" time="0.001293416" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientRuntimeTests" name="networkReportedBeforeWake()" time="0.002773959" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientRuntimeTests" name="secondServerClipboardInOneSession()" time="0.153428958" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientRuntimeTests" name="displayLossFromInjector()" time="0.001341" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientRuntimeTests" name="cancelledAttemptIsCleanedUp()" time="0.007622" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientRuntimeTests" name="displayLossFromScreen()" time="0.001028167" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientRuntimeTests" name="serverStreamKilled()" time="0.00428075" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientRuntimeTests" name="displayLossParksTheDrainWorker()" time="0.001281333" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientRuntimeTests" name="displayLossFromXlib()" time="0.0008875" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientRuntimeTests" name="fullFlow()" time="0.122346833" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientRuntimeTests" name="appliedServerClipboardIsNotEchoed()" time="0.024178083" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientRuntimeTests" name="wakeReleasesBeforeNewSession()" time="0.003319333" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientPlatformTests" name="unitFile()" time="0.002303083" />
+    <testcase classname="MacKVMIntegrationTests.LinuxClientPlatformTests" name="handlerChain()" time="0.106214917" />
+    <testcase classname="MacKVMIntegrationTests.M2ServerControlPathIntegrationTests" name="controlPath()" time="0.110302542" />
   </testsuite>
 </testsuites>
