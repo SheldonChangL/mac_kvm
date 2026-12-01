@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "issue": "M4-NETIF-005",
+  "githubIssue": 383,
+  "date": "2026-12-01",
+  "macos": {
+    "os": "macOS (Darwin 25.6.0)",
+    "machine": "arm64",
+    "swift": "Apple Swift version 6.2.3 (swiftlang-6.2.3.3.21 clang-1700.6.3.2)",
+    "python": "3.9.6"
+  },
+  "linux": {
+    "image": "swift:6.2.3-jammy@sha256:33c73fc133767cdaafde26f0f9967c96ab25ff77618b7df1eabf46140bf2b6e6",
+    "platform": "native linux/arm64 (no --platform linux/amd64 emulation)",
+    "machine": "aarch64",
+    "kernel": "6.12.76-linuxkit (Docker Desktop VM)",
+    "swift": "Swift version 6.2.3 (swift-6.2.3-RELEASE), aarch64-unknown-linux-gnu",
+    "containerUser": "uid 0 (tests); a non-root user for the CLI smoke run",
+    "capabilities": "Docker defaults; no --cap-add",
+    "network": "Docker default bridge: the container has lo and eth0 (veth); no host network, nothing listens, port 24800 is never bound"
+  }
+}
