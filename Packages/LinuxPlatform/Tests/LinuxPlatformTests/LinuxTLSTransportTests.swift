@@ -213,12 +213,20 @@
     }
   }
 
-  /// Counts raw TCP connections and never speaks TLS: a peer that stalls the handshake.
+  /// Counts raw TCP connections and never speaks TLS: a peer that stalls the handshake, or
+  /// (`closeOnAccept`) one that closes each connection as soon as it is accepted.
   final class SilentHandler: ChannelInboundHandler, @unchecked Sendable {
     typealias InboundIn = ByteBuffer
     let record: ServerRecord
-    init(record: ServerRecord) { self.record = record }
-    func channelActive(context: ChannelHandlerContext) { record.didAccept() }
+    let closeOnAccept: Bool
+    init(record: ServerRecord, closeOnAccept: Bool = false) {
+      self.record = record
+      self.closeOnAccept = closeOnAccept
+    }
+    func channelActive(context: ChannelHandlerContext) {
+      record.didAccept()
+      if closeOnAccept { context.close(promise: nil) }
+    }
     func channelInactive(context: ChannelHandlerContext) { record.didClose() }
     func channelRead(context: ChannelHandlerContext, data: NIOAny) {
       record.add(Data(unwrapInboundIn(data).readableBytesView))
@@ -234,7 +242,8 @@
       group: any EventLoopGroup,
       identity: TestIdentity?,
       script: ServerScript = .echo,
-      maximumTLSVersion: TLSVersion? = nil
+      maximumTLSVersion: TLSVersion? = nil,
+      closeOnAccept: Bool = false
     ) async throws -> TestServer {
       let record = ServerRecord()
       var context: NIOSSLContext?
@@ -261,7 +270,8 @@
               try channel.pipeline.syncOperations.addHandler(
                 ServerHandler(script: script, record: record, injector: injector))
             } else {
-              try channel.pipeline.syncOperations.addHandler(SilentHandler(record: record))
+              try channel.pipeline.syncOperations.addHandler(
+                SilentHandler(record: record, closeOnAccept: closeOnAccept))
             }
           }
         }
@@ -671,7 +681,7 @@
       await server.stop()
     }
 
-    @Test("a handshake that never completes times out")
+    @Test("M4-NETIF-006: TCP accepted but TLS silent times out as handshake, not connect")
     func handshakeTimeout() async throws {
       let server = try await TestServer.start(group: group, identity: nil)
       let transport = makeTransport(
@@ -679,7 +689,9 @@
 
       let started = ContinuousClock.now
       let error = await connectError(transport)
-      #expect(error?.code == .timeout(.connect))
+      #expect(error?.code == .timeout(.handshake))
+      #expect(error?.retryDisposition == .backoff)
+      #expect(server.record.acceptedCount == 1)
       #expect(ContinuousClock.now - started < .seconds(5))
       await waitUntil { server.record.closedCount == 1 }
       #expect(server.record.closedCount == 1)
@@ -733,6 +745,365 @@
       #expect(request.host == "h")
       #expect(request.port == 24800)
       #expect(request.connectTimeout == .seconds(3))
+      #expect(request.interfaceIndex == nil)
+      #expect(request.strictInterface == false)
+      let bound = LinuxTLSConnectionRequest(
+        host: "h", port: 1, connectTimeout: .seconds(1), interfaceIndex: 7, strictInterface: true)
+      #expect(bound.interfaceIndex == 7)
+      #expect(bound.strictInterface)
+    }
+  }
+
+  // MARK: - M4-NETIF-006: interface binding and the TCP/TLS phase split
+
+  /// The kernel's interfaces as (index, name), from `if_nameindex`.
+  func interfaceIndexes() -> [(index: UInt32, name: String)] {
+    guard let list = if_nameindex() else { return [] }
+    defer { if_freenameindex(list) }
+    var result: [(index: UInt32, name: String)] = []
+    var entry = list
+    while entry.pointee.if_index != 0 {
+      if let name = entry.pointee.if_name {
+        result.append((entry.pointee.if_index, String(cString: name)))
+      }
+      entry += 1
+    }
+    return result
+  }
+
+  /// The first interface other than `lo` whose sysfs `operstate` is (`up`) or is not
+  /// (`!up`) "up". In the test container `eth0` is up and tunnels such as `tunl0` are down.
+  func nonLoopbackInterface(up: Bool) -> (index: UInt32, name: String)? {
+    interfaceIndexes().first { entry in
+      guard entry.name != "lo" else { return false }
+      let state = try? String(
+        contentsOfFile: "/sys/class/net/\(entry.name)/operstate", encoding: .utf8)
+      return (state?.trimmingCharacters(in: .whitespacesAndNewlines) == "up") == up
+    }
+  }
+
+  /// The address families `getaddrinfo` returns for a TCP lookup of `host`.
+  func resolvedFamilies(_ host: String) -> Set<Int32> {
+    var hints = addrinfo()
+    hints.ai_socktype = Int32(SOCK_STREAM.rawValue)
+    var list: UnsafeMutablePointer<addrinfo>?
+    guard getaddrinfo(host, "1", &hints, &list) == 0, let first = list else { return [] }
+    defer { freeaddrinfo(first) }
+    var families: Set<Int32> = []
+    var entry: UnsafeMutablePointer<addrinfo>? = first
+    while let current = entry {
+      families.insert(current.pointee.ai_family)
+      entry = current.pointee.ai_next
+    }
+    return families
+  }
+
+  func makeBoundTransport(
+    host: String = "127.0.0.1",
+    port: UInt16,
+    group: any EventLoopGroup,
+    timeout: Duration = .seconds(5),
+    interfaceIndex: UInt32,
+    strict: Bool,
+    readBack: (@Sendable (Int32) -> Int32)? = nil,
+    evaluator: @escaping @Sendable (Data) -> LinuxTLSTrustDecision
+  ) -> LinuxTLSTransport {
+    LinuxTLSTransport(
+      request: LinuxTLSConnectionRequest(
+        host: host, port: port, connectTimeout: timeout, interfaceIndex: interfaceIndex,
+        strictInterface: strict),
+      group: group,
+      trustEvaluator: evaluator,
+      interfaceReadBackForTesting: readBack)
+  }
+
+  /// Waits until every socket the transport created is closed, so none leaks.
+  func expectAllSocketsClosed(_ transport: LinuxTLSTransport) async throws {
+    for attempt in transport.interfaceBindingAttempts {
+      try await attempt.closed.get()
+    }
+  }
+
+  @Suite("LinuxTLSTransport interface binding (M4-NETIF-006)", .serialized, .timeLimit(.minutes(1)))
+  struct LinuxTLSTransportInterfaceBindingTests {
+    let group = MultiThreadedEventLoopGroup.singleton
+
+    /// The codes the ADR counts toward the client fallback: failures before the TCP connection.
+    static let connectPhaseCodes: [CoreErrorCode] = [
+      .transport(.unavailable), .transport(.refused), .timeout(.connect),
+    ]
+
+    var loopbackIndex: UInt32 { if_nametoindex("lo") }
+
+    @Test("SO_BINDTOIFINDEX is option 62 at SOL_SOCKET")
+    func optionConstant() {
+      #expect(LinuxTLSTransport.bindToInterfaceIndexOption == 62)
+      #expect(SO_BINDTOIFINDEX == 62)
+    }
+
+    @Test("bound to lo in strict mode, a loopback server connects; the option reads back")
+    func loopbackStrictConnects() async throws {
+      let index = loopbackIndex
+      try #require(index > 0)
+      let identity = try Openssl.selfSigned()
+      let server = try await TestServer.start(group: group, identity: identity)
+      let transport = makeBoundTransport(
+        port: server.port, group: group, interfaceIndex: index, strict: true,
+        evaluator: pinning(identity.leafPin))
+
+      try await transport.connect()
+      try await transport.send(Data([1, 2, 3]))
+      let echoed = try await read(3, from: transport.incomingBytes)
+      #expect(echoed == Data([1, 2, 3]))
+      let attempts = transport.interfaceBindingAttempts
+      #expect(!attempts.isEmpty)
+      #expect(attempts.allSatisfy { $0.applied && $0.readBack == Int32(index) })
+      #expect(attempts.allSatisfy { $0.family == AF_INET })
+      await transport.disconnect()
+      await server.stop()
+    }
+
+    @Test("bound to lo without strict, a loopback server connects and nothing is read back")
+    func loopbackNonStrictConnects() async throws {
+      let index = loopbackIndex
+      try #require(index > 0)
+      let identity = try Openssl.selfSigned()
+      let server = try await TestServer.start(group: group, identity: identity)
+      let transport = makeBoundTransport(
+        port: server.port, group: group, interfaceIndex: index, strict: false,
+        evaluator: pinning(identity.leafPin))
+
+      try await transport.connect()
+      let attempts = transport.interfaceBindingAttempts
+      #expect(!attempts.isEmpty)
+      #expect(attempts.allSatisfy { $0.applied && $0.readBack == nil })
+      await transport.disconnect()
+      await server.stop()
+    }
+
+    @Test(
+      "bound to a non-loopback interface, a loopback server fails with a counted code",
+      arguments: [true, false])
+    func nonLoopbackFails(interfaceUp: Bool) async throws {
+      // An up interface (eth0) gives no route to 127.0.0.1 through it, so the SYN goes nowhere
+      // and the deadline ends the attempt; a down one fails at once. Neither is assumed fast.
+      let other = try #require(nonLoopbackInterface(up: interfaceUp))
+      let identity = try Openssl.selfSigned()
+      let server = try await TestServer.start(group: group, identity: identity)
+      let probe = EvaluatorProbe { _ in .accept }
+      let transport = makeBoundTransport(
+        port: server.port, group: group, timeout: .seconds(2), interfaceIndex: other.index,
+        strict: true, evaluator: probe.evaluator)
+
+      let started = ContinuousClock.now
+      let error = await connectError(transport)
+      let elapsed = ContinuousClock.now - started
+      let code = try #require(error?.code)
+      #expect(Self.connectPhaseCodes.contains(code))
+      #expect(error?.retryDisposition == .backoff)
+      #expect(elapsed < .seconds(4))
+      #expect(server.record.acceptedCount == 0)
+      #expect(probe.seen.isEmpty)
+      let attempts = transport.interfaceBindingAttempts
+      #expect(!attempts.isEmpty)
+      #expect(attempts.allSatisfy { $0.applied && $0.readBack == Int32(other.index) })
+      try await expectAllSocketsClosed(transport)
+      await #expect(throws: CoreError.self) {
+        for try await _ in transport.incomingBytes {}
+      }
+      await server.stop()
+    }
+
+    @Test("index 0 is refused before any socket is created")
+    func indexZeroRejected() async throws {
+      let server = try await TestServer.start(group: group, identity: nil)
+      let transport = makeBoundTransport(
+        port: server.port, group: group, interfaceIndex: 0, strict: false,
+        evaluator: { _ in .accept })
+
+      let error = await connectError(transport)
+      #expect(error?.code == .transport(.unavailable))
+      #expect(error?.retryDisposition == .backoff)
+      #expect(transport.interfaceBindingAttempts.isEmpty)
+      // A socket connected unbound would reach the server.
+      try await Task.sleep(for: .milliseconds(200))
+      #expect(server.record.acceptedCount == 0)
+      await server.stop()
+    }
+
+    @Test("an index beyond Int32 is refused before any socket is created")
+    func indexOutOfRangeRejected() async throws {
+      let server = try await TestServer.start(group: group, identity: nil)
+      let transport = makeBoundTransport(
+        port: server.port, group: group, interfaceIndex: UInt32(Int32.max) + 1, strict: true,
+        evaluator: { _ in .accept })
+
+      let error = await connectError(transport)
+      #expect(error?.code == .transport(.unavailable))
+      #expect(transport.interfaceBindingAttempts.isEmpty)
+      try await Task.sleep(for: .milliseconds(200))
+      #expect(server.record.acceptedCount == 0)
+      await server.stop()
+    }
+
+    @Test("an index no interface has fails fast with unavailable and leaks no socket")
+    func missingIndexFailsFast() async throws {
+      let missing = (interfaceIndexes().map(\.index).max() ?? 0) + 1000
+      let server = try await TestServer.start(group: group, identity: nil)
+      let transport = makeBoundTransport(
+        port: server.port, group: group, timeout: .seconds(10), interfaceIndex: missing,
+        strict: false, evaluator: { _ in .accept })
+
+      let started = ContinuousClock.now
+      let error = await connectError(transport)
+      #expect(error?.code == .transport(.unavailable))
+      #expect(error?.retryDisposition == .backoff)
+      #expect(ContinuousClock.now - started < .seconds(2))
+      // Linux accepts any positive index in `setsockopt(SO_BINDTOIFINDEX)`; the missing device
+      // is reported by `connect` as `ENODEV`, before any packet leaves.
+      let attempts = transport.interfaceBindingAttempts
+      #expect(!attempts.isEmpty)
+      #expect(attempts.allSatisfy { $0.applied })
+      try await expectAllSocketsClosed(transport)
+      try await Task.sleep(for: .milliseconds(200))
+      #expect(server.record.acceptedCount == 0)
+      await server.stop()
+    }
+
+    @Test("strict: a read-back that does not match fails the attempt before connect")
+    func strictMismatchFails() async throws {
+      let index = loopbackIndex
+      try #require(index > 0)
+      let server = try await TestServer.start(group: group, identity: nil)
+      let transport = makeBoundTransport(
+        port: server.port, group: group, interfaceIndex: index, strict: true,
+        readBack: { $0 + 1 }, evaluator: { _ in .accept })
+
+      let error = await connectError(transport)
+      #expect(error?.code == .transport(.unavailable))
+      let attempts = transport.interfaceBindingAttempts
+      #expect(!attempts.isEmpty)
+      #expect(attempts.allSatisfy { $0.applied && $0.readBack == Int32(index) + 1 })
+      try await expectAllSocketsClosed(transport)
+      try await Task.sleep(for: .milliseconds(200))
+      #expect(server.record.acceptedCount == 0)
+      await server.stop()
+    }
+
+    @Test("without strict, the read-back is not consulted")
+    func nonStrictIgnoresReadBack() async throws {
+      let index = loopbackIndex
+      try #require(index > 0)
+      let identity = try Openssl.selfSigned()
+      let server = try await TestServer.start(group: group, identity: identity)
+      let transport = makeBoundTransport(
+        port: server.port, group: group, interfaceIndex: index, strict: false,
+        readBack: { $0 + 1 }, evaluator: pinning(identity.leafPin))
+
+      try await transport.connect()
+      await transport.disconnect()
+      await server.stop()
+    }
+
+    @Test("a dual-stack name: every socket, IPv6 and IPv4, gets the option")
+    func dualStackEverySocketBound() async throws {
+      let index = loopbackIndex
+      try #require(index > 0)
+      try #require(resolvedFamilies("localhost") == [AF_INET, AF_INET6])
+      let identity = try Openssl.selfSigned()
+      // The server listens on IPv4 only, so the IPv6 attempt fails and IPv4 is tried too.
+      let server = try await TestServer.start(group: group, identity: identity)
+      let transport = makeBoundTransport(
+        host: "localhost", port: server.port, group: group, interfaceIndex: index, strict: true,
+        evaluator: pinning(identity.leafPin))
+
+      try await transport.connect()
+      let attempts = transport.interfaceBindingAttempts
+      #expect(Set(attempts.map(\.family)) == [AF_INET, AF_INET6])
+      #expect(attempts.allSatisfy { $0.applied && $0.readBack == Int32(index) })
+      await transport.disconnect()
+      await server.stop()
+    }
+
+    @Test("a dual-stack name bound to a non-loopback interface: every socket bound, all fail")
+    func dualStackNonLoopbackFails() async throws {
+      let other = try #require(nonLoopbackInterface(up: true))
+      try #require(resolvedFamilies("localhost") == [AF_INET, AF_INET6])
+      let server = try await TestServer.start(group: group, identity: nil)
+      let transport = makeBoundTransport(
+        host: "localhost", port: server.port, group: group, timeout: .seconds(2),
+        interfaceIndex: other.index, strict: true, evaluator: { _ in .accept })
+
+      let error = await connectError(transport)
+      let code = try #require(error?.code)
+      #expect(Self.connectPhaseCodes.contains(code))
+      let attempts = transport.interfaceBindingAttempts
+      #expect(attempts.allSatisfy { $0.applied && $0.readBack == Int32(other.index) })
+      #expect(attempts.contains { $0.family == AF_INET6 })
+      try await expectAllSocketsClosed(transport)
+      #expect(server.record.acceptedCount == 0)
+      await server.stop()
+    }
+
+    @Test("bound to lo, TCP accepted but TLS silent times out as handshake")
+    func boundStalledHandshake() async throws {
+      let index = loopbackIndex
+      try #require(index > 0)
+      let server = try await TestServer.start(group: group, identity: nil)
+      let transport = makeBoundTransport(
+        port: server.port, group: group, timeout: .milliseconds(300), interfaceIndex: index,
+        strict: true, evaluator: { _ in .accept })
+
+      let error = await connectError(transport)
+      #expect(error?.code == .timeout(.handshake))
+      #expect(error?.retryDisposition == .backoff)
+      #expect(server.record.acceptedCount == 1)
+      await waitUntil { server.record.closedCount == 1 }
+      #expect(server.record.closedCount == 1)
+      await server.stop()
+    }
+
+    @Test("a peer that closes right after the TCP accept fails with a post-TCP code")
+    func closedAfterAccept() async throws {
+      let server = try await TestServer.start(group: group, identity: nil, closeOnAccept: true)
+      let transport = makeTransport(
+        port: server.port, group: group, timeout: .seconds(5), evaluator: { _ in .accept })
+
+      let error = await connectError(transport)
+      let code = try #require(error?.code)
+      #expect(!Self.connectPhaseCodes.contains(code))
+      // NIOSSL reports the close inside the handshake as a TLS error, which keeps its existing
+      // mapping and disposition (the ADR's pre-existing exit-78 known issue, unchanged here).
+      switch code {
+      case .security:
+        #expect(error?.retryDisposition == .userActionRequired)
+      case .timeout(.handshake), .transport(.disconnected), .transport(.reset):
+        #expect(error?.retryDisposition == .backoff)
+      default:
+        Issue.record("a post-TCP failure surfaced as \(code)")
+      }
+      #expect(server.record.acceptedCount == 1)
+      await server.stop()
+    }
+
+    @Test("cancelling a bound connect during a stalled handshake closes its socket")
+    func boundCancelDuringHandshake() async throws {
+      let index = loopbackIndex
+      try #require(index > 0)
+      let server = try await TestServer.start(group: group, identity: nil)
+      let transport = makeBoundTransport(
+        port: server.port, group: group, timeout: .seconds(30), interfaceIndex: index,
+        strict: true, evaluator: { _ in .accept })
+
+      let task = Task { await connectError(transport) }
+      await waitUntil { server.record.acceptedCount == 1 }
+      task.cancel()
+      let error = await task.value
+      #expect(error?.code == .cancellation(.requested))
+      try await expectAllSocketsClosed(transport)
+      await waitUntil { server.record.closedCount == 1 }
+      #expect(server.record.closedCount == 1)
+      await server.stop()
     }
   }
 

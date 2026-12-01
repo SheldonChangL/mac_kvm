@@ -21,12 +21,41 @@ package struct LinuxTLSConnectionRequest: Equatable, Sendable {
   package let port: UInt16
   /// Bounds the TCP connect and the TLS handshake together.
   package let connectTimeout: Duration
+  /// The local interface every socket is bound to with `SO_BINDTOIFINDEX`
+  /// (M4-NETIF-006); `nil` lets the kernel choose, as before. It must be
+  /// greater than 0 and at most `Int32.max`, or `connect()` fails with
+  /// `transport(.unavailable)` before any socket exists.
+  package let interfaceIndex: UInt32?
+  /// With an interface index: read the option back with `getsockopt` before
+  /// `connect` and fail the attempt when it does not match.
+  package let strictInterface: Bool
 
-  package init(host: String, port: UInt16, connectTimeout: Duration) {
+  package init(
+    host: String,
+    port: UInt16,
+    connectTimeout: Duration,
+    interfaceIndex: UInt32? = nil,
+    strictInterface: Bool = false
+  ) {
     self.host = host
     self.port = port
     self.connectTimeout = connectTimeout
+    self.interfaceIndex = interfaceIndex
+    self.strictInterface = strictInterface
   }
+}
+
+/// One socket the bootstrap created while an interface index was set. Read by
+/// tests; never needed by callers, never logged.
+package struct LinuxTLSInterfaceBindingAttempt: Sendable {
+  /// The socket's address family (`AF_INET` or `AF_INET6`), from `SO_DOMAIN`.
+  package let family: Int32
+  /// Whether `SO_BINDTOIFINDEX` was set on the socket.
+  package let applied: Bool
+  /// The index read back with `getsockopt`; `nil` unless strict.
+  package let readBack: Int32?
+  /// Completes when the socket is closed.
+  package let closed: EventLoopFuture<Void>
 }
 
 // MARK: - Transport
@@ -58,6 +87,22 @@ package struct LinuxTLSConnectionRequest: Equatable, Sendable {
 /// once the queue fills, until `disconnect()`. Only cancelling the consuming
 /// task ends it. The transport has no read timeout; a silent peer is bounded
 /// by the client protocol session's keepalive timeout.
+///
+/// Interface binding (M4-NETIF-006, ADR M4-NETIF-001): with an interface
+/// index in the request, every socket the bootstrap creates (one per resolved
+/// address, IPv4 and IPv6) gets `SO_BINDTOIFINDEX` before it connects; in
+/// strict mode the option is read back with `getsockopt` and a mismatch fails
+/// that socket. Index 0, an index beyond `Int32.max` and every binding failure
+/// end `connect()` with `transport(.unavailable)`; 0 and an out-of-range index
+/// are refused before any socket exists. This is a device bind for routing,
+/// not a source-address bind.
+///
+/// Phases (M4-NETIF-006): one deadline still bounds the TCP connect and the
+/// handshake together, but a connect failure is mapped by the phase it ends
+/// in. Before the TCP connection exists: `transport(.unavailable)`,
+/// `transport(.refused)` or `timeout(.connect)`. After it: only
+/// `timeout(.handshake)`, `security(*)`, `transport(.disconnected)` or
+/// `transport(.reset)`. Retry dispositions are unchanged.
 ///
 /// State lives behind one `NSLock`, which is why the class is
 /// `@unchecked Sendable`. No closure, continuation, channel call, stream yield
@@ -135,26 +180,63 @@ package final class LinuxTLSTransport: Transport, @unchecked Sendable {
     /// How the stream ends once the queue is drained; delivered once.
     var ending: Ending?
     var endingDelivered = false
+    var bindingAttempts: [LinuxTLSInterfaceBindingAttempt] = []
+    /// Set once the TCP connection exists (M4-NETIF-006): from then on a
+    /// connect failure maps with the handshake phase.
+    var tcpEstablished = false
   }
+
+  /// Why binding a socket to the chosen interface failed. Only the kind is
+  /// kept: no errno text, index or interface name reaches an error.
+  private enum InterfaceBindingFailure: Error {
+    /// Index 0 (which unbinds) or an index beyond `Int32.max`.
+    case invalidIndex
+    /// `EPERM`: the kernel wants `CAP_NET_RAW` (Linux before 5.7).
+    case permissionDenied
+    /// `ENODEV` from `setsockopt`. Linux accepts any positive index there and
+    /// reports a missing interface from `connect` instead (`ENODEV`, mapped
+    /// with the connect phase to `transport(.unavailable)`); kept for kernels
+    /// that check early.
+    case noSuchDevice
+    /// `ENOPROTOOPT` (a kernel before 5.0) or another `setsockopt` failure.
+    case optionRejected
+    /// Strict: `getsockopt` did not read back the index that was set.
+    case verificationMismatch
+  }
+
+  /// `SO_BINDTOIFINDEX` at `SOL_SOCKET` (Linux 5.0; without `CAP_NET_RAW`
+  /// since 5.7). The pinned Glibc module exports it.
+  package static let bindToInterfaceIndexOption: Int32 = SO_BINDTOIFINDEX
 
   private let request: LinuxTLSConnectionRequest
   private let group: any EventLoopGroup
   private let trustEvaluator: @Sendable (Data) -> LinuxTLSTrustDecision
+  private let interfaceReadBack: (@Sendable (Int32) -> Int32)?
   private let lock = NSLock()
   private var state = State()
 
   /// `trustEvaluator` receives the 32-byte SHA-256 of the leaf DER; it must not block.
+  /// `interfaceReadBackForTesting` is for tests only: it replaces the value the
+  /// strict check read back, to stand in for a kernel that did not keep the binding.
   package init(
     request: LinuxTLSConnectionRequest,
     group: any EventLoopGroup,
-    trustEvaluator: @escaping @Sendable (Data) -> LinuxTLSTrustDecision
+    trustEvaluator: @escaping @Sendable (Data) -> LinuxTLSTrustDecision,
+    interfaceReadBackForTesting: (@Sendable (Int32) -> Int32)? = nil
   ) {
     self.request = request
     self.group = group
     self.trustEvaluator = trustEvaluator
+    self.interfaceReadBack = interfaceReadBackForTesting
     let source = PullSource()
     incomingBytes = AsyncThrowingStream(unfolding: { try await source.transport?.nextChunk() })
     source.transport = self
+  }
+
+  /// Every socket created with an interface index set, in creation order.
+  /// Read by tests; never needed by callers.
+  package var interfaceBindingAttempts: [LinuxTLSInterfaceBindingAttempt] {
+    lock.withLock { state.bindingAttempts }
   }
 
   /// Bytes queued for the consumer now. Read by tests; never needed by callers.
@@ -191,6 +273,14 @@ package final class LinuxTLSTransport: Transport, @unchecked Sendable {
       return true
     }
     guard claimed else { throw Self.misuseFailure }
+
+    // Index 0 would unbind and connect automatically: refuse it, and an index
+    // the kernel cannot take, before any socket exists.
+    if let index = request.interfaceIndex, Self.socketIndex(index) == nil {
+      let failure = Self.bindingFailure(.invalidIndex)
+      terminate(.failed(failure))
+      throw failure
+    }
 
     let context: NIOSSLContext
     do {
@@ -271,8 +361,10 @@ package final class LinuxTLSTransport: Transport, @unchecked Sendable {
   private func start(context: NIOSSLContext) {
     let eventLoop = group.next()
     let timeoutAmount = Self.timeAmount(request.connectTimeout)
+    // One deadline bounds the TCP connect and the handshake together; it
+    // reports the phase it expired in.
     let scheduled = eventLoop.scheduleTask(in: timeoutAmount) { [weak self] () -> Void in
-      self?.resolveConnect(.failed(Self.networkFailure(.timeout(.connect))))
+      self?.failConnect(.deadline)
     }
     let keep: Bool = lock.withLock {
       guard case .connecting = state.phase else { return false }
@@ -284,12 +376,21 @@ package final class LinuxTLSTransport: Transport, @unchecked Sendable {
       return
     }
 
+    // Validated in `connect()`; `nil` means the kernel chooses the interface.
+    let interfaceIndex = request.interfaceIndex.flatMap(Self.socketIndex)
+    let strictInterface = request.strictInterface
     let bootstrap = ClientBootstrap(group: eventLoop)
       .connectTimeout(timeoutAmount)
       .channelOption(.tcpOption(.tcp_nodelay), value: 1)
       .channelInitializer { [weak self] channel in
         channel.eventLoop.makeCompletedFuture {
           guard let self else { throw ChannelError.ioOnClosedChannel }
+          // Runs for every socket the bootstrap creates (one per address the
+          // name resolves to, IPv4 and IPv6), before it registers or connects.
+          // A throw closes that socket and fails its connection attempt.
+          if let interfaceIndex {
+            try self.bind(channel, toInterface: interfaceIndex, strict: strictInterface)
+          }
           let handler = try NIOSSLClientHandler(
             context: context,
             serverHostname: nil,
@@ -320,10 +421,12 @@ package final class LinuxTLSTransport: Transport, @unchecked Sendable {
         // then. The handshake needs further round trips on that same loop, so
         // the channel is always stored before `.connected` can be reached and
         // before `send` can look for it.
+        // The TCP connection exists from here on (M4-NETIF-006 phase split).
         let owned: Bool = self.lock.withLock {
           switch self.state.phase {
           case .connecting, .connected:
             self.state.channel = channel
+            self.state.tcpEstablished = true
             return true
           case .idle, .terminated:
             return false
@@ -331,8 +434,106 @@ package final class LinuxTLSTransport: Transport, @unchecked Sendable {
         }
         if !owned { channel.close(promise: nil) }
       case .failure(let error):
-        self?.resolveConnect(.failed(Self.mapped(error, phase: .connect)))
+        self?.failConnect(.error(error))
       }
+    }
+  }
+
+  /// Binds one fresh, unconnected socket to the chosen interface with
+  /// `SO_BINDTOIFINDEX`; in strict mode reads it back with `getsockopt`.
+  /// Runs on the channel's event loop inside the channel initializer.
+  private func bind(_ channel: any Channel, toInterface index: Int32, strict: Bool) throws {
+    let domain = try? channel.syncOptions?.getOption(
+      ChannelOptions.Types.SocketOption(
+        level: NIOBSDSocket.OptionLevel(rawValue: SOL_SOCKET),
+        name: NIOBSDSocket.Option(rawValue: SO_DOMAIN)))
+    let family = domain.flatMap { Int32(exactly: $0) } ?? -1
+    var applied = false
+    var readBack: Int32?
+    defer {
+      let attempt = LinuxTLSInterfaceBindingAttempt(
+        family: family, applied: applied, readBack: readBack, closed: channel.closeFuture)
+      lock.withLock { state.bindingAttempts.append(attempt) }
+    }
+    guard let options = channel.syncOptions else { throw InterfaceBindingFailure.optionRejected }
+    do {
+      try options.setOption(Self.bindToInterfaceIndex, value: SocketOptionValue(index))
+    } catch let error as IOError {
+      switch error.errnoCode {
+      case EPERM: throw InterfaceBindingFailure.permissionDenied
+      case ENODEV: throw InterfaceBindingFailure.noSuchDevice
+      case EINVAL: throw InterfaceBindingFailure.invalidIndex
+      default: throw InterfaceBindingFailure.optionRejected
+      }
+    } catch {
+      throw InterfaceBindingFailure.optionRejected
+    }
+    applied = true
+    guard strict else { return }
+    let read: Int32
+    do {
+      guard let value = Int32(exactly: try options.getOption(Self.bindToInterfaceIndex)) else {
+        throw InterfaceBindingFailure.verificationMismatch
+      }
+      read = value
+    } catch {
+      throw InterfaceBindingFailure.verificationMismatch
+    }
+    readBack = interfaceReadBack.map { $0(read) } ?? read
+    guard readBack == index else { throw InterfaceBindingFailure.verificationMismatch }
+  }
+
+  private static let bindToInterfaceIndex = ChannelOptions.Types.SocketOption(
+    level: NIOBSDSocket.OptionLevel(rawValue: SOL_SOCKET),
+    name: NIOBSDSocket.Option(rawValue: bindToInterfaceIndexOption))
+
+  /// The index as the kernel's `int`, or `nil` for 0 (which would unbind) and
+  /// for an index beyond `Int32.max`.
+  private static func socketIndex(_ index: UInt32) -> Int32? {
+    guard index > 0, let value = Int32(exactly: index) else { return nil }
+    return value
+  }
+
+  /// What ended a pending connect, before it is mapped by phase.
+  private enum ConnectFailureCause {
+    case deadline
+    case error(any Error)
+    case peerClosed
+  }
+
+  /// Maps a connect failure by phase (M4-NETIF-006) and settles the connect.
+  /// Before the TCP connection exists, failures keep their existing mapping
+  /// (`transport(.unavailable)`, `transport(.refused)`, `timeout(.connect)`);
+  /// after it, only `timeout(.handshake)`, `security(*)`,
+  /// `transport(.disconnected)` or `transport(.reset)` (or a cancellation).
+  /// Runs on the channel's event loop, which also sets `tcpEstablished`.
+  private func failConnect(_ cause: ConnectFailureCause) {
+    let tcpEstablished = lock.withLock { state.tcpEstablished }
+    let failure: CoreError
+    switch cause {
+    case .deadline:
+      failure = Self.networkFailure(.timeout(tcpEstablished ? .handshake : .connect))
+    case .error(let error):
+      let mapped = Self.mapped(error, phase: .connect)
+      failure = tcpEstablished ? Self.afterTCP(mapped) : mapped
+    case .peerClosed:
+      failure = Self.networkFailure(.transport(.disconnected))
+    }
+    resolveConnect(.failed(failure))
+  }
+
+  /// Keeps a failure that happened after the TCP connection existed out of
+  /// the three connect-phase codes the client fallback counts. The retry
+  /// disposition stays `.backoff`, as before.
+  private static func afterTCP(_ failure: CoreError) -> CoreError {
+    switch failure.code {
+    case .timeout(.connect), .timeout(.handshake):
+      return networkFailure(.timeout(.handshake))
+    case .security, .cancellation, .transport(.disconnected), .transport(.reset):
+      return failure
+    default:
+      // Includes `transport(.unavailable)` and `transport(.refused)`.
+      return networkFailure(.transport(.disconnected))
     }
   }
 
@@ -590,7 +791,7 @@ package final class LinuxTLSTransport: Transport, @unchecked Sendable {
       return false
     }
     if connecting {
-      resolveConnect(.failed(Self.mapped(error, phase: .connect)))
+      failConnect(.error(error))
     } else {
       // After the handshake a TLS error (an unclean shutdown, a bad record) is
       // a broken connection, not a trust decision.
@@ -614,7 +815,7 @@ package final class LinuxTLSTransport: Transport, @unchecked Sendable {
       return false
     }
     if connecting {
-      resolveConnect(.failed(Self.networkFailure(.transport(.disconnected))))
+      failConnect(.peerClosed)
     } else {
       terminate(.finished)
     }
@@ -714,6 +915,7 @@ package final class LinuxTLSTransport: Transport, @unchecked Sendable {
   /// failures: the connection is never downgraded or retried without trust.
   private static func mapped(_ error: any Error, phase: TimeoutErrorCode) -> CoreError {
     if let error = error as? CoreError { return error }
+    if let error = error as? InterfaceBindingFailure { return bindingFailure(error) }
     if error is NIOSSLError || error is BoringSSLError || error is NIOSSLExtraError {
       return securityFailure(.trustRejected)
     }
@@ -724,6 +926,13 @@ package final class LinuxTLSTransport: Transport, @unchecked Sendable {
       }
     }
     if let error = error as? NIOConnectionError {
+      // A socket that could not be bound never connected: the chosen
+      // interface is unusable, whatever the other addresses reported.
+      if let binding = error.connectionErrors.lazy
+        .compactMap({ $0.error as? InterfaceBindingFailure }).first
+      {
+        return bindingFailure(binding)
+      }
       let errnos = error.connectionErrors.compactMap { ($0.error as? IOError)?.errnoCode }
       if errnos.contains(ECONNREFUSED) { return networkFailure(.transport(.refused)) }
       return networkFailure(.transport(.unavailable))
@@ -737,6 +946,17 @@ package final class LinuxTLSTransport: Transport, @unchecked Sendable {
       }
     }
     return networkFailure(.transport(.unavailable))
+  }
+
+  /// Every binding failure is `transport(.unavailable)` with `.backoff`
+  /// (ADR M4-NETIF-001), a code the client fallback counts. Exhaustive with no
+  /// `default`: a new kind must be mapped here before it compiles.
+  private static func bindingFailure(_ failure: InterfaceBindingFailure) -> CoreError {
+    switch failure {
+    case .invalidIndex, .permissionDenied, .noSuchDevice, .optionRejected,
+      .verificationMismatch:
+      return networkFailure(.transport(.unavailable))
+    }
   }
 
   private static func timeAmount(_ duration: Duration) -> TimeAmount {
