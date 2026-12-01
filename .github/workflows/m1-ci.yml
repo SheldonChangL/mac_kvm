@@ -75,3 +75,101 @@ jobs:
           path: artifacts/ci/linux/
           if-no-files-found: error
           retention-days: 14
+
+  # M4-036-FOLLOWUP-002: the x86_64 release client for the owner's Linux PC. It runs the same
+  # `make dist-linux` as a developer machine; on this x86_64 runner the image's linux/amd64
+  # platform is native, so nothing is emulated. Not a required check (the owner decides).
+  dist-linux-x86_64:
+    name: dist-linux-x86_64
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      RUNTIME_IMAGE: ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Restore release build cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .build-linux/release
+          key: dist-linux-x86_64-${{ hashFiles('Package.swift') }}-33c73fc133767cdaafde26f0f9967c96ab25ff77618b7df1eabf46140bf2b6e6
+
+      # The container writes as root; the chown lets the cache save read .build-linux/release.
+      - name: Build the release client in the pinned image
+        run: |
+          make dist-linux
+          sudo chown -R "$(id -u):$(id -g)" artifacts/linux .build-linux
+
+      - name: Record the CI build
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          {
+            echo "run_id=$GITHUB_RUN_ID"
+            echo "run_attempt=$GITHUB_RUN_ATTEMPT"
+            echo "event=$GITHUB_EVENT_NAME"
+            echo "ref=$GITHUB_REF"
+            echo "built_commit=$(cat artifacts/linux/SOURCE_COMMIT)"
+            echo "pr_head_commit=${PR_HEAD_SHA:-none}"
+          } > artifacts/linux/BUILD_INFO
+          cat artifacts/linux/BUILD_INFO
+
+      - name: Check the file type, checksums and source commit
+        working-directory: artifacts/linux
+        env:
+          # The commit the event asked for (the merge commit on a pull request), not the
+          # workspace's own git rev-parse, which wrote SOURCE_COMMIT in the first place.
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          file mackvm-client
+          file -b mackvm-client | grep -q '^ELF 64-bit LSB .*x86-64'
+          sha256sum -c SHA256SUMS
+          echo "SOURCE_COMMIT=$(cat SOURCE_COMMIT) expected=$EXPECTED_COMMIT"
+          test "$(cat SOURCE_COMMIT)" = "$EXPECTED_COMMIT"
+          ls -l
+
+      # Plain ubuntu:22.04 (not the Swift image) with only the runtime packages manual.md tells
+      # the owner to install: a missing shared library fails ldd and the loader.
+      - name: Start the binary on plain Ubuntu 22.04 with only the manual's runtime libraries
+        env:
+          RUNTIME_CHECK: |
+            set -eu
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get update -qq
+            apt-get install -y -qq --no-install-recommends libx11-6 libxtst6 libxrandr2 libxfixes3 >/dev/null
+            . /etc/os-release
+            echo "runtime: $PRETTY_NAME $(uname -m)"
+            ldd /dist/mackvm-client
+            if ldd /dist/mackvm-client | grep -q 'not found'; then echo "missing runtime library"; exit 1; fi
+            set +e
+            /dist/mackvm-client --help
+            help=$?
+            setpriv --reuid=65534 --regid=65534 --clear-groups env -u DISPLAY -u WAYLAND_DISPLAY HOME=/tmp /dist/mackvm-client connect 127.0.0.1:1 --name ci-probe --non-interactive
+            nodisplay=$?
+            set -e
+            echo "--help exit: $help (expected 64, usage)"
+            echo "connect with no DISPLAY, non-root, exit: $nodisplay (expected 69, no X11 display)"
+            test "$help" -eq 64
+            test "$nodisplay" -eq 69
+            echo "runtime check OK"
+        run: |
+          docker run --rm -v "$PWD/artifacts/linux:/dist:ro" -e RUNTIME_CHECK \
+            "$RUNTIME_IMAGE" bash -ec "$RUNTIME_CHECK"
+
+      - name: Upload the Linux client
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: mackvm-client-linux-x86_64
+          path: |
+            artifacts/linux/mackvm-client
+            artifacts/linux/mackvm-client.service
+            artifacts/linux/SHA256SUMS
+            artifacts/linux/SOURCE_COMMIT
+            artifacts/linux/BUILD_INFO
+          if-no-files-found: error
+          retention-days: 30
