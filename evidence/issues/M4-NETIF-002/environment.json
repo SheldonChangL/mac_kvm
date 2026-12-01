@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "issue": "M4-NETIF-002",
+  "githubIssue": 380,
+  "date": "2026-12-01",
+  "source": "Implementing agent (Claude Opus). No host name, address or user name.",
+  "mac": {
+    "os": "macOS 26.7.3 (25G342)",
+    "architecture": "arm64",
+    "swift": "Apple Swift version 6.2.3 (swiftlang-6.2.3.3.21 clang-1700.6.3.2), Target: arm64-apple-macosx26.0",
+    "swiftFormat": "6.2.3",
+    "python": "3.9.6"
+  },
+  "linux": {
+    "image": "swift:6.2.3-jammy@sha256:33c73fc133767cdaafde26f0f9967c96ab25ff77618b7df1eabf46140bf2b6e6",
+    "platform": "linux/arm64, native (no emulation)",
+    "swift": "Swift version 6.2.3 (swift-6.2.3-RELEASE), Target: aarch64-unknown-linux-gnu",
+    "docker": "Docker Engine 29.4.0, kernel 6.12.76-linuxkit",
+    "packages": [
+      "libx11-dev",
+      "libxtst-dev",
+      "libxrandr-dev",
+      "libxfixes-dev",
+      "xvfb",
+      "xauth",
+      "openssl"
+    ],
+    "x11": "MACKVM_X11_TESTS=1 xvfb-run -a -s '-screen 0 1600x900x24 +extension RANDR'",
+    "capabilities": "none added"
+  },
+  "network": "not used: the new types are pure and the tests inject times",
+  "manualVerification": {
+    "required": false,
+    "performed": false
+  }
+}

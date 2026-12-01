@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "issue": "M4-NETIF-002",
+  "githubIssue": 380,
+  "baseCommit": "fb014f0",
+  "sourceCommit": "100cc148b5762dec53dbd57ebdb030108ce4173d",
+  "date": "2026-12-01",
+  "note": "Run by the implementing agent (Claude Opus). The macOS runs used the working tree that was then committed unchanged as sourceCommit. Paths masked.",
+  "commands": [
+    {
+      "name": "red-build",
+      "command": "swift build --build-tests (tests written, production types absent)",
+      "startedAt": "2026-12-01T01:29:53Z",
+      "endedAt": "2026-12-01T01:30:16Z",
+      "exitCode": 1,
+      "expectedFailure": true,
+      "stdout": "error: cannot find 'ClientInterfacePolicy' in scope (22)\nerror: cannot find 'InterfaceEnd' in scope (4)\nerror: cannot find 'InterfaceFallbackPolicy' in scope (12)\nerror: cannot find 'InterfaceName' in scope (32)\nerror: cannot find 'InterfacePreference' in scope (56)\nerror: cannot find 'ServerInterfacePolicy' in scope (34)",
+      "note": "RED: InterfacePreferenceTests and InterfaceFallbackPolicyTests compiled against no implementation; counts from grep -oE | sort | uniq -c"
+    },
+    {
+      "name": "swift-test-full-macos",
+      "command": "swift test --xunit-output evidence/issues/M4-NETIF-002/tests/macos-xunit.xml",
+      "startedAt": "2026-12-01T01:32:55Z",
+      "endedAt": "2026-12-01T01:32:58Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "✔ Test run with 378 tests in 33 suites passed after 0.184 seconds.",
+      "note": "report: tests/macos-xunit-swift-testing.xml"
+    },
+    {
+      "name": "swift-test-kvmcore",
+      "command": "swift test --filter KVMCoreTests",
+      "startedAt": "2026-12-01T01:32:58Z",
+      "endedAt": "2026-12-01T01:32:59Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "✔ Test run with 372 tests in 31 suites passed after 0.185 seconds.",
+      "note": "KVMCore has no manifest of its own (see M1-060 component doc); the Required Command swift test --package-path Packages/KVMCore runs as this root-package filter"
+    },
+    {
+      "name": "swift-test-m4-netif-002",
+      "command": "swift test --filter Interface",
+      "startedAt": "2026-12-01T01:32:59Z",
+      "endedAt": "2026-12-01T01:33:00Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "✔ Test run with 46 tests in 4 suites passed after 0.020 seconds.",
+      "note": "GREEN for the M4-NETIF-002 suites (a parameterized test counts once)"
+    },
+    {
+      "name": "swift-format-lint",
+      "command": "swift format lint --recursive --strict --no-color-diagnostics Package.swift Apps Packages Tests",
+      "startedAt": "2026-12-01T01:32:59Z",
+      "endedAt": "2026-12-01T01:32:59Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "",
+      "note": "a first make verify failed code-quality on two LineLength lines in the new files; fixed, re-linted, then every command below was rerun"
+    },
+    {
+      "name": "make-verify",
+      "command": "make verify",
+      "startedAt": "2026-12-01T01:33:00Z",
+      "endedAt": "2026-12-01T01:36:13Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "24 [PASSED] lines, 0 [FAILED] (code-quality, docs-check, architecture-check, swift-package-test:*, repository-contract-tests, swift-test-targets, native-arm64-build)"
+    },
+    {
+      "name": "make-docs-check",
+      "command": "make docs-check",
+      "startedAt": "2026-12-01T01:36:13Z",
+      "endedAt": "2026-12-01T01:36:13Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "docs check OK"
+    },
+    {
+      "name": "make-architecture-check",
+      "command": "make architecture-check",
+      "startedAt": "2026-12-01T01:36:13Z",
+      "endedAt": "2026-12-01T01:36:14Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "architecture check OK"
+    },
+    {
+      "name": "make-backlog-check",
+      "command": "make backlog-check",
+      "startedAt": "2026-12-01T01:36:14Z",
+      "endedAt": "2026-12-01T01:36:14Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "PACKAGE OK: 228 issues, 5 milestones, 17 epics"
+    },
+    {
+      "name": "linux-verify-arm64",
+      "command": "docker run --rm -v <repo>:/src:ro -v <scratch>:/scratch -v <scratch>:/artifacts -e ISSUE=M4-NETIF-002 -e SOURCE_COMMIT swift:6.2.3-jammy@sha256:33c73fc1... bash -e verify-linux.sh (no --platform: native arm64; the script is the Makefile's VERIFY_LINUX_SCRIPT verbatim, printed by make)",
+      "startedAt": "2026-12-01T01:36:52Z",
+      "endedAt": "2026-12-01T01:44:46Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "Swift version 6.2.3 (swift-6.2.3-RELEASE)\nTarget: aarch64-unknown-linux-gnu\ndependency graph matches the lock: 7 packages\n✔ Test run with 374 tests in 15 suites passed after 9.993 seconds.\n✔ Test run with 161 tests in 20 suites passed after 6.338 seconds.\nLinuxPlatformTests cases under Xvfb: 161 (minimum 15)\nverify-linux OK",
+      "sourceCommit": "100cc148b5762dec53dbd57ebdb030108ce4173d",
+      "note": "make verify-linux itself passes --platform linux/amd64, which is not run locally. Root tests include the M4-NETIF-002 suites. Reports: tests/linux-arm64-xunit-swift-testing.xml and tests/linux-arm64-x11-xunit-swift-testing.xml (MACKVM_X11_TESTS=1 under xvfb-run)"
+    }
+  ]
+}
