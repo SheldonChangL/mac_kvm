@@ -3,9 +3,9 @@
   "issue": "M4-NETIF-003",
   "githubIssue": 381,
   "baseCommit": "fb014f0",
-  "sourceCommit": "9501891f7f3d8750d4093bf066ad3e573c813f0d",
+  "sourceCommit": "42a070d5e8e59ee5ff3c12726783732e41920b2c",
   "date": "2026-12-01",
-  "note": "Run by the implementing agent (Claude Opus). Paths masked. Interface names from this machine are not recorded. Round 1 ran at 91e719a. Round 2 (r2-*) addresses the PR #394 review (F1, O1, F4, and docs for O2, F2, O3) and runs at 9501891: the macOS runs used the working tree that was then committed unchanged. The tests/macos-*.xml reports are from round 2. The Linux reports are from round 1, because round 2 changes only macOS-only files (MacPlatform, the app, a doc).",
+  "note": "Run by the implementing agent (Claude Opus). Paths masked. Interface names from this machine are not recorded. Round 1 ran at 91e719a. Round 2 (r2-*) addresses the PR #394 review (F1, O1, F4, and docs for O2, F2, O3) and runs at 9501891: the macOS runs used the working tree that was then committed unchanged. The tests/macos-*.xml reports are from round 2. The Linux reports are from round 1, because round 2 changes only macOS-only files (MacPlatform, the app, a doc). Round 3 (r3-*) applies the host decision to treat IPv4 link-local (169.254.0.0/16) like IPv6 link-local and runs at 42a070d (working tree committed unchanged); the tests/macos-*.xml reports are now from round 3.",
   "commands": [
     {
       "name": "red-build",
@@ -179,6 +179,57 @@
       "stdout": "schemaVersion 1, 24 entries; kind/state counts: loopback/up 1, unknown/down 2, unknown/noAddress 19, unknown/up 1, wifi/up 1; stderr 0 bytes",
       "sourceCommit": "9501891f7f3d8750d4093bf066ad3e573c813f0d",
       "note": "After O1, the interfaces with only IPv6 link-local addresses moved from up to noAddress. Names not recorded. Times approximate."
+    },
+    {
+      "name": "r3-mutation-ipv4-prefix",
+      "command": "ipv4Family checks only the first byte (169) instead of 169.254, then swift test --package-path Packages/MacPlatform --filter MacNetworkInterfaceCatalogTests, then restore",
+      "startedAt": "2026-12-01T03:07:00Z",
+      "endedAt": "2026-12-01T03:07:40Z",
+      "exitCode": 1,
+      "expectedFailure": true,
+      "stdout": "✘ Test run with 32 tests in 0 suites failed with 2 issues",
+      "sourceCommit": "42a070d working tree with the mutation",
+      "note": "Killed by ipv4ScopeIsClassifiedByThePrefixOnly (169.253 and 169.255 boundaries). Times approximate."
+    },
+    {
+      "name": "r3-macos-macplatform-tests",
+      "command": "swift test --package-path Packages/MacPlatform --xunit-output <evidence>/tests/macos-macplatform-xunit.xml",
+      "startedAt": "2026-12-01T03:08:00Z",
+      "endedAt": "2026-12-01T03:08:02Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "✔ Test run with 362 tests in 9 suites passed",
+      "sourceCommit": "42a070d5e8e59ee5ff3c12726783732e41920b2c"
+    },
+    {
+      "name": "r3-macos-catalog-filter",
+      "command": "swift test --package-path Packages/MacPlatform --skip-build --filter MacNetworkInterfaceCatalogTests",
+      "startedAt": "2026-12-01T03:08:02Z",
+      "endedAt": "2026-12-01T03:08:03Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "✔ Test run with 32 tests in 0 suites passed",
+      "sourceCommit": "42a070d5e8e59ee5ff3c12726783732e41920b2c"
+    },
+    {
+      "name": "r3-macos-root-tests",
+      "command": "swift test --xunit-output <evidence>/tests/macos-root-xunit.xml",
+      "startedAt": "2026-12-01T03:08:03Z",
+      "endedAt": "2026-12-01T03:08:16Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "✔ Test run with 389 tests in 33 suites passed",
+      "sourceCommit": "42a070d5e8e59ee5ff3c12726783732e41920b2c"
+    },
+    {
+      "name": "r3-make-verify",
+      "command": "make verify",
+      "startedAt": "2026-12-01T03:08:20Z",
+      "endedAt": "2026-12-01T03:10:55Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "24 [PASSED] gates, 0 [FAILED]",
+      "sourceCommit": "42a070d5e8e59ee5ff3c12726783732e41920b2c"
     }
   ],
   "pullRequest": 394
