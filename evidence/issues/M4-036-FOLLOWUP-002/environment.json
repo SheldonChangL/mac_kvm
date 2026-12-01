@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "issue": "M4-036-FOLLOWUP-002",
+  "githubIssue": 377,
+  "baseCommit": "e40646e1e39a",
+  "date": "2026-11-30",
+  "source": "Implementing agent (Claude Opus). Only reported facts are recorded; no host name, address or user name.",
+  "ci": {
+    "runner": "GitHub-hosted ubuntu-22.04 (x86_64)",
+    "job": "dist-linux-x86_64 in .github/workflows/m1-ci.yml",
+    "buildImage": "swift:6.2.3-jammy@sha256:33c73fc133767cdaafde26f0f9967c96ab25ff77618b7df1eabf46140bf2b6e6 (linux/amd64, native on the runner)",
+    "swift": "Swift version 6.2.3 (swift-6.2.3-RELEASE), Target: x86_64-unknown-linux-gnu",
+    "runtimeImage": "ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb (Ubuntu 22.04.5 LTS x86_64)",
+    "runtimePackages": [
+      "libx11-6",
+      "libxtst6",
+      "libxrandr2",
+      "libxfixes3"
+    ],
+    "permissions": "contents: read",
+    "secrets": "none"
+  },
+  "mac": {
+    "os": "macOS 26.7.3 (25G342)",
+    "architecture": "arm64",
+    "gh": "gh version 2.92.0 (2026-04-28)",
+    "file": "file-5.41",
+    "note": "inspected the downloaded artifact only; did not run the x86_64 binary and did not run any linux/amd64 container"
+  },
+  "manualVerification": {
+    "required": false,
+    "performed": false,
+    "note": "The owner installing the artifact on the x86_64 Linux PC belongs to the M4-036-FOLLOWUP-001 owner-hardware half."
+  }
+}
