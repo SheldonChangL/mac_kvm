@@ -3,12 +3,73 @@
   "issue": "M4-NETIF-005",
   "githubIssue": 383,
   "baseCommit": "d33cdc1b3aeae731958a3e1174b55c07d072c0a1",
-  "sourceCommit": "a9edd6e4ee4d8a8731311620629e7a239e65894f",
+  "sourceCommit": "c6432d940a2494b62e1675cd2fff3583eb02fe9d",
+  "round2SourceCommit": "a9edd6e4ee4d8a8731311620629e7a239e65894f",
+  "round3Note": "Round 3 addresses the PR #395 re-reviews (Tier C N1: 169.254/16 is not an address; security R2: tentative and DAD-failed IPv6 excluded). The r3-* runs used the working tree committed unchanged as sourceCommit; r2-* entries ran at round2SourceCommit; the test reports are the round-3 ones.",
   "round1SourceCommit": "e29dd6ec4e0d66de70eae07e3f43c65c7b895b25",
   "date": "2026-12-01",
   "round2Note": "Round 2 addresses the PR #395 Tier C and security reviews (M1-M3, L1-L4, F1, F4, F5). The r2-* runs used the working tree committed unchanged as sourceCommit; the round-1 entries below ran at round1SourceCommit, and their test reports were replaced by the round-2 reports.",
   "note": "Run by the implementing agent (Claude Opus). The GREEN runs used the working tree that was then committed unchanged as sourceCommit, except the make-verify and Linux GREEN runs noted below. The Linux runs mirror the Makefile's VERIFY_LINUX_SCRIPT in the pinned image natively on linux/arm64; `make verify-linux` itself forces --platform linux/amd64 and was not used. Paths masked.",
   "commands": [
+    {
+      "name": "r3-mutations",
+      "command": "3 mutations of LinuxNetworkInterfaceCatalog.swift, each followed by swift build --build-tests and swift test --filter 'LinuxClientSettingsStoreTests|LinuxNetworkInterfaceCatalogTests|LinuxClientInterface', then restored (linux/arm64)",
+      "startedAt": "2026-12-01T03:26:25Z",
+      "endedAt": "2026-12-01T03:28:17Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "169.254 counts as routable => exit 1, failed with 4 issues (killed)\ntentative/DAD-failed flags ignored => exit 1, failed with 4 issues (killed)\nfe80::/10 prefix check removed => exit 1, failed with 1 issue (killed)",
+      "note": "The bounds cover the whole container run, including the r3 Linux entries below."
+    },
+    {
+      "name": "r3-linux-root-tests",
+      "command": "swift build --build-tests && swift test --skip-build --xunit-output linux-xunit.xml (uid 0)",
+      "startedAt": "2026-12-01T03:26:25Z",
+      "endedAt": "2026-12-01T03:28:17Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "Test run with 627 tests in 62 suites passed\nnew suites alone (uid 0): Test run with 48 tests in 4 suites passed",
+      "report": "tests/linux-arm64-xunit-swift-testing.xml"
+    },
+    {
+      "name": "r3-linux-x11-tests-xvfb",
+      "command": "MACKVM_X11_TESTS=1 xvfb-run ... swift test --skip-build --filter LinuxPlatformTests",
+      "startedAt": "2026-12-01T03:26:25Z",
+      "endedAt": "2026-12-01T03:28:17Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "Test run with 195 tests in 22 suites passed",
+      "report": "tests/linux-arm64-x11-xunit-swift-testing.xml"
+    },
+    {
+      "name": "r3-linux-new-suites-non-root",
+      "command": "MacKVMPackageTests.xctest --testing-library swift-testing --filter 'LinuxClientSettingsStoreTests|LinuxNetworkInterfaceCatalogTests|LinuxClientInterface' (as uid 1500)",
+      "startedAt": "2026-12-01T03:26:25Z",
+      "endedAt": "2026-12-01T03:28:17Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "uid 1500\nTest \"as root: files really chowned to another uid are refused (the reader is uid 0)\" skipped\nTest run with 48 tests in 4 suites passed",
+      "report": "tests/linux-arm64-nonroot-xunit-swift-testing.xml"
+    },
+    {
+      "name": "r3-make-verify",
+      "command": "make verify",
+      "startedAt": "2026-12-01T03:26:30Z",
+      "endedAt": "2026-12-01T03:28:51Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "24 gates PASSED"
+    },
+    {
+      "name": "r3-swift-test-macos",
+      "command": "swift test --xunit-output evidence/issues/M4-NETIF-005/tests/macos-xunit.xml",
+      "startedAt": "2026-12-01T03:29:01Z",
+      "endedAt": "2026-12-01T03:29:14Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "Test run with 389 tests in 33 suites passed",
+      "report": "tests/macos-xunit-swift-testing.xml"
+    },
     {
       "name": "r2-linux-build-failure",
       "command": "swift build --build-tests (linux/arm64)",
