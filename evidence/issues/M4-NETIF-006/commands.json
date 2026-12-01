@@ -3,8 +3,8 @@
   "issue": "M4-NETIF-006",
   "githubIssue": 384,
   "baseCommit": "fb014f0",
-  "implementationCommit": "e5af62edb774717994d84c3c059a4cde79c29d2c",
-  "implementationCommitNote": "The evidence commit follows the implementation commit; green runs below are on e5af62e.",
+  "implementationCommit": "9a42ee2360acc50525c437f5796b8679f067c7e0",
+  "implementationCommitNote": "Round 1 green runs are on e5af62e; round 2 (review fixes) green runs are on 9a42ee2. The evidence commit follows.",
   "status": "author_verified",
   "authorship": {
     "implementationAuthor": "Claude Code (Opus)",
@@ -92,6 +92,69 @@
       "endedAt": "2026-12-01T01:54:10Z",
       "exitCode": 0,
       "result": "cigates on commit e5af62e: 24 gates PASSED."
+    },
+    {
+      "name": "round2-ci-failure",
+      "phase": "red",
+      "round": 2,
+      "command": "GitHub Actions run 46557071434, job verify-linux, head 862e33d (read by the Tier C reviewer)",
+      "exitCode": 2,
+      "expectedFailure": false,
+      "result": "nonLoopbackFails(interfaceUp: false) found no down non-loopback interface on the runner (only lo and eth0). Fixed in 9a42ee2: the up case runs everywhere; the down case is gated with .enabled(if:) on such an interface existing."
+    },
+    {
+      "name": "round2-reset-race",
+      "phase": "red",
+      "round": 2,
+      "command": "docker exec <dev container> swift test --filter LinuxTLSTransport (first draft of resetAfterAccept)",
+      "exitCode": 1,
+      "expectedFailure": false,
+      "result": "A server RST (SO_LINGER 0) sent right at accept gave transport(.unavailable): the RST beat NIO's own connect completion, so NIO reported a failed connect. Correct but racy; the test server now resets after the ClientHello arrives, when the client has seen its TCP connect complete."
+    },
+    {
+      "name": "round2-transport-repeat",
+      "phase": "green",
+      "round": 2,
+      "command": "docker exec <dev container> swift test --filter LinuxTLSTransport (x3)",
+      "exitCode": 0,
+      "result": "Test run with 40 tests in 3 suites passed, three runs in a row."
+    },
+    {
+      "name": "round2-mutant-aftertcp",
+      "phase": "mutation",
+      "round": 2,
+      "command": "sed 'failure = tcpEstablished ? Self.afterTCP(mapped) : mapped' -> 'failure = mapped'; swift test --filter LinuxTLSTransport",
+      "exitCode": 1,
+      "expectedFailure": true,
+      "result": "Mutant killed: postTCPErrorsRemapped (EHOSTUNREACH, ENETUNREACH, ECONNREFUSED, ETIMEDOUT) and postTCPChannelTimeoutRemapped fail, 9 issues. See tests/mutant-aftertcp-removed.txt. Source restored (the mutant ran on a container copy only)."
+    },
+    {
+      "name": "round2-verify-linux",
+      "phase": "green",
+      "round": 2,
+      "command": "make verify-linux ISSUE=M4-NETIF-006 DOCKER=<wrapper dropping --platform>",
+      "startedAt": "2026-12-01T02:48:45Z",
+      "endedAt": "2026-12-01T02:50:10Z",
+      "exitCode": 0,
+      "result": "source commit 9a42ee2; dependency graph matches the lock: 7 packages; root: Test run with 541 tests in 55 suites passed; KVMContracts 118 passed; BarrierCompatibility 374 passed; X11 under Xvfb 180 passed (LinuxPlatformTests cases 180, minimum 15); verify-linux OK; no warnings. xunit reports in tests/ refreshed."
+    },
+    {
+      "name": "round2-macos-swift-test",
+      "phase": "green",
+      "round": 2,
+      "command": "swift test",
+      "exitCode": 0,
+      "result": "Test run with 332 tests in 29 suites passed."
+    },
+    {
+      "name": "round2-verify",
+      "phase": "green",
+      "round": 2,
+      "command": "make verify",
+      "startedAt": "2026-12-01T02:50:37Z",
+      "endedAt": "2026-12-01T02:52:41Z",
+      "exitCode": 0,
+      "result": "cigates on commit 9a42ee2: 24 gates PASSED."
     }
   ]
 }
