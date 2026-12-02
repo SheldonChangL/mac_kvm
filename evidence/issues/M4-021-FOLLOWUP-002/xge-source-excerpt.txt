@@ -1,83 +1,47 @@
-# Raw: apt-get source libxext (2:1.3.4-1build1, Ubuntu 22.04 jammy, the version in swift:6.2.3-jammy); grep -n / sed -n with line numbers.
-$ dpkg -l libxext6 | tail -1
-ii  libxext6:arm64 2:1.3.4-1build1 arm64        X11 miscellaneous extension library
-$ sed -n 90,120p Xge.c
-    90	    NULL,	        /* error */
-    91	    NULL,	        /* error_string */
-    92	};
-    93	
-    94	
-    95	static XExtDisplayInfo *_xgeFindDisplay(Display *dpy)
-    96	{
-    97	    XExtDisplayInfo *dpyinfo;
-    98	    if (!xge_info)
-    99	    {
-   100	        if (!(xge_info = XextCreateExtension()))
-   101	            return NULL;
-   102	    }
-   103	    if (!(dpyinfo = XextFindDisplay (xge_info, dpy)))
-   104	    {
-   105	        dpyinfo = XextAddDisplay (xge_info,
-   106	                                  dpy,
-   107	                                  xge_extension_name,
-   108	                                  &xge_extension_hooks,
-   109	                                  0 /* no events, see below */,
-   110	                                  NULL);
-   111	        /* dpyinfo->codes is only null if the server claims not to suppport
-   112	           XGE. Don't set up the hooks then, so that an XGE event from the
-   113	           server doesn't crash our client */
-   114	        if (dpyinfo && dpyinfo->codes)
-   115	        {
-   116	            /* We don't use an extension opcode, so we have to set the handlers
-   117	             * directly. If GenericEvent would be > 64, the job would be done by
-   118	             * XExtAddDisplay  */
-   119	            XESetWireToEvent (dpy,
-   120	                              GenericEvent,
-$ sed -n 205,236p Xge.c
-   205	{
-   206	    XExtDisplayInfo *info = _xgeFindDisplay(dpy);
-   207	
-   208	    if (info->data != NULL) {
-   209	        XGEData* xge_data = (XGEData*)info->data;
-   210	
-   211	        if (xge_data->extensions)
-   212	        {
-   213	            XGEExtList current, next;
-   214	            current = xge_data->extensions;
-   215	            while(current)
-   216	            {
-   217	                next = current->next;
-   218	                Xfree(current);
-   219	                current = next;
-   220	            }
-   221	        }
-   222	
-   223	        XFree(xge_data->vers);
-   224	        XFree(xge_data);
-   225	    }
-   226	
-   227	    if(!XextRemoveDisplay(xge_info, dpy))
-   228	        return 0;
-   229	
-   230	    if (xge_info->ndisplays == 0) {
-   231	        XextDestroyExtension(xge_info);
-   232	        xge_info = NULL;
-   233	    }
-   234	
-   235	    return 1;
-   236	}
-$ sed -n 162,172p extutil.c
-   162	    /*
-   163	     * now, chain it onto the list
-   164	     */
-   165	    _XLockMutex(_Xglobal_lock);
-   166	    dpyinfo->next = extinfo->head;
-   167	    extinfo->head = dpyinfo;
-   168	    extinfo->cur = dpyinfo;
-   169	    extinfo->ndisplays++;
-   170	    _XUnlockMutex(_Xglobal_lock);
-   171	    return dpyinfo;
-   172	}
-$ grep -rn XextDestroyExtension /xsrc/*/src (libXext, libXrandr, libXtst, libXfixes, libX11)
-libxext-1.3.4/src/Xge.c:231:        XextDestroyExtension(xge_info);
-libxext-1.3.4/src/extutil.c:83:void XextDestroyExtension (XExtensionInfo *info)
+# Short excerpts from libXext 1.3.4 (Ubuntu 22.04 source package libxext 2:1.3.4-1build1, from
+# `apt-get source libxext`; the binary libxext6 2:1.3.4-1build1 is the one in swift:6.2.3-jammy).
+# Quoted for the #405 root cause only; file:line, then the key lines.
+#
+# src/Xge.c: Copyright (c) 2007-2008 Peter Hutterer. MIT license:
+#   Permission is hereby granted, free of charge, to any person obtaining a copy of this software
+#   and associated documentation files (the "Software"), to deal in the Software without
+#   restriction, including without limitation the rights to use, copy, modify, merge, publish,
+#   distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the
+#   Software is furnished to do so, subject to the following conditions: The above copyright
+#   notice and this permission notice (including the next paragraph) shall be included in all
+#   copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT
+#   WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+#   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+#   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN
+#   AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+#   SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+#
+# src/extutil.c: Copyright 1989, 1998 The Open Group. MIT/X11 license:
+#   Permission to use, copy, modify, distribute, and sell this software and its documentation for
+#   any purpose is hereby granted without fee, provided that the above copyright notice appear in
+#   all copies and that both that copyright notice and this permission notice appear in
+#   supporting documentation. The above copyright notice and this permission notice shall be
+#   included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS
+#   IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+#   WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO
+#   EVENT SHALL THE OPEN GROUP BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
+#   ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+#   SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE. Except as contained in this notice,
+#   the name of The Open Group shall not be used in advertising or otherwise to promote the sale,
+#   use or other dealings in this Software without prior written authorization from The Open
+#   Group.
+
+src/Xge.c:98-100 (_xgeFindDisplay: creates the global list, no lock)
+    if (!xge_info)
+        if (!(xge_info = XextCreateExtension()))
+
+src/Xge.c:230-232 (_xgeDpyClose: frees it after the last display, no lock)
+    if (xge_info->ndisplays == 0) {
+        XextDestroyExtension(xge_info);
+        xge_info = NULL;
+
+src/extutil.c:167 and 169 (XextAddDisplay: writes the list header)
+    extinfo->head = dpyinfo;
+    extinfo->ndisplays++;
+
+Only XextDestroyExtension caller in libXext, libXrandr, libXtst, libXfixes, libX11: src/Xge.c:231
