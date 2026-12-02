@@ -1,0 +1,59 @@
+# gdb -batch backtraces (debug symbols from Ubuntu ddebs: libx11-6-dbgsym, libxext6-dbgsym, libxrandr2-dbgsym, libxtst6-dbgsym). Addresses and argument values replaced with <addr>/… by sed.
+
+## C probe (xge_race 8 300, unlocked), 3 runs
+Thread 3 "xge_race" received signal SIGSEGV, Segmentation fault.
+#0  <addr> in __GI___libc_free (mem=<addr>) at ./malloc/malloc.c:3368
+#1  <addr> in free_reply_list (head=0x0) at ../../src/xcb_in.c:363
+#2  _xcb_map_delete (do_free=<optimized out>, list=<optimized out>) at ../../src/xcb_list.c:69
+#3  _xcb_map_delete (do_free=<optimized out>, list=<addr>) at ../../src/xcb_list.c:61
+#4  _xcb_in_destroy (in=<addr>) at ../../src/xcb_in.c:907
+#5  xcb_disconnect (c=<addr>) at ../../src/xcb_conn.c:384
+#6  xcb_disconnect (c=<addr>) at ../../src/xcb_conn.c:372
+#7  <addr> in XCloseDisplay (dpy=…) at ../../src/ClDisplay.c:71
+---
+Thread 4 "xge_race" received signal SIGSEGV, Segmentation fault.
+#0  <addr> in __GI___libc_free (mem=0x81) at ./malloc/malloc.c:3368
+#1  <addr> in free_reply_list (head=<addr>) at ../../src/xcb_in.c:363
+#2  _xcb_map_delete (do_free=<optimized out>, list=<optimized out>) at ../../src/xcb_list.c:69
+#3  _xcb_map_delete (do_free=<optimized out>, list=<addr>) at ../../src/xcb_list.c:61
+#4  _xcb_in_destroy (in=<addr>) at ../../src/xcb_in.c:907
+#5  xcb_disconnect (c=<addr>) at ../../src/xcb_conn.c:384
+#6  xcb_disconnect (c=<addr>) at ../../src/xcb_conn.c:372
+#7  <addr> in XCloseDisplay (dpy=…) at ../../src/ClDisplay.c:71
+---
+Thread 2 "xge_race" received signal SIGSEGV, Segmentation fault.
+#0  <addr> in __GI___libc_free (mem=<addr>) at ./malloc/malloc.c:3368
+#1  <addr> in free_reply_list (head=0x0) at ../../src/xcb_in.c:363
+#2  _xcb_map_delete (do_free=<optimized out>, list=<optimized out>) at ../../src/xcb_list.c:69
+#3  _xcb_map_delete (do_free=<optimized out>, list=<addr>) at ../../src/xcb_list.c:61
+#4  _xcb_in_destroy (in=<addr>) at ../../src/xcb_in.c:907
+#5  xcb_disconnect (c=<addr>) at ../../src/xcb_conn.c:384
+#6  xcb_disconnect (c=<addr>) at ../../src/xcb_conn.c:372
+#7  <addr> in XCloseDisplay (dpy=…) at ../../src/ClDisplay.c:71
+---
+
+## Swift regression test, RED tree (origin/main backends), 3 runs
+Thread 3 "MacKVMPackageTe" received signal SIGSEGV, Segmentation fault.
+#0  XextFindDisplay (extinfo=…, dpy=…) at ../../src/extutil.c:231
+#1  <addr> in _xgeFindDisplay (dpy=…) at ../../src/Xge.c:103
+#2  <addr> in xgeExtRegister (callbacks=…, offset=132, dpy=…) at ../../src/Xge.c:302
+#3  XextAddDisplay (extinfo=…, dpy=…, ext_name=ext_name@entry=<addr> "XTEST", hooks=…, nevents=nevents@entry=0, data=…) at ../../src/extutil.c:126
+#4  <addr> in find_display (dpy=…) at ../../src/XTest.c:83
+#5  <addr> in XTestQueryExtension (dpy=…, event_base_return=…, error_base_return=…, major_return=<addr>, minor_return=<addr>) at ../../src/XTest.c:101
+#6  <addr> in $s13LinuxPlatform13XlibInputPortC11displayNameACSSSg_t12KVMContracts9CoreErrorVYKcfc (displayName=..., self=...) at /work-red/Packages/LinuxPlatform/Sources/LinuxPlatform/LinuxX11Injector.swift:171
+#7  <addr> in $s13LinuxPlatform13XlibInputPortC11displayNameACSSSg_t12KVMContracts9CoreErrorVYKcfC () at /work-red/Packages/LinuxPlatform/Sources/LinuxPlatform/LinuxX11Injector.swift:157
+---
+Thread 3 "MacKVMPackageTe" received signal SIGSEGV, Segmentation fault.
+#0  XextFindDisplay (extinfo=…, dpy=…) at ../../src/extutil.c:231
+#1  <addr> in _xgeFindDisplay (dpy=…) at ../../src/Xge.c:103
+#2  <addr> in xgeExtRegister (callbacks=…, offset=132, dpy=…) at ../../src/Xge.c:302
+#3  XextAddDisplay (extinfo=…, dpy=…, ext_name=ext_name@entry=<addr> "XTEST", hooks=…, nevents=nevents@entry=0, data=…) at ../../src/extutil.c:126
+#4  <addr> in find_display (dpy=…) at ../../src/XTest.c:83
+#5  <addr> in XTestQueryExtension (dpy=…, event_base_return=…, error_base_return=…, major_return=<addr>, minor_return=<addr>) at ../../src/XTest.c:101
+#6  <addr> in $s13LinuxPlatform13XlibInputPortC11displayNameACSSSg_t12KVMContracts9CoreErrorVYKcfc (displayName=..., self=...) at /work-red/Packages/LinuxPlatform/Sources/LinuxPlatform/LinuxX11Injector.swift:171
+#7  <addr> in $s13LinuxPlatform13XlibInputPortC11displayNameACSSSg_t12KVMContracts9CoreErrorVYKcfC () at /work-red/Packages/LinuxPlatform/Sources/LinuxPlatform/LinuxX11Injector.swift:157
+---
+Thread 6 "MacKVMPackageTe" received signal SIGSEGV, Segmentation fault.
+#0  <addr> in ?? ()
+#1  <addr> in ?? ()
+---

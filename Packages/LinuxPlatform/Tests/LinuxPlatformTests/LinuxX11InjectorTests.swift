@@ -10,11 +10,6 @@ import Testing
 
 // MARK: - Helpers
 
-/// Xlib's thread support, enabled once before the first Xlib call of the test process, as the
-/// composition root does in production (plan a.3). Suites run in parallel, and Xlib without it
-/// is not safe to use from several threads, even on separate connections.
-private let xlibThreadsEnabled: Bool = XInitThreads() != 0
-
 /// Every C-005 member for one representative payload, plus the full letter, digit, function and
 /// punctuation domains. The switch in `expectedKeySym` is exhaustive with no `default`, so a new
 /// catalog member fails to compile here until it is mapped.
@@ -647,8 +642,7 @@ struct LinuxInjectionDrainTests {
 
 // MARK: - Xvfb
 
-private let x11Enabled = LinuxPlatformSkeleton.x11TestsEnabled(
-  environment: ProcessInfo.processInfo.environment)
+private let x11Enabled = liveX11TestsEnabled()
 
 /// A second connection with a full-screen focused window that records what it receives.
 private final class X11Observer {
@@ -657,7 +651,9 @@ private final class X11Observer {
   let window: Window
 
   init() throws {
-    guard xlibThreadsEnabled, let display = XOpenDisplay(nil) else { throw ObserverError.noDisplay }
+    guard xlibThreadsInitialized, let display = XOpenDisplay(nil) else {
+      throw ObserverError.noDisplay
+    }
     self.display = display
     let screen = XDefaultScreen(display)
     root = XRootWindow(display, screen)
@@ -740,7 +736,7 @@ private final class X11Observer {
 
   deinit {
     XDestroyWindow(display, window)
-    XCloseDisplay(display)
+    XlibDisplayLifecycle.close(display)
   }
 }
 
@@ -764,7 +760,7 @@ private func keyEvents(_ events: [(type: Int32, detail: UInt32)]) -> [String] {
 struct LinuxX11InjectorXvfbTests {
   @Test("no display is lifecycle.subsystemUnavailable")
   func noDisplay() {
-    #expect(xlibThreadsEnabled)
+    #expect(xlibThreadsInitialized)
     #expect(throws: CoreError.self) {
       _ = try LinuxX11Injector(displayName: ":4097", screen: screen1600x900)
     }
@@ -865,7 +861,7 @@ struct LinuxX11InjectorXvfbTests {
     xvfb.arguments = [":\(number)", "-extension", "XTEST", "-nolisten", "tcp"]
     xvfb.standardOutput = FileHandle.nullDevice
     xvfb.standardError = FileHandle.nullDevice
-    #expect(xlibThreadsEnabled)
+    #expect(xlibThreadsInitialized)
     try xvfb.run()
     defer {
       // Bounded: `waitUntilExit()` can block forever on Linux Foundation.

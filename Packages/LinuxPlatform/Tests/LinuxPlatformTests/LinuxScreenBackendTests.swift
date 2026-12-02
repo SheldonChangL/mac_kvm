@@ -111,6 +111,7 @@
   struct LinuxScreenBackendHeadlessTests {
     @Test("failure: a display that cannot be opened fails with lifecycle.subsystemUnavailable")
     func unreachableDisplay() {
+      #expect(xlibThreadsInitialized)
       for name in [":4999", "not-a-display", "unix:/nonexistent/socket:0"] {
         do {
           _ = try LinuxScreenBackend(displayName: name)
@@ -135,6 +136,7 @@
     private var sentinel: OpaquePointer?
 
     init(randr: Bool = true) throws {
+      _ = xlibThreadsInitialized
       let process = Process()
       process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
       process.arguments = [
@@ -167,7 +169,7 @@
 
     func stop() {
       if let sentinel {
-        XCloseDisplay(sentinel)
+        XlibDisplayLifecycle.close(sentinel)
         self.sentinel = nil
       }
       // SIGKILL, then reap here. `Process.waitUntilExit()` can miss the exit of one of several
@@ -186,13 +188,23 @@
     private var createdModes: [String: RRMode] = [:]
 
     init(displayName: String) throws {
-      guard let display = XOpenDisplay(displayName) else { throw XvfbError() }
+      _ = xlibThreadsInitialized
+      // Opened with its first RandR call, through the lifecycle lock, as the backend does
+      // (#405): the RandR calls below would otherwise register it with XGE unserialized.
+      let display = XlibDisplayLifecycle.serialized { () -> OpaquePointer? in
+        guard let display = XOpenDisplay(displayName) else { return nil }
+        var eventBase: Int32 = 0
+        var errorBase: Int32 = 0
+        _ = XRRQueryExtension(display, &eventBase, &errorBase)
+        return display
+      }
+      guard let display else { throw XvfbError() }
       self.display = display
       self.root = XDefaultRootWindow(display)
     }
 
     deinit {
-      XCloseDisplay(display)
+      XlibDisplayLifecycle.close(display)
     }
 
     func warpPointer(x: Int, y: Int) {
@@ -291,7 +303,8 @@
   private func openBackend(
     _ server: PrivateXvfb, runsEventThread: Bool = true
   ) throws -> LinuxScreenBackend {
-    try LinuxScreenBackend(displayName: server.displayName, runsEventThread: runsEventThread)
+    _ = xlibThreadsInitialized
+    return try LinuxScreenBackend(displayName: server.displayName, runsEventThread: runsEventThread)
   }
 
   extension Result {
@@ -308,9 +321,7 @@
   @Suite(
     "M4-027 Linux screen backend: X11 under Xvfb",
     .tags(.x11), .serialized,
-    .enabled(
-      if: LinuxPlatformSkeleton.x11TestsEnabled(
-        environment: ProcessInfo.processInfo.environment))
+    .enabled(if: liveX11TestsEnabled())
   )
   struct LinuxScreenBackendX11Tests {
     @Test("happy path: Xvfb 1600x900 reads as origin (0, 0), 1600x900")
@@ -542,6 +553,56 @@
       #expect(await recorder.values.isEmpty)
       task.cancel()
       await task.value
+    }
+  }
+
+  // MARK: - Xlib display lifecycle (#405)
+
+  /// Counts the opens that failed, from several threads.
+  private final class FailureCount: @unchecked Sendable {
+    private let lock = NSLock()
+    private var count = 0
+    func add() { lock.withLock { count += 1 } }
+    var value: Int { lock.withLock { count } }
+  }
+
+  @Suite(
+    "M4-021-FOLLOWUP-002 Xlib display lifecycle: concurrent opens and closes under Xvfb",
+    .tags(.x11), .enabled(if: liveX11TestsEnabled())
+  )
+  struct XlibDisplayLifecycleX11Tests {
+    /// Screen backends (RandR) and injectors (XTest) opened and closed on 8 threads at once.
+    /// Each first RandR or XTest call registers the display with libXext's process-global XGE
+    /// list and each close removes it; the last close frees the list. Without the lifecycle
+    /// lock this crashed the test process (NULL+0x10 read, `free(): invalid pointer`,
+    /// `malloc(): unaligned tcache chunk detected`); see
+    /// evidence/issues/M4-021-FOLLOWUP-002/.
+    @Test("RED #405: backends opened and closed on 8 threads at once leave the heap intact")
+    func concurrentOpenAndClose() throws {
+      let server = try PrivateXvfb()
+      defer { server.stop() }
+      let name = server.displayName
+      let failures = FailureCount()
+      let screen: @Sendable () -> PlatformScreenGeometry = {
+        PlatformScreenGeometry(
+          originX: 0, originY: 0, width: 1600, height: 900, cursorX: 0, cursorY: 0)
+      }
+      DispatchQueue.concurrentPerform(iterations: 8) { worker in
+        for round in 0..<60 {
+          do {
+            if (worker + round) % 2 == 0 {
+              let backend = try LinuxScreenBackend(displayName: name, runsEventThread: false)
+              _ = backend.currentGeometry()
+            } else {
+              let injector = try LinuxX11Injector(displayName: name, screen: screen)
+              _ = injector.close()
+            }
+          } catch {
+            failures.add()
+          }
+        }
+      }
+      #expect(failures.value == 0)
     }
   }
 #endif

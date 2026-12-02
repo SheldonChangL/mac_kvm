@@ -1,0 +1,17 @@
+--- a/Tests/Integration/LinuxClientRuntimeTests.swift
++++ b/Tests/Integration/LinuxClientRuntimeTests.swift
+@@ -2645,7 +2645,14 @@
+       #expect(Array(connector.bindings.all.prefix(4)) == [eth0, eth0, eth0, nil])
+       await tlsServer.servers.wait { !$0.isEmpty }
+       #expect(tlsServer.servers.all.count == 1)
++      // PROBE (#405, not committed): a status-file read that holds the shared lock while the
++      // client writes its `connected` record, as one poll of `directory.record` can.
++      let reader = open(directory.base + "/mackvm-client", O_RDONLY | O_DIRECTORY | O_CLOEXEC)
++      precondition(reader >= 0 && flock(reader, LOCK_SH) == 0)
+       await runtime.manager.waitForState { $0 == .connected }
++      try? await Task.sleep(for: .milliseconds(300))
++      flock(reader, LOCK_UN)
++      close(reader)
+       #expect(output.text.contains("connection ended (timeout.connect)"))
+       #expect(output.lines.all.contains(.status(fallbackLine)))
+       #expect(

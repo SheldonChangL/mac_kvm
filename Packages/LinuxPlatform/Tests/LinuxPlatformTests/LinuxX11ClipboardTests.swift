@@ -223,7 +223,7 @@ private final class X11TestPeer: @unchecked Sendable {
       usleep(1000)
     }
     XDestroyWindow(display, window)
-    XCloseDisplay(display)
+    XlibDisplayLifecycle.close(display)
   }
 
   // MARK: Requestor side
@@ -353,19 +353,13 @@ private final class X11TestPeer: @unchecked Sendable {
   }
 }
 
-/// The test process is its own composition root: Xlib is made thread-safe once, before any
-/// test opens a display (the peer uses its display from two threads).
-private let xlibThreadsInitialized: Bool = XInitThreads() != 0
-
 /// An X server resets when its last client disconnects, and a connection opened during the
 /// reset fails with ECONNRESET. Between two tests every connection can be closed, so the test
 /// process holds this one open for its whole life.
 nonisolated(unsafe) private let serverAnchor: OpaquePointer? = XOpenDisplay(nil)
 
 private func x11Enabled() -> Bool {
-  _ = xlibThreadsInitialized
-  let enabled = LinuxPlatformSkeleton.x11TestsEnabled(
-    environment: ProcessInfo.processInfo.environment)
+  let enabled = liveX11TestsEnabled()
   if enabled {
     _ = serverAnchor
   }

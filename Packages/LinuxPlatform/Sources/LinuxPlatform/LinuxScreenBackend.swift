@@ -15,8 +15,9 @@
   //   from `XQueryPointer`.
   // - RandR is used only for `RRScreenChangeNotify`. The backend owns two connections: a query
   //   connection guarded by a lock, and an event connection that only the private event thread
-  //   touches, so no Xlib call from two threads shares a connection and `XInitThreads` is not
-  //   needed here.
+  //   touches, so no Xlib call from two threads shares a connection. Xlib and libXext also keep
+  //   process-global state, so the composition root still calls `XInitThreads` first, and the
+  //   opens and closes go through `XlibDisplayLifecycle` (#405).
   // - The event thread never blocks inside Xlib: it polls the event connection and a wake pipe,
   //   so `stop()` can end it, and it checks the connection for end-of-file before it lets Xlib
   //   read (Xlib's default handler would terminate the process on a lost display).
@@ -133,24 +134,30 @@
     static func open(
       displayName: String?, runsEventThread: Bool
     ) throws(CoreError) -> ScreenSession {
-      guard let queryDisplay = XOpenDisplay(displayName) else {
-        throw LinuxScreenError.subsystemUnavailable
-      }
-      guard let eventDisplay = XOpenDisplay(displayName) else {
-        XCloseDisplay(queryDisplay)
-        throw LinuxScreenError.subsystemUnavailable
-      }
-      var eventBase: Int32 = 0
-      var errorBase: Int32 = 0
-      guard XRRQueryExtension(eventDisplay, &eventBase, &errorBase) != 0 else {
-        XCloseDisplay(eventDisplay)
-        XCloseDisplay(queryDisplay)
-        throw LinuxScreenError.capabilityUnavailable
+      // The opens and the first RandR call (it registers the display with libXext's global
+      // XGE list) never overlap another display's open or close (#405).
+      let (queryDisplay, eventDisplay, eventBase) = try XlibDisplayLifecycle.serialized {
+        () throws(CoreError) -> (OpaquePointer, OpaquePointer, Int32) in
+        guard let queryDisplay = XOpenDisplay(displayName) else {
+          throw LinuxScreenError.subsystemUnavailable
+        }
+        guard let eventDisplay = XOpenDisplay(displayName) else {
+          XCloseDisplay(queryDisplay)
+          throw LinuxScreenError.subsystemUnavailable
+        }
+        var eventBase: Int32 = 0
+        var errorBase: Int32 = 0
+        guard XRRQueryExtension(eventDisplay, &eventBase, &errorBase) != 0 else {
+          XCloseDisplay(eventDisplay)
+          XCloseDisplay(queryDisplay)
+          throw LinuxScreenError.capabilityUnavailable
+        }
+        return (queryDisplay, eventDisplay, eventBase)
       }
       var descriptors: [Int32] = [0, 0]
       guard pipe(&descriptors) == 0 else {
-        XCloseDisplay(eventDisplay)
-        XCloseDisplay(queryDisplay)
+        XlibDisplayLifecycle.close(eventDisplay)
+        XlibDisplayLifecycle.close(queryDisplay)
         throw LinuxScreenError.subsystemUnavailable
       }
       for descriptor in descriptors {
@@ -168,8 +175,8 @@
       case .failure(let error):
         close(descriptors[0])
         close(descriptors[1])
-        XCloseDisplay(eventDisplay)
-        XCloseDisplay(queryDisplay)
+        XlibDisplayLifecycle.close(eventDisplay)
+        XlibDisplayLifecycle.close(queryDisplay)
         throw error
       case .success(let geometry):
         let session = ScreenSession(
@@ -380,8 +387,8 @@
       lock.lock()
       let connectionLost = lost
       if !connectionLost {
-        XCloseDisplay(eventDisplay)
-        XCloseDisplay(queryDisplay)
+        XlibDisplayLifecycle.close(eventDisplay)
+        XlibDisplayLifecycle.close(queryDisplay)
       }
       lock.unlock()
       close(wakeRead)
