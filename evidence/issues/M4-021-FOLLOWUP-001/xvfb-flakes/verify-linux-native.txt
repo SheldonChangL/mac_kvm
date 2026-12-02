@@ -1,0 +1,17 @@
+verify-linux script (expanded from the Makefile at 266f951, incl. the timeout-bounded X11 pass) run natively on arm64 swift:6.2.3-jammy; result lines only
+== toolchain
+== system packages
+== dependency graph against the lock
+dependency graph matches the lock: 7 packages
+== build
+== root package tests
+✔ Test run with 693 tests in 68 suites passed after 6.172 seconds.
+== KVMContracts package tests
+✔ Test run with 118 tests in 2 suites passed after 0.011 seconds.
+== BarrierCompatibility package tests
+✔ Test run with 374 tests in 15 suites passed after 6.956 seconds.
+== X11 tests under Xvfb
+✔ Test run with 242 tests in 25 suites passed after 6.353 seconds.
+LinuxPlatformTests cases under Xvfb: 242 (minimum 15)
+verify-linux OK
+pipeline exit 0

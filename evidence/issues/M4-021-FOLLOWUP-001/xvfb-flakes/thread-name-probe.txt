@@ -1,0 +1,6 @@
+swiftc -swift-version 5 -O thread-name-probe.swift; 5 runs per mode, 3000 threads each (arm64 swift:6.2.3-jammy)
+early mismatches: 2, 2, 4, 2, 0 of 3000 (10 of 15000)
+after-start mismatches: 0, 0, 0, 0, 0 of 3000 (0 of 15000)
+name set only before start(), never from the thread: 3000 of 3000 mismatches in each of 3 runs
+drain suite alone under CPU load (28 busy loops), origin/main drain code: 1 of 100 runs failed (threadNames == ["MacKVMPackageTe"])
+drain suite alone under CPU load (28 busy loops), with the fix: 0 of 100 runs failed
