@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -22,6 +23,7 @@ HOSTILE = [
 
 STUB = """#!/usr/bin/env python3
 import json, os, sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 fixture = Path(os.environ["MACKVM_TEST_FIXTURE"])
@@ -59,6 +61,13 @@ elif command == "busctl":
     ]:
         print(data["start"])
         sys.exit(data["bus_exit"])
+elif command == "stat":
+    if args[:3] == ["-c", "%i|%Y|%y", "--"] and len(args) == 4:
+        file = os.lstat(args[3])
+        seconds, nanoseconds = divmod(file.st_mtime_ns, 10**9)
+        wall = datetime.fromtimestamp(seconds, timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+        print(f"{file.st_ino}|{seconds}|{wall}.{nanoseconds:09d} +0000")
+        sys.exit(0)
 elif command == "zenity":
     if "--list" in args:
         mode = "interface" if "--column=Interface" in args else "strict"
@@ -82,10 +91,14 @@ class ClientSettingsTests(unittest.TestCase):
         self.runtime = self.fixture / "runtime"
         self.bin.mkdir()
         (self.home / ".local/bin").mkdir(parents=True)
-        for path in (
+        stubs = [
             self.bin / "zenity", self.bin / "systemctl", self.bin / "busctl",
             self.home / ".local/bin/mackvm-client",
-        ):
+        ]
+        # The macOS repository gate uses BSD stat. Linux tests exercise GNU stat directly.
+        if sys.platform == "darwin":
+            stubs.append(self.bin / "stat")
+        for path in stubs:
             path.write_text(STUB, encoding="utf-8")
             path.chmod(0o755)
         self.status_path = self.runtime / "mackvm-client/status"

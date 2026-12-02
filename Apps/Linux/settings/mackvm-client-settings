@@ -6,6 +6,7 @@ readonly title="MacKVM Client Settings"
 readonly unit="mackvm-client.service"
 readonly unit_bus_path="/org/freedesktop/systemd1/unit/mackvm_2dclient_2eservice"
 readonly tab=$'\t'
+readonly status_metadata_pattern='^[0-9]+\|([0-9]+)\|[^.]+\.([0-9]{9}) [+-][0-9]{4}$'
 readonly settings_pattern=$'^interface=([^\n]*)\nkind=([^\n]*)\nstrict=(true|false)\nfile=(ok|missing|refused|unreadable)$'
 
 fail() {
@@ -50,14 +51,15 @@ current_status() {
   [[ ${XDG_RUNTIME_DIR:-} == /* ]] || return 1
   path="$XDG_RUNTIME_DIR/mackvm-client/status"
   started=$(unit_start) || return 1
-  original=$(LC_ALL=C stat -c '%i|%y' -- "$path" 2>/dev/null) || return 1
-  modified=$(LC_ALL=C date -u -d "${original#*|}" +%s%N 2>/dev/null) || return 1
-  [[ $started =~ ^[0-9]{1,19}$ && $modified =~ ^[0-9]{1,19}$ ]] || return 1
+  original=$(LC_ALL=C stat -c '%i|%Y|%y' -- "$path" 2>/dev/null) || return 1
+  [[ $original =~ $status_metadata_pattern ]] || return 1
+  modified=${BASH_REMATCH[1]}${BASH_REMATCH[2]}
+  [[ ${#modified} -le 19 ]] || return 1
   ((10#$modified >= 10#$started)) || return 1
   output=$("$client" status 2>/dev/null) || return 1
   # The CLI reads the record. Compare only file metadata and the running unit around that read.
   [[ $(unit_start) == "$started" ]] || return 1
-  [[ $(LC_ALL=C stat -c '%i|%y' -- "$path" 2>/dev/null) == "$original" ]] || return 1
+  [[ $(LC_ALL=C stat -c '%i|%Y|%y' -- "$path" 2>/dev/null) == "$original" ]] || return 1
   connection=${output%%$'\n'*}
   interface=${output#*$'\n'}
   case $connection in

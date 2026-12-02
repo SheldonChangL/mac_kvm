@@ -7,10 +7,12 @@ Record the reviewed commit, OS and architecture, reviewer, and sanitized observa
 ## Automated verification
 
 - The focused test suite failed before the settings launcher was added.
-- All 13 focused tests passed in Ubuntu 22.04. The suite exercises the frontend with executable stubs for the client, Zenity and systemctl.
+- All 13 focused tests passed in Ubuntu 22.04 and in the macOS repository environment.
+  The suite exercises the frontend with executable stubs for the client, Zenity and systemctl.
   It covers strict and Automatic selection, restart confirmation, cancellation, malformed
   catalog rows, unknown kinds, unusable settings files, concurrent edits, stale and busy
-  status, and command failures.
+  status, and command failures. Ubuntu uses the real GNU file metadata command. The
+  macOS harness provides the same fixture format for its repository test gate.
 - The Ubuntu 22.04 test environment reported Zenity 3.42.1 and confirmed the
   `--no-markup` split between message dialogs and the list dialog. A real Xvfb dialog
   returned the expected hidden value after the selection was confirmed.
