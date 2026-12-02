@@ -327,8 +327,10 @@ private final class ClipboardEngine: @unchecked Sendable {
     guard window != X.none else {
       close(fds[0])
       close(fds[1])
-      XCloseDisplay(display)
+      // Unregistered before the close: once closed, Xlib may give the same address to another
+      // display, whose registration this would remove.
       ClipboardXErrorScope.unregister(display)
+      XCloseDisplay(display)
       throw clipboardError(.lifecycle(.subsystemUnavailable))
     }
     XSelectInput(display, window, X.propertyChangeMask)
@@ -390,9 +392,17 @@ private final class ClipboardEngine: @unchecked Sendable {
     wake()
   }
 
+  /// Writes one byte to the wake pipe, under `lock`, and only while the thread has not exited:
+  /// the thread closes the pipe under the same lock, so a late caller (the deinit's
+  /// `requestStop()` after `stop()`, or a `submit` racing a stop) never writes to a closed
+  /// descriptor whose number another part of the process may already have reused
+  /// (M4-021-FOLLOWUP-001, #396). The write end is non-blocking, so this never blocks.
   private func wake() {
-    var byte: UInt8 = 1
-    _ = write(wakeWrite, &byte, 1)
+    lock.withLock {
+      guard !exited else { return }
+      var byte: UInt8 = 1
+      _ = write(wakeWrite, &byte, 1)
+    }
   }
 
   // MARK: Thread
@@ -473,12 +483,17 @@ private final class ClipboardEngine: @unchecked Sendable {
       XDestroyWindow(display, window)
       XSync(display, 0)
     }
-    XCloseDisplay(display)
+    // Unregistered before the close: once closed, Xlib may give the same address to another
+    // display, whose registration this would remove.
     ClipboardXErrorScope.unregister(display)
+    XCloseDisplay(display)
     ownerChanges.finish()
     let (late, waiters) = lock.withLock { () -> ([Command], [@Sendable () -> Void]) in
       stopRequested = true
       exited = true
+      // Closed under the lock that `wake()` holds while it checks `exited` and writes.
+      close(wakeRead)
+      close(wakeWrite)
       defer {
         mailbox.removeAll()
         stopWaiters.removeAll()
@@ -488,8 +503,6 @@ private final class ClipboardEngine: @unchecked Sendable {
     for command in late {
       command.refuse(unavailable)
     }
-    close(wakeRead)
-    close(wakeWrite)
     for waiter in waiters {
       waiter()
     }

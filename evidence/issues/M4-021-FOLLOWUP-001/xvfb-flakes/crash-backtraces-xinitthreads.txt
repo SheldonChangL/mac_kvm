@@ -1,0 +1,25 @@
+# Raw grep output from the crashed runs of green-loop-xinitthreads.txt (addresses removed by sed). All three crashes are inside XCloseDisplay: ScreenSession.shutdown() twice (once faulting in libXext), X11Observer.deinit once.
+== run-94.log
+$ grep -m1 "Program crashed" run-94.log
+*** Program crashed: Aborted at 0x00000000000174bd ***
+$ grep -E "^ *[0-9]+ .* in (MacKVM|libX)" run-94.log | head -4
+  8 [ra] <unknown> in libX11.so.6.4.0
+  9 [ra] <unknown> in libX11.so.6.4.0
+ 10 [ra] ScreenSession.shutdown() + 915 in MacKVMPackageTests.xctest at /work/Packages/LinuxPlatform/Sources/LinuxPlatform/LinuxScreenBackend.swift:384:9
+ 11 [ra] LinuxScreenBackend.deinit + 51 in MacKVMPackageTests.xctest at /work/Packages/LinuxPlatform/Sources/LinuxPlatform/LinuxScreenBackend.swift:94:15
+== run-104.log
+$ grep -m1 "Program crashed" run-104.log
+*** Program crashed: Bad pointer dereference at 0x0000000000000010 ***
+$ grep -E "^ *[0-9]+ .* in (MacKVM|libX)" run-104.log | head -4
+  0 <unknown> in libXext.so.6.4.0
+  1 [ra] <unknown> in libX11.so.6.4.0
+  2 [ra] ScreenSession.shutdown() + 895 in MacKVMPackageTests.xctest at /work/Packages/LinuxPlatform/Sources/LinuxPlatform/LinuxScreenBackend.swift:383:9
+  3 [ra] LinuxScreenBackend.deinit + 51 in MacKVMPackageTests.xctest at /work/Packages/LinuxPlatform/Sources/LinuxPlatform/LinuxScreenBackend.swift:94:15
+== run-131.log
+$ grep -m1 "Program crashed" run-131.log
+*** Program crashed: Aborted at 0x00000000000076a6 ***
+$ grep -E "^ *[0-9]+ .* in (MacKVM|libX)" run-131.log | head -4
+  8 [ra] <unknown> in libX11.so.6.4.0
+  9 [ra] <unknown> in libX11.so.6.4.0
+ 10 [ra] X11Observer.deinit + 47 in MacKVMPackageTests.xctest at /work/Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxX11InjectorTests.swift:737:5
+ 11 [ra] [system] X11Observer.__deallocating_deinit + 27 in MacKVMPackageTests.xctest at /work/Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxX11InjectorTests.swift
