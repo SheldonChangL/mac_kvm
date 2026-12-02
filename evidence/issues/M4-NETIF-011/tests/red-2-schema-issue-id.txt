@@ -1,0 +1,83 @@
+mutant schema-issue-id: widen only this place to (?:M[1-5]|M[1-5]-NETIF)-
+ MacKVM_Implementation_Package_v2/schemas/e2e-result.schema.json | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+......................................................................................................................................................................................................................................F....................................
+======================================================================
+FAIL: test_schema_and_validator_agree_on_every_table_entry (test_validate_evidence.NetifIssueTests) (issue='M1-NETIF-011')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 944, in test_schema_and_validator_agree_on_every_table_entry
+    self.assertEqual(
+AssertionError: True != False
+
+======================================================================
+FAIL: test_schema_and_validator_agree_on_every_table_entry (test_validate_evidence.NetifIssueTests) (issue='M5-NETIF-011')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 944, in test_schema_and_validator_agree_on_every_table_entry
+    self.assertEqual(
+AssertionError: True != False
+
+======================================================================
+FAIL: test_schema_patterns_equal_the_validator_patterns (test_validate_evidence.NetifIssueTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 933, in test_schema_patterns_equal_the_validator_patterns
+    self.assertEqual(issue_pattern, validate_evidence.ISSUE_PATTERN.pattern)
+AssertionError: '(?:M[1-5]|M[1-5]-NETIF)-[0-9]{3}(?:-FOLLOWUP-[0-9]{3})?' != '(?:M[1-5]|M4-NETIF)-[0-9]{3}(?:-FOLLOWUP-[0-9]{3})?'
+- (?:M[1-5]|M[1-5]-NETIF)-[0-9]{3}(?:-FOLLOWUP-[0-9]{3})?
+?            ^^^^^
++ (?:M[1-5]|M4-NETIF)-[0-9]{3}(?:-FOLLOWUP-[0-9]{3})?
+?            ^
+
+
+======================================================================
+FAIL: test_schema_rejects_malformed_netif_ids_and_their_artifact_roots (test_validate_evidence.NetifIssueTests) (value='M1-NETIF-011')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 923, in test_schema_rejects_malformed_netif_ids_and_their_artifact_roots
+    self.assertIsNone(re.fullmatch(issue_pattern, value))
+AssertionError: <re.Match object; span=(0, 12), match='M1-NETIF-011'> is not None
+
+======================================================================
+FAIL: test_schema_rejects_malformed_netif_ids_and_their_artifact_roots (test_validate_evidence.NetifIssueTests) (value='M5-NETIF-011')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 923, in test_schema_rejects_malformed_netif_ids_and_their_artifact_roots
+    self.assertIsNone(re.fullmatch(issue_pattern, value))
+AssertionError: <re.Match object; span=(0, 12), match='M5-NETIF-011'> is not None
+
+======================================================================
+FAIL: test_schema_issue_id_pattern_accepts_exactly_the_followup_forms (test_validate_evidence.SchemaContractTests) (value='M1-NETIF-011')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 1481, in test_schema_issue_id_pattern_accepts_exactly_the_followup_forms
+    self.assertFalse(self.schema_pattern_matches(pattern, value))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_schema_issue_id_pattern_accepts_exactly_the_followup_forms (test_validate_evidence.SchemaContractTests) (value='M5-NETIF-011')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 1481, in test_schema_issue_id_pattern_accepts_exactly_the_followup_forms
+    self.assertFalse(self.schema_pattern_matches(pattern, value))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_schema_patterns_match_validator (test_validate_evidence.SchemaContractTests) (pattern='^(?:M[1-5]|M[1-5]-NETIF)-[0-9]{3}(?:-FOLLOWUP-[0-9]{3})?$')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 1465, in test_schema_patterns_match_validator
+    self.assertEqual(schema_pattern, "^" + validator_pattern.pattern + "$")
+AssertionError: '^(?:M[1-5]|M[1-5]-NETIF)-[0-9]{3}(?:-FOLLOWUP-[0-9]{3})?$' != '^(?:M[1-5]|M4-NETIF)-[0-9]{3}(?:-FOLLOWUP-[0-9]{3})?$'
+- ^(?:M[1-5]|M[1-5]-NETIF)-[0-9]{3}(?:-FOLLOWUP-[0-9]{3})?$
+?             ^^^^^
++ ^(?:M[1-5]|M4-NETIF)-[0-9]{3}(?:-FOLLOWUP-[0-9]{3})?$
+?             ^
+
+
+----------------------------------------------------------------------
+Ran 271 tests in 5.092s
+
+FAILED (failures=8)
+exit=1

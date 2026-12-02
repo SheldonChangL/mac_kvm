@@ -27,6 +27,12 @@ FOLLOWUP_ISSUE = "M4-036-FOLLOWUP-001"
 FOLLOWUP_SCRIPT_NAME = "M4-036-FOLLOWUP-001-linux-client-e2-e.sh"
 FOLLOWUP_SCRIPT_RELATIVE = "Tests/SystemTests/Scripts/" + FOLLOWUP_SCRIPT_NAME
 FOLLOWUP_RESULT_RELATIVE = "evidence/e2e/M4-036-FOLLOWUP-001/result.json"
+# M4-NETIF-011: the exact prefix M4-NETIF- is also a base (M4-NETIF-nnn).
+NETIF_ISSUE = "M4-NETIF-010"
+NETIF_FOLLOWUP_ISSUE = "M4-NETIF-010-FOLLOWUP-001"
+NETIF_SCRIPT_NAME = "M4-NETIF-010-interface-selection.sh"
+NETIF_SCRIPT_RELATIVE = "Tests/SystemTests/Scripts/" + NETIF_SCRIPT_NAME
+NETIF_RESULT_RELATIVE = "evidence/e2e/M4-NETIF-010/result.json"
 ACCEPTED_ISSUES = (
     "M1-001",
     "M1-999",
@@ -35,6 +41,12 @@ ACCEPTED_ISSUES = (
     "M4-036-FOLLOWUP-001",
     "M1-001-FOLLOWUP-999",
     "M2-029-FOLLOWUP-000",
+    "M4-NETIF-010",
+    "M4-NETIF-011",
+    "M4-NETIF-000",
+    "M4-NETIF-999",
+    "M4-NETIF-011-FOLLOWUP-001",
+    "M4-NETIF-999-FOLLOWUP-000",
 )
 REJECTED_ISSUES = (
     "M4-036-FOLLOWUP-",
@@ -58,6 +70,49 @@ REJECTED_ISSUES = (
     "M6-001-FOLLOWUP-001",
     "M0-001-FOLLOWUP-001",
     "M4-036-FOLLOWUP-١٢٣",  # not [0-9]
+    # M4-NETIF-011: only the exact M4-NETIF- prefix, three digits, one optional suffix.
+    "M4-NETIF-1",
+    "M4-NETIF-11",
+    "M4-NETIF-0011",
+    "M4-NETIF-0100",
+    "M4-NETIF-01a",
+    "M4-NETIF-١٢٣",  # not [0-9]
+    "M4-NETIF-",
+    "M4-NETIF",
+    "M4-NETIF011",
+    "M4--NETIF-011",
+    "M4-NETIF--011",
+    "M4-NETIF-NETIF-011",
+    "m4-netif-011",
+    "M4-netif-011",
+    "m4-NETIF-011",
+    "M4-NETX-011",
+    "M4-NET-011",
+    "M4-NETIFS-011",
+    "M4-IF-011",
+    "NETIF-011",
+    "M1-NETIF-011",
+    "M5-NETIF-011",
+    "M6-NETIF-011",
+    "M0-NETIF-011",
+    "MX-NETIF-011",
+    "M4-NETIF-010-x",
+    "M4-NETIF-011-",
+    "M4-NETIF-011\n",
+    "M4-NETIF-011 ",
+    " M4-NETIF-011",
+    "M4-NETIF-011\t",
+    "M4-NETIF-011/../x",
+    "../M4-NETIF-011",
+    "M4-NETIF-011-FOLLOWUP-",
+    "M4-NETIF-011-FOLLOWUP-1",
+    "M4-NETIF-011-FOLLOWUP-01",
+    "M4-NETIF-011-FOLLOWUP-0001",
+    "M4-NETIF-011-followup-001",
+    "M4-NETIF-011-FOLLOWUP-001-FOLLOWUP-002",
+    "M4-NETIF-011-FOLLOWUP-001\n",
+    "M4-NETIF-011-FOLLOWUP-001 ",
+    "M4-NETIF-FOLLOWUP-001",
 )
 
 
@@ -771,6 +826,191 @@ class FollowupExecutionTests(RunnerTestCase):
             (self.root / "seen-issue.txt").read_text(encoding="utf-8"), FOLLOWUP_ISSUE
         )
         self.assertTrue(self.result_path.is_file())
+
+
+class NetifScriptResolutionTests(RunnerTestCase):
+    """M4-NETIF-011: an M4-NETIF-nnn id claims only its own scripts."""
+
+    def resolve(self, issue):
+        return run_e2e.resolve_script(issue, self.root)
+
+    def assert_resolves(self, issue, name):
+        self.assertEqual(self.resolve(issue), Path("Tests/SystemTests/Scripts") / name)
+
+    def assert_resolution_error(self, issue, code, exit_code):
+        with self.assertRaises(run_e2e.RunnerError) as context:
+            self.resolve(issue)
+        self.assertEqual(context.exception.code, code)
+        self.assertEqual(context.exception.exit_code, exit_code)
+
+    def test_netif_issue_resolves_its_own_script(self):
+        self.write_script(name=NETIF_SCRIPT_NAME)
+        self.assertEqual(self.resolve(NETIF_ISSUE), Path(NETIF_SCRIPT_RELATIVE))
+
+    def test_netif_script_name_stays_well_formed(self):
+        limit_name = NETIF_ISSUE + "-" + "a" * 128 + ".sh"
+        for name, code in (
+            (limit_name, None),
+            (NETIF_ISSUE + "-" + "a" * 129 + ".sh", "script_name_invalid"),
+            (NETIF_ISSUE + "-has space.sh", "script_name_invalid"),
+            (NETIF_ISSUE + "-bad;name.sh", "script_name_invalid"),
+            (NETIF_ISSUE + "-.sh", "script_name_invalid"),
+        ):
+            with self.subTest(name=name[:40], length=len(name)):
+                for existing in self.script_root.iterdir():
+                    existing.unlink()
+                self.write_script(name=name)
+                if code is None:
+                    self.assert_resolves(NETIF_ISSUE, name)
+                else:
+                    self.assert_resolution_error(NETIF_ISSUE, code, 65)
+
+    def test_netif_issue_does_not_claim_scripts_of_other_ids(self):
+        for name in (
+            "M4-NETIF-011-interface-selection.sh",
+            "M4-NETIF-100-interface-selection.sh",
+            "M4-010-interface-selection.sh",
+            "M4-NETIF-0100-interface-selection.sh",
+            "m4-netif-010-interface-selection.sh",
+            "M4-NETX-010-interface-selection.sh",
+            "M4-NETIF-010.sh",
+        ):
+            with self.subTest(name=name):
+                for existing in self.script_root.iterdir():
+                    existing.unlink()
+                self.write_script(name=name)
+                self.assert_resolution_error(NETIF_ISSUE, "script_missing", 66)
+
+    def test_other_ids_do_not_claim_a_netif_script(self):
+        self.write_script(name=NETIF_SCRIPT_NAME)
+        for issue in ("M4-010", "M4-011", "M4-NETIF-011", "M4-NETIF-100", NETIF_FOLLOWUP_ISSUE):
+            with self.subTest(issue=issue):
+                self.assert_resolution_error(issue, "script_missing", 66)
+
+    def test_netif_base_issue_does_not_select_its_followup_script(self):
+        followup_name = NETIF_FOLLOWUP_ISSUE + "-interface-selection.sh"
+        self.write_script(name=followup_name)
+        self.assert_resolution_error(NETIF_ISSUE, "script_missing", 66)
+        self.assert_resolves(NETIF_FOLLOWUP_ISSUE, followup_name)
+        self.write_script(name=NETIF_SCRIPT_NAME)
+        self.assert_resolves(NETIF_ISSUE, NETIF_SCRIPT_NAME)
+        self.assert_resolves(NETIF_FOLLOWUP_ISSUE, followup_name)
+        self.assert_resolution_error("M4-NETIF-010-FOLLOWUP-002", "script_missing", 66)
+
+    def test_two_scripts_of_one_netif_issue_are_ambiguous(self):
+        self.write_script(name=NETIF_ISSUE + "-a.sh")
+        self.write_script(name=NETIF_ISSUE + "-b.sh")
+        self.assert_resolution_error(NETIF_ISSUE, "script_ambiguous", 65)
+
+    def test_rejected_netif_issue_ids_stop_before_path_resolution(self):
+        self.write_script(name=NETIF_SCRIPT_NAME)
+        for issue in ("M4-NETIF-10", "M4-NETIF-0010", "m4-netif-010", "M4-NETIF-010-x"):
+            with self.subTest(issue=issue):
+                popen = FakePopen()
+                exit_code, stdout, stderr = self.run_runner(popen, issue=issue)
+                self.assertEqual(exit_code, 64)
+                self.assertEqual(popen.calls, [])
+                self.assertEqual(stderr, "e2e error: invalid_issue\n")
+                self.assertEqual(stdout, "e2e disposition: error\ne2e exit: 64\n")
+
+
+class NetifExecutionTests(RunnerTestCase):
+    """M4-NETIF-011: make e2e ISSUE=M4-NETIF-nnn runs and gates end to end."""
+
+    def setUp(self):
+        super().setUp()
+        self.result_path = self.root / NETIF_RESULT_RELATIVE
+
+    def test_netif_issue_runs_its_script_and_gates_its_result(self):
+        self.write_script(name=NETIF_SCRIPT_NAME)
+        popen = FakePopen(action=self.writer(result_document(issue=NETIF_ISSUE)))
+        exit_code, stdout, stderr = self.run_runner(popen, issue=NETIF_ISSUE)
+        self.assertEqual(exit_code, 0, stderr)
+        self.assertEqual(stderr, "")
+        lines = stdout.splitlines()
+        self.assertIn("e2e issue: " + NETIF_ISSUE, lines)
+        self.assertIn("e2e script: " + NETIF_SCRIPT_RELATIVE, lines)
+        self.assert_terminal(stdout, "passed", 0)
+        args, kwargs = popen.calls[0]
+        self.assertEqual(args, ["bash", NETIF_SCRIPT_RELATIVE])
+        self.assertEqual(kwargs["env"]["MACKVM_E2E_ISSUE"], NETIF_ISSUE)
+        self.assertEqual(kwargs["env"]["MACKVM_E2E_RESULT"], NETIF_RESULT_RELATIVE)
+
+    def test_netif_result_may_list_artifacts_under_its_own_directory(self):
+        self.write_script(name=NETIF_SCRIPT_NAME)
+        data = b"sanitized machine report\n"
+
+        def action():
+            self.result_path.parent.mkdir(parents=True, exist_ok=True)
+            (self.result_path.parent / "report.json").write_bytes(data)
+            document = result_document(issue=NETIF_ISSUE)
+            document["artifacts"] = [
+                {
+                    "path": "evidence/e2e/" + NETIF_ISSUE + "/report.json",
+                    "sha256": hashlib.sha256(data).hexdigest(),
+                    "byteLength": len(data),
+                    "kind": "machine-report",
+                    "reviewStatus": "reviewed",
+                }
+            ]
+            self.write_result(document)
+
+        exit_code, stdout, stderr = self.run_runner(FakePopen(action=action), issue=NETIF_ISSUE)
+        self.assertEqual(exit_code, 0, stderr)
+        self.assert_terminal(stdout, "passed", 0)
+
+    def test_netif_result_may_not_list_artifacts_of_another_issue(self):
+        self.write_script(name=NETIF_SCRIPT_NAME)
+        data = b"sanitized machine report\n"
+        for other in ("M4-010", "M4-NETIF-011", NETIF_FOLLOWUP_ISSUE):
+            with self.subTest(other=other):
+
+                def action(other=other):
+                    other_directory = self.root / "evidence/e2e" / other
+                    other_directory.mkdir(parents=True, exist_ok=True)
+                    (other_directory / "report.json").write_bytes(data)
+                    document = result_document(issue=NETIF_ISSUE)
+                    document["artifacts"] = [
+                        {
+                            "path": "evidence/e2e/" + other + "/report.json",
+                            "sha256": hashlib.sha256(data).hexdigest(),
+                            "byteLength": len(data),
+                            "kind": "machine-report",
+                            "reviewStatus": "reviewed",
+                        }
+                    ]
+                    self.write_result(document)
+
+                exit_code, stdout, stderr = self.run_runner(
+                    FakePopen(action=action), issue=NETIF_ISSUE
+                )
+                self.assertEqual(exit_code, 65)
+                self.assertEqual(stderr, "e2e error: artifact_path_issue_mismatch\n")
+                self.assertNotIn("passed", stdout)
+
+    def test_netif_issue_rejects_a_result_for_another_issue(self):
+        self.write_script(name=NETIF_SCRIPT_NAME)
+        for other in ("M4-010", NETIF_FOLLOWUP_ISSUE, "M4-NETIF-011"):
+            with self.subTest(other=other):
+                popen = FakePopen(action=self.writer(result_document(issue=other)))
+                exit_code, stdout, stderr = self.run_runner(popen, issue=NETIF_ISSUE)
+                self.assertEqual(exit_code, 65)
+                self.assertEqual(stderr, "e2e error: issue_mismatch\n")
+                self.assertNotIn("passed", stdout)
+
+
+class IssueGrammarConsistencyTests(unittest.TestCase):
+    """The runner and the validator share one Issue id grammar."""
+
+    def test_runner_and_validator_issue_patterns_are_identical(self):
+        self.assertEqual(
+            run_e2e.ISSUE_PATTERN.pattern, run_e2e.validate_evidence.ISSUE_PATTERN.pattern
+        )
+
+    def test_script_name_pattern_starts_with_the_issue_pattern(self):
+        self.assertTrue(
+            run_e2e.SCRIPT_NAME_PATTERN.pattern.startswith(run_e2e.ISSUE_PATTERN.pattern + "-")
+        )
 
 
 class TerminationTests(RunnerTestCase):

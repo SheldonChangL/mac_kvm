@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "issue": "M4-NETIF-011",
+  "githubIssue": 390,
+  "date": "2026-12-02",
+  "source": "Implementing agent (Claude Opus). No host name, address or user name.",
+  "mac": {
+    "os": "macOS 26.7.3 (25G342)",
+    "architecture": "arm64",
+    "swift": "Apple Swift version 6.2.3 (swiftlang-6.2.3.3.21 clang-1700.6.3.2)",
+    "python": "3.9.6"
+  },
+  "linux": "not used: the change is Python tooling and a JSON schema pattern",
+  "network": "not used",
+  "manualVerification": {
+    "required": false,
+    "performed": false
+  }
+}

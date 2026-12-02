@@ -1,0 +1,132 @@
+mutant validator-issue-pattern: widen only this place to (?:M[1-5]|M[1-5]-NETIF)-
+ Tools/Evidence/validate_evidence.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+..................................................................................................................F................................................................................................................F......................................
+======================================================================
+FAIL: test_runner_and_validator_issue_patterns_are_identical (test_run_e2e.IssueGrammarConsistencyTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_run_e2e.py", line 1006, in test_runner_and_validator_issue_patterns_are_identical
+    self.assertEqual(
+AssertionError: '(?:M[1-5]|M4-NETIF)-[0-9]{3}(?:-FOLLOWUP-[0-9]{3})?' != '(?:M[1-5]|M[1-5]-NETIF)-[0-9]{3}(?:-FOLLOWUP-[0-9]{3})?'
+- (?:M[1-5]|M4-NETIF)-[0-9]{3}(?:-FOLLOWUP-[0-9]{3})?
+?            ^
++ (?:M[1-5]|M[1-5]-NETIF)-[0-9]{3}(?:-FOLLOWUP-[0-9]{3})?
+?            ^^^^^
+
+
+======================================================================
+FAIL: test_malformed_followup_issue_ids_are_invalid (test_validate_evidence.FollowupIssueTests) (value='M1-NETIF-011')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 1318, in test_malformed_followup_issue_ids_are_invalid
+    self.assert_invalid(document, "issue_id_invalid")
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 263, in assert_invalid
+    self.assertEqual(context.exception.code, code)
+AssertionError: 'artifact_path_issue_mismatch' != 'issue_id_invalid'
+- artifact_path_issue_mismatch
++ issue_id_invalid
+
+
+======================================================================
+FAIL: test_malformed_followup_issue_ids_are_invalid (test_validate_evidence.FollowupIssueTests) (value='M5-NETIF-011')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 1318, in test_malformed_followup_issue_ids_are_invalid
+    self.assert_invalid(document, "issue_id_invalid")
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 263, in assert_invalid
+    self.assertEqual(context.exception.code, code)
+AssertionError: 'artifact_path_issue_mismatch' != 'issue_id_invalid'
+- artifact_path_issue_mismatch
++ issue_id_invalid
+
+
+======================================================================
+FAIL: test_rejected_issue_ids (test_validate_evidence.FollowupIssueTests) (issue='M1-NETIF-011')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 1291, in test_rejected_issue_ids
+    self.assertIsNone(validate_evidence.ISSUE_PATTERN.fullmatch(issue))
+AssertionError: <re.Match object; span=(0, 12), match='M1-NETIF-011'> is not None
+
+======================================================================
+FAIL: test_rejected_issue_ids (test_validate_evidence.FollowupIssueTests) (issue='M5-NETIF-011')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 1291, in test_rejected_issue_ids
+    self.assertIsNone(validate_evidence.ISSUE_PATTERN.fullmatch(issue))
+AssertionError: <re.Match object; span=(0, 12), match='M5-NETIF-011'> is not None
+
+======================================================================
+FAIL: test_malformed_netif_issue_ids_are_invalid (test_validate_evidence.NetifIssueTests) (value='M1-NETIF-011')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 808, in test_malformed_netif_issue_ids_are_invalid
+    self.assert_invalid(document, "issue_id_invalid")
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 263, in assert_invalid
+    self.assertEqual(context.exception.code, code)
+AssertionError: 'artifact_path_issue_mismatch' != 'issue_id_invalid'
+- artifact_path_issue_mismatch
++ issue_id_invalid
+
+
+======================================================================
+FAIL: test_malformed_netif_issue_ids_are_invalid (test_validate_evidence.NetifIssueTests) (value='M5-NETIF-011')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 808, in test_malformed_netif_issue_ids_are_invalid
+    self.assert_invalid(document, "issue_id_invalid")
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 263, in assert_invalid
+    self.assertEqual(context.exception.code, code)
+AssertionError: 'artifact_path_issue_mismatch' != 'issue_id_invalid'
+- artifact_path_issue_mismatch
++ issue_id_invalid
+
+
+======================================================================
+FAIL: test_schema_and_validator_agree_on_every_table_entry (test_validate_evidence.NetifIssueTests) (issue='M1-NETIF-011')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 944, in test_schema_and_validator_agree_on_every_table_entry
+    self.assertEqual(
+AssertionError: False != True
+
+======================================================================
+FAIL: test_schema_and_validator_agree_on_every_table_entry (test_validate_evidence.NetifIssueTests) (issue='M5-NETIF-011')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 944, in test_schema_and_validator_agree_on_every_table_entry
+    self.assertEqual(
+AssertionError: False != True
+
+======================================================================
+FAIL: test_schema_patterns_equal_the_validator_patterns (test_validate_evidence.NetifIssueTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 933, in test_schema_patterns_equal_the_validator_patterns
+    self.assertEqual(issue_pattern, validate_evidence.ISSUE_PATTERN.pattern)
+AssertionError: '(?:M[1-5]|M4-NETIF)-[0-9]{3}(?:-FOLLOWUP-[0-9]{3})?' != '(?:M[1-5]|M[1-5]-NETIF)-[0-9]{3}(?:-FOLLOWUP-[0-9]{3})?'
+- (?:M[1-5]|M4-NETIF)-[0-9]{3}(?:-FOLLOWUP-[0-9]{3})?
+?            ^
++ (?:M[1-5]|M[1-5]-NETIF)-[0-9]{3}(?:-FOLLOWUP-[0-9]{3})?
+?            ^^^^^
+
+
+======================================================================
+FAIL: test_schema_patterns_match_validator (test_validate_evidence.SchemaContractTests) (pattern='^(?:M[1-5]|M4-NETIF)-[0-9]{3}(?:-FOLLOWUP-[0-9]{3})?$')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 1465, in test_schema_patterns_match_validator
+    self.assertEqual(schema_pattern, "^" + validator_pattern.pattern + "$")
+AssertionError: '^(?:M[1-5]|M4-NETIF)-[0-9]{3}(?:-FOLLOWUP-[0-9]{3})?$' != '^(?:M[1-5]|M[1-5]-NETIF)-[0-9]{3}(?:-FOLLOWUP-[0-9]{3})?$'
+- ^(?:M[1-5]|M4-NETIF)-[0-9]{3}(?:-FOLLOWUP-[0-9]{3})?$
+?             ^
++ ^(?:M[1-5]|M[1-5]-NETIF)-[0-9]{3}(?:-FOLLOWUP-[0-9]{3})?$
+?             ^^^^^
+
+
+----------------------------------------------------------------------
+Ran 271 tests in 5.055s
+
+FAILED (failures=11)
+exit=1

@@ -1,0 +1,77 @@
+mutant validator-artifact-path: widen only this place to (?:M[1-5]|M[1-5]-NETIF)-
+ Tools/Evidence/validate_evidence.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+.....................................................................................................................................................................................................................................F...............F.......................
+======================================================================
+FAIL: test_artifact_directories_of_malformed_ids_are_invalid (test_validate_evidence.FollowupIssueTests) (directory='M1-NETIF-011')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 1327, in test_artifact_directories_of_malformed_ids_are_invalid
+    self.assert_invalid(document, "artifact_path_invalid")
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 263, in assert_invalid
+    self.assertEqual(context.exception.code, code)
+AssertionError: 'artifact_path_issue_mismatch' != 'artifact_path_invalid'
+- artifact_path_issue_mismatch
++ artifact_path_invalid
+
+
+======================================================================
+FAIL: test_artifact_directories_of_malformed_ids_are_invalid (test_validate_evidence.FollowupIssueTests) (directory='M5-NETIF-011')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 1327, in test_artifact_directories_of_malformed_ids_are_invalid
+    self.assert_invalid(document, "artifact_path_invalid")
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 263, in assert_invalid
+    self.assertEqual(context.exception.code, code)
+AssertionError: 'artifact_path_issue_mismatch' != 'artifact_path_invalid'
+- artifact_path_issue_mismatch
++ artifact_path_invalid
+
+
+======================================================================
+FAIL: test_schema_and_validator_agree_on_every_table_entry (test_validate_evidence.NetifIssueTests) (path='evidence/e2e/M1-NETIF-011/report.json')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 951, in test_schema_and_validator_agree_on_every_table_entry
+    self.assertEqual(
+AssertionError: False != True
+
+======================================================================
+FAIL: test_schema_and_validator_agree_on_every_table_entry (test_validate_evidence.NetifIssueTests) (path='evidence/e2e/M5-NETIF-011/report.json')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 951, in test_schema_and_validator_agree_on_every_table_entry
+    self.assertEqual(
+AssertionError: False != True
+
+======================================================================
+FAIL: test_schema_patterns_equal_the_validator_patterns (test_validate_evidence.NetifIssueTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 935, in test_schema_patterns_equal_the_validator_patterns
+    self.assertEqual(
+AssertionError: '(?:e[18 chars]-5]|M4-NETIF)-[0-9]{3}(?:-FOLLOWUP-[0-9]{3})?|[51 chars]7})+' != '(?:e[18 chars]-5]|M[1-5]-NETIF)-[0-9]{3}(?:-FOLLOWUP-[0-9]{3[55 chars]7})+'
+- (?:evidence/e2e/(?:M[1-5]|M4-NETIF)-[0-9]{3}(?:-FOLLOWUP-[0-9]{3})?|Tests/Fixtures)(?:/[A-Za-z0-9_-][A-Za-z0-9._-]{0,127})+
+?                            ^
++ (?:evidence/e2e/(?:M[1-5]|M[1-5]-NETIF)-[0-9]{3}(?:-FOLLOWUP-[0-9]{3})?|Tests/Fixtures)(?:/[A-Za-z0-9_-][A-Za-z0-9._-]{0,127})+
+?                            ^^^^^
+
+
+======================================================================
+FAIL: test_schema_artifact_path_pattern_matches_validator (test_validate_evidence.SchemaContractTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 1501, in test_schema_artifact_path_pattern_matches_validator
+    self.assertEqual(
+AssertionError: '(?:e[18 chars]-5]|M4-NETIF)-[0-9]{3}(?:-FOLLOWUP-[0-9]{3})?|[51 chars]7})+' != '(?:e[18 chars]-5]|M[1-5]-NETIF)-[0-9]{3}(?:-FOLLOWUP-[0-9]{3[55 chars]7})+'
+- (?:evidence/e2e/(?:M[1-5]|M4-NETIF)-[0-9]{3}(?:-FOLLOWUP-[0-9]{3})?|Tests/Fixtures)(?:/[A-Za-z0-9_-][A-Za-z0-9._-]{0,127})+
+?                            ^
++ (?:evidence/e2e/(?:M[1-5]|M[1-5]-NETIF)-[0-9]{3}(?:-FOLLOWUP-[0-9]{3})?|Tests/Fixtures)(?:/[A-Za-z0-9_-][A-Za-z0-9._-]{0,127})+
+?                            ^^^^^
+
+
+----------------------------------------------------------------------
+Ran 271 tests in 5.049s
+
+FAILED (failures=6)
+exit=1

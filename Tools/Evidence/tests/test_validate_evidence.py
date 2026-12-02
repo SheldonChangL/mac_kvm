@@ -24,7 +24,10 @@ COMMIT = "0123456789abcdef0123456789abcdef01234567"
 ARTIFACT_BYTES = b"sanitized machine report\n"
 
 # M1-TOOLING-002: an Issue id is Mx-nnn with at most one -FOLLOWUP-nnn suffix.
+# M4-NETIF-011: the exact prefix M4-NETIF- is also a base (M4-NETIF-nnn).
 FOLLOWUP_ISSUE = "M4-036-FOLLOWUP-001"
+NETIF_ISSUE = "M4-NETIF-011"
+NETIF_FOLLOWUP_ISSUE = "M4-NETIF-011-FOLLOWUP-001"
 ACCEPTED_ISSUE_IDS = (
     "M1-001",
     "M1-999",
@@ -33,6 +36,12 @@ ACCEPTED_ISSUE_IDS = (
     "M4-036-FOLLOWUP-001",
     "M1-001-FOLLOWUP-999",
     "M2-029-FOLLOWUP-000",
+    "M4-NETIF-011",
+    "M4-NETIF-010",
+    "M4-NETIF-000",
+    "M4-NETIF-999",
+    "M4-NETIF-011-FOLLOWUP-001",
+    "M4-NETIF-999-FOLLOWUP-000",
 )
 REJECTED_ISSUE_IDS = (
     "M4-036-FOLLOWUP-",
@@ -56,6 +65,49 @@ REJECTED_ISSUE_IDS = (
     "M6-001-FOLLOWUP-001",
     "M0-001-FOLLOWUP-001",
     "M4-036-FOLLOWUP-١٢٣",  # not [0-9]
+    # M4-NETIF-011: only the exact M4-NETIF- prefix, three digits, one optional suffix.
+    "M4-NETIF-1",
+    "M4-NETIF-11",
+    "M4-NETIF-0011",
+    "M4-NETIF-0100",
+    "M4-NETIF-01a",
+    "M4-NETIF-١٢٣",  # not [0-9]
+    "M4-NETIF-",
+    "M4-NETIF",
+    "M4-NETIF011",
+    "M4--NETIF-011",
+    "M4-NETIF--011",
+    "M4-NETIF-NETIF-011",
+    "m4-netif-011",
+    "M4-netif-011",
+    "m4-NETIF-011",
+    "M4-NETX-011",
+    "M4-NET-011",
+    "M4-NETIFS-011",
+    "M4-IF-011",
+    "NETIF-011",
+    "M1-NETIF-011",
+    "M5-NETIF-011",
+    "M6-NETIF-011",
+    "M0-NETIF-011",
+    "MX-NETIF-011",
+    "M4-NETIF-010-x",
+    "M4-NETIF-011-",
+    "M4-NETIF-011\n",
+    "M4-NETIF-011 ",
+    " M4-NETIF-011",
+    "M4-NETIF-011\t",
+    "M4-NETIF-011/../x",
+    "../M4-NETIF-011",
+    "M4-NETIF-011-FOLLOWUP-",
+    "M4-NETIF-011-FOLLOWUP-1",
+    "M4-NETIF-011-FOLLOWUP-01",
+    "M4-NETIF-011-FOLLOWUP-0001",
+    "M4-NETIF-011-followup-001",
+    "M4-NETIF-011-FOLLOWUP-001-FOLLOWUP-002",
+    "M4-NETIF-011-FOLLOWUP-001\n",
+    "M4-NETIF-011-FOLLOWUP-001 ",
+    "M4-NETIF-FOLLOWUP-001",
 )
 # Issue id directories that are never valid under evidence/e2e/.
 REJECTED_ARTIFACT_ISSUE_DIRECTORIES = (
@@ -67,6 +119,17 @@ REJECTED_ARTIFACT_ISSUE_DIRECTORIES = (
     "M4-036-FOLLOWUP-0001",
     "M4-036-FOLLOWUP-001-extra",
     "M6-001",
+    "M4-NETIF-11",
+    "M4-NETIF-0011",
+    "m4-netif-011",
+    "M4-NETX-011",
+    "M1-NETIF-011",
+    "M5-NETIF-011",
+    "M6-NETIF-011",
+    "M4-NETIF-011-FOLLOWUP-1",
+    "M4-NETIF-011-FOLLOWUP-001-FOLLOWUP-002",
+    "M4-NETIF-011-extra",
+    "M4-NETIF-011 ",
 )
 
 
@@ -694,6 +757,201 @@ class TopLevelFieldTests(ValidatorTestCase):
                 document["issueId"] = value
                 self.assert_invalid(document, "issue_id_invalid")
                 self.assertIsNone(validate_evidence.ISSUE_PATTERN.fullmatch(value))
+
+
+class NetifIssueTests(ValidatorTestCase):
+    """M4-NETIF-011: M4-NETIF-nnn ids and their artifacts, end to end."""
+
+    def setUp(self):
+        super().setUp()
+        for issue in (NETIF_ISSUE, NETIF_FOLLOWUP_ISSUE):
+            self.make_artifact_directory(issue)
+        self.result_path = self.root / "evidence/e2e" / NETIF_ISSUE / "result.json"
+
+    def make_artifact_directory(self, issue):
+        directory = self.root / "evidence/e2e" / issue
+        directory.mkdir(parents=True, exist_ok=True)
+        (directory / "report.json").write_bytes(ARTIFACT_BYTES)
+
+    def test_netif_result_with_its_own_artifact_is_valid(self):
+        for issue in (NETIF_ISSUE, NETIF_FOLLOWUP_ISSUE):
+            with self.subTest(issue=issue):
+                self.result_path = self.root / "evidence/e2e" / issue / "result.json"
+                document = followup_document(issue=issue)
+                self.assertEqual(
+                    document["artifacts"][0]["path"],
+                    "evidence/e2e/{0}/report.json".format(issue),
+                )
+                self.assertEqual(self.validate(document), (issue, "passed"))
+                self.assertEqual(self.validate(document, issue), (issue, "passed"))
+
+    def test_every_status_is_valid_for_a_netif_issue(self):
+        for document, status in (
+            (status_document("failed", 1), "failed"),
+            (status_document("timed_out", None), "timed_out"),
+            (status_document("cancelled", None), "cancelled"),
+            (not_executed_document(), "not_executed"),
+        ):
+            with self.subTest(status=status):
+                self.assertEqual(
+                    self.validate(followup_document(document, NETIF_ISSUE)),
+                    (NETIF_ISSUE, status),
+                )
+
+    def test_malformed_netif_issue_ids_are_invalid(self):
+        for value in REJECTED_ISSUE_IDS:
+            if "NETIF" not in value.upper():
+                continue
+            with self.subTest(value=value):
+                document = followup_document(issue=NETIF_ISSUE)
+                document["issueId"] = value
+                self.assert_invalid(document, "issue_id_invalid")
+
+    def test_netif_artifact_path_traversal_is_invalid(self):
+        self.make_artifact_directory("M4-NETIF-012")
+        for path in (
+            "evidence/e2e/M4-NETIF-011/../M4-NETIF-012/report.json",
+            "evidence/e2e/M4-NETIF-011/./report.json",
+            "evidence/e2e/../e2e/M4-NETIF-011/report.json",
+            "evidence/e2e/M4-NETIF-011//report.json",
+            "evidence/e2e/M4-NETIF-011/..",
+            "evidence/e2e/M4-NETIF-011",
+            "/evidence/e2e/M4-NETIF-011/report.json",
+            "evidence/e2e/M4-NETIF-011\\report.json",
+            "evidence/e2e/M4-NETIF-011/../../../etc/passwd",
+            "evidence/e2e/M4-NETIF-011-FOLLOWUP-001/../M4-NETIF-011/report.json",
+        ):
+            with self.subTest(path=path):
+                document = followup_document(issue=NETIF_ISSUE)
+                document["artifacts"][0]["path"] = path
+                self.assert_invalid(document, "artifact_path_invalid")
+
+    def test_netif_artifact_paths_of_another_issue_are_a_mismatch(self):
+        for document_issue, path_issue in (
+            (NETIF_ISSUE, "M4-NETIF-012"),
+            (NETIF_ISSUE, NETIF_FOLLOWUP_ISSUE),
+            (NETIF_FOLLOWUP_ISSUE, NETIF_ISSUE),
+            (NETIF_FOLLOWUP_ISSUE, "M4-NETIF-011-FOLLOWUP-002"),
+            (NETIF_ISSUE, "M4-011"),
+            ("M4-011", NETIF_ISSUE),
+        ):
+            with self.subTest(document_issue=document_issue, path_issue=path_issue):
+                self.make_artifact_directory(path_issue)
+                document = followup_document(issue=document_issue)
+                document["artifacts"][0]["path"] = "evidence/e2e/{0}/report.json".format(
+                    path_issue
+                )
+                self.assert_invalid(document, "artifact_path_issue_mismatch")
+
+    def test_expected_issue_accepts_netif_ids_on_the_command_line(self):
+        for issue in (NETIF_ISSUE, NETIF_FOLLOWUP_ISSUE):
+            with self.subTest(issue=issue):
+                self.result_path = self.root / "evidence/e2e" / issue / "result.json"
+                self.write_result(followup_document(issue=issue))
+                exit_code, stdout, stderr = self.run_main(
+                    [str(self.result_path), "--expected-issue", issue, "--require-passed"]
+                )
+                self.assertEqual(exit_code, 0, stderr)
+                self.assertEqual(
+                    stdout, "evidence valid: issue={0} status=passed\n".format(issue)
+                )
+                self.assertEqual(stderr, "")
+
+    def test_expected_issue_rejects_malformed_netif_ids_on_the_command_line(self):
+        self.write_result(followup_document(issue=NETIF_ISSUE))
+        for value in (
+            "M4-NETIF-11",
+            "M4-NETIF-0011",
+            "m4-netif-011",
+            "M4-NETX-011",
+            "M6-NETIF-011",
+            "M4-NETIF-011-FOLLOWUP-1",
+            "M4-NETIF-011\n",
+            "M4-NETIF-011 ",
+        ):
+            with self.subTest(value=value):
+                exit_code, stdout, stderr = self.run_main(
+                    [str(self.result_path), "--expected-issue", value]
+                )
+                self.assertEqual(exit_code, 64)
+                self.assertEqual(stdout, "")
+                self.assertEqual(stderr, "evidence validation failed: invalid_arguments\n")
+
+    def test_expected_netif_issue_does_not_match_another_result(self):
+        for document_issue, expected in (
+            (NETIF_ISSUE, NETIF_FOLLOWUP_ISSUE),
+            (NETIF_FOLLOWUP_ISSUE, NETIF_ISSUE),
+            (NETIF_ISSUE, "M4-011"),
+            (NETIF_ISSUE, "M4-NETIF-012"),
+        ):
+            with self.subTest(document_issue=document_issue, expected=expected):
+                self.write_result(followup_document(issue=document_issue))
+                exit_code, stdout, stderr = self.run_main(
+                    [str(self.result_path), "--expected-issue", expected]
+                )
+                self.assertEqual(exit_code, 65)
+                self.assertEqual(stdout, "")
+                self.assertEqual(stderr, "evidence validation failed: issue_mismatch\n")
+
+    def test_schema_accepts_netif_ids_and_their_artifact_roots(self):
+        schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+        issue_pattern = schema["properties"]["issueId"]["pattern"]
+        path_pattern = schema["$defs"]["artifact"]["properties"]["path"]["pattern"]
+        for issue in (NETIF_ISSUE, NETIF_FOLLOWUP_ISSUE):
+            with self.subTest(issue=issue):
+                self.assertIsNotNone(re.fullmatch(issue_pattern[1:-1], issue))
+                self.assertIsNotNone(
+                    re.fullmatch(
+                        path_pattern[1:-1], "evidence/e2e/{0}/report.json".format(issue)
+                    )
+                )
+
+    def schema_patterns(self):
+        schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+        issue_pattern = schema["properties"]["issueId"]["pattern"]
+        path_pattern = schema["$defs"]["artifact"]["properties"]["path"]["pattern"]
+        for pattern in (issue_pattern, path_pattern):
+            self.assertTrue(pattern.startswith("^") and pattern.endswith("$"))
+        return issue_pattern[1:-1], path_pattern[1:-1]
+
+    def test_schema_rejects_malformed_netif_ids_and_their_artifact_roots(self):
+        issue_pattern, path_pattern = self.schema_patterns()
+        netif_rejected = [value for value in REJECTED_ISSUE_IDS if "NETIF" in value.upper()]
+        self.assertGreater(len(netif_rejected), 0)
+        for value in netif_rejected:
+            with self.subTest(value=value):
+                self.assertIsNone(re.fullmatch(issue_pattern, value))
+        for directory in REJECTED_ARTIFACT_ISSUE_DIRECTORIES:
+            if "NETIF" not in directory.upper():
+                continue
+            path = "evidence/e2e/{0}/report.json".format(directory)
+            with self.subTest(path=path):
+                self.assertIsNone(re.fullmatch(path_pattern, path))
+
+    def test_schema_patterns_equal_the_validator_patterns(self):
+        issue_pattern, path_pattern = self.schema_patterns()
+        self.assertEqual(issue_pattern, validate_evidence.ISSUE_PATTERN.pattern)
+        # The schema's groups capture; the validator's do not. Nothing else may differ.
+        self.assertEqual(
+            re.sub(r"\((?!\?)", "(?:", path_pattern),
+            validate_evidence.ARTIFACT_PATH_PATTERN.pattern,
+        )
+
+    def test_schema_and_validator_agree_on_every_table_entry(self):
+        issue_pattern, path_pattern = self.schema_patterns()
+        for value in ACCEPTED_ISSUE_IDS + REJECTED_ISSUE_IDS:
+            with self.subTest(issue=value):
+                self.assertEqual(
+                    re.fullmatch(issue_pattern, value) is not None,
+                    validate_evidence.ISSUE_PATTERN.fullmatch(value) is not None,
+                )
+        for directory in ACCEPTED_ISSUE_IDS + REJECTED_ARTIFACT_ISSUE_DIRECTORIES:
+            path = "evidence/e2e/{0}/report.json".format(directory)
+            with self.subTest(path=path):
+                self.assertEqual(
+                    re.fullmatch(path_pattern, path) is not None,
+                    validate_evidence.ARTIFACT_PATH_PATTERN.fullmatch(path) is not None,
+                )
 
 
 class CaseTests(ValidatorTestCase):
