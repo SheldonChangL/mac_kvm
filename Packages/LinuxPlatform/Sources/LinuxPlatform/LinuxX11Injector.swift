@@ -498,6 +498,10 @@ package final class LinuxInjectionDrain: @unchecked Sendable {
 
   private func run() {
     // Named from the thread itself: on Linux a name set before `start()` does not reach it.
+    // And only once `start()` has returned (it holds `condition` across `worker.start()`):
+    // named earlier, Foundation sometimes drops the name, about 1 in 1,500 threads
+    // (M4-021-FOLLOWUP-001, #396).
+    condition.withLock {}
     Thread.current.name = Self.threadName
     while true {
       condition.lock()

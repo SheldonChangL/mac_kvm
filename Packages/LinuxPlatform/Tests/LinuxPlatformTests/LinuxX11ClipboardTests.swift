@@ -398,6 +398,31 @@ struct LinuxX11ClipboardX11Tests {
     }
   }
 
+  // M4-021-FOLLOWUP-001 (#396): the deinit's `requestStop()` after `stop()` wrote one 0x01
+  // byte to the already closed wake pipe. Its descriptor number had usually been reused by then
+  // (a store's file, a TLS socket, another X connection), so the byte landed there.
+  @Test("a stopped clipboard never writes to the descriptors of its closed wake pipe")
+  func noWriteAfterStop() async throws {
+    let directory = FileManager.default.temporaryDirectory
+      .appendingPathComponent("mackvm-clipboard-\(UUID().uuidString)").path
+    #expect(mkdir(directory, 0o700) == 0)
+    defer { try? FileManager.default.removeItem(atPath: directory) }
+    var clipboard: LinuxX11Clipboard? = try LinuxX11Clipboard(displayName: nil)
+    await clipboard?.stop()
+    // The lowest free numbers go to the next opens: the closed pipe's two numbers among them.
+    let files = (0..<16).map { index in
+      open(directory + "/file-\(index)", O_RDWR | O_CREAT | O_EXCL | O_CLOEXEC, 0o600)
+    }
+    defer { for file in files where file >= 0 { close(file) } }
+    #expect(files.allSatisfy { $0 >= 0 })
+    clipboard = nil
+    for file in files where file >= 0 {
+      var status = stat()
+      #expect(fstat(file, &status) == 0)
+      #expect(status.st_size == 0, "descriptor \(file) received bytes after the stop")
+    }
+  }
+
   @Test("a write is served to another application as UTF8_STRING and text/plain")
   func writeThenPeerReads() async throws {
     let peer = try X11TestPeer()
