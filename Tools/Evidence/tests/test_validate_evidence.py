@@ -123,6 +123,8 @@ REJECTED_ARTIFACT_ISSUE_DIRECTORIES = (
     "M4-NETIF-0011",
     "m4-netif-011",
     "M4-NETX-011",
+    "M1-NETIF-011",
+    "M5-NETIF-011",
     "M6-NETIF-011",
     "M4-NETIF-011-FOLLOWUP-1",
     "M4-NETIF-011-FOLLOWUP-001-FOLLOWUP-002",
@@ -902,6 +904,53 @@ class NetifIssueTests(ValidatorTestCase):
                     re.fullmatch(
                         path_pattern[1:-1], "evidence/e2e/{0}/report.json".format(issue)
                     )
+                )
+
+    def schema_patterns(self):
+        schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+        issue_pattern = schema["properties"]["issueId"]["pattern"]
+        path_pattern = schema["$defs"]["artifact"]["properties"]["path"]["pattern"]
+        for pattern in (issue_pattern, path_pattern):
+            self.assertTrue(pattern.startswith("^") and pattern.endswith("$"))
+        return issue_pattern[1:-1], path_pattern[1:-1]
+
+    def test_schema_rejects_malformed_netif_ids_and_their_artifact_roots(self):
+        issue_pattern, path_pattern = self.schema_patterns()
+        netif_rejected = [value for value in REJECTED_ISSUE_IDS if "NETIF" in value.upper()]
+        self.assertGreater(len(netif_rejected), 0)
+        for value in netif_rejected:
+            with self.subTest(value=value):
+                self.assertIsNone(re.fullmatch(issue_pattern, value))
+        for directory in REJECTED_ARTIFACT_ISSUE_DIRECTORIES:
+            if "NETIF" not in directory.upper():
+                continue
+            path = "evidence/e2e/{0}/report.json".format(directory)
+            with self.subTest(path=path):
+                self.assertIsNone(re.fullmatch(path_pattern, path))
+
+    def test_schema_patterns_equal_the_validator_patterns(self):
+        issue_pattern, path_pattern = self.schema_patterns()
+        self.assertEqual(issue_pattern, validate_evidence.ISSUE_PATTERN.pattern)
+        # The schema's groups capture; the validator's do not. Nothing else may differ.
+        self.assertEqual(
+            re.sub(r"\((?!\?)", "(?:", path_pattern),
+            validate_evidence.ARTIFACT_PATH_PATTERN.pattern,
+        )
+
+    def test_schema_and_validator_agree_on_every_table_entry(self):
+        issue_pattern, path_pattern = self.schema_patterns()
+        for value in ACCEPTED_ISSUE_IDS + REJECTED_ISSUE_IDS:
+            with self.subTest(issue=value):
+                self.assertEqual(
+                    re.fullmatch(issue_pattern, value) is not None,
+                    validate_evidence.ISSUE_PATTERN.fullmatch(value) is not None,
+                )
+        for directory in ACCEPTED_ISSUE_IDS + REJECTED_ARTIFACT_ISSUE_DIRECTORIES:
+            path = "evidence/e2e/{0}/report.json".format(directory)
+            with self.subTest(path=path):
+                self.assertEqual(
+                    re.fullmatch(path_pattern, path) is not None,
+                    validate_evidence.ARTIFACT_PATH_PATTERN.fullmatch(path) is not None,
                 )
 
 

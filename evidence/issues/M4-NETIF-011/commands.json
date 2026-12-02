@@ -16,7 +16,8 @@
       "stdout": "Ran 268 tests in 5.015s\nFAILED (failures=50, errors=15)",
       "sourceCommit": "6ded36b + uncommitted tests",
       "report": "tests/red-unittest.txt",
-      "note": "RED: new tests against the base-commit tools and schema; every failure is an M4-NETIF id being rejected"
+      "note": "RED: new tests against the base-commit tools and schema; every failure is an M4-NETIF id being rejected",
+      "durationSource": "tests/red-unittest.txt line 676 'Ran 268 tests in 5.015s' (re-read 2026-12-02 after review; the RED and GREEN runs both reported 5.015s)"
     },
     {
       "name": "green-unittest",
@@ -68,6 +69,61 @@
       "endedAt": "2026-12-02T01:11:36Z",
       "exitCode": 0,
       "stdout": "swift-format-version, swift-format-lint, swift-test-warnings-as-errors exit=0"
+    },
+    {
+      "name": "red-2-schema-issue-id",
+      "command": "python3 -I -m unittest discover -s Tools/Evidence/tests -p 'test_*.py' (single-place mutant: schema-issue-id widened to (?:M[1-5]|M[1-5]-NETIF)-, then restored with git checkout)",
+      "exitCode": 1,
+      "expectedFailure": true,
+      "stdout": "Ran 271 tests in 5.092s\nFAILED (failures=8)",
+      "report": "tests/red-2-schema-issue-id.txt",
+      "note": "Review round 1 (PR #403): proves the schema/validator consistency and reject tests catch a change to only one of the four places"
+    },
+    {
+      "name": "red-2-schema-artifact-path",
+      "command": "python3 -I -m unittest discover -s Tools/Evidence/tests -p 'test_*.py' (single-place mutant: schema-artifact-path widened to (?:M[1-5]|M[1-5]-NETIF)-, then restored with git checkout)",
+      "exitCode": 1,
+      "expectedFailure": true,
+      "stdout": "Ran 271 tests in 5.068s\nFAILED (failures=8)",
+      "report": "tests/red-2-schema-artifact-path.txt",
+      "note": "Review round 1 (PR #403): proves the schema/validator consistency and reject tests catch a change to only one of the four places"
+    },
+    {
+      "name": "red-2-validator-issue-pattern",
+      "command": "python3 -I -m unittest discover -s Tools/Evidence/tests -p 'test_*.py' (single-place mutant: validator-issue-pattern widened to (?:M[1-5]|M[1-5]-NETIF)-, then restored with git checkout)",
+      "exitCode": 1,
+      "expectedFailure": true,
+      "stdout": "Ran 271 tests in 5.055s\nFAILED (failures=11)",
+      "report": "tests/red-2-validator-issue-pattern.txt",
+      "note": "Review round 1 (PR #403): proves the schema/validator consistency and reject tests catch a change to only one of the four places"
+    },
+    {
+      "name": "red-2-validator-artifact-path",
+      "command": "python3 -I -m unittest discover -s Tools/Evidence/tests -p 'test_*.py' (single-place mutant: validator-artifact-path widened to (?:M[1-5]|M[1-5]-NETIF)-, then restored with git checkout)",
+      "exitCode": 1,
+      "expectedFailure": true,
+      "stdout": "Ran 271 tests in 5.049s\nFAILED (failures=6)",
+      "report": "tests/red-2-validator-artifact-path.txt",
+      "note": "Review round 1 (PR #403): proves the schema/validator consistency and reject tests catch a change to only one of the four places"
+    },
+    {
+      "name": "green-2-unittest",
+      "command": "python3 -I -m unittest discover -s Tools/Evidence/tests -p 'test_*.py' -v",
+      "startedAt": "2026-12-02T01:16:27Z",
+      "endedAt": "2026-12-02T01:16:33Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "Ran 271 tests in 5.069s\nOK",
+      "report": "tests/green-2-unittest.txt"
+    },
+    {
+      "name": "make-verify-2",
+      "command": "make verify REPORT=<scratch>/m4-netif-011-verify-2.json",
+      "startedAt": "2026-12-02T01:16:38Z",
+      "endedAt": "2026-12-02T01:19:39Z",
+      "exitCode": 0,
+      "expectedFailure": false,
+      "stdout": "25 gates [PASSED], report status passed (review round 1 working tree, before commit)"
     }
   ]
 }
