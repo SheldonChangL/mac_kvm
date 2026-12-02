@@ -15,3 +15,23 @@ dependency graph matches the lock: 7 packages
 LinuxPlatformTests cases under Xvfb: 242 (minimum 15)
 verify-linux OK
 pipeline exit 0
+
+Second round (review fixes: exit 137 handling, clipboard unregister before close), same script on the working tree:
+first run, while make verify ran on the host: root package tests failed (1 issue: "RED: preferred eth0 with a loopback TLS server: 3 failures, fallback, connected", LinuxClientRuntimeTests.swift:2651, a within(seconds: 5) wait; not a LinuxPlatform test)
+rerun without the host load:
+script exit 0
+== toolchain
+== system packages
+== dependency graph against the lock
+dependency graph matches the lock: 7 packages
+== build
+== root package tests
+✔ Test run with 693 tests in 68 suites passed after 6.232 seconds.
+== KVMContracts package tests
+✔ Test run with 118 tests in 2 suites passed after 0.012 seconds.
+== BarrierCompatibility package tests
+✔ Test run with 374 tests in 15 suites passed after 7.878 seconds.
+== X11 tests under Xvfb
+✔ Test run with 242 tests in 25 suites passed after 6.325 seconds.
+LinuxPlatformTests cases under Xvfb: 242 (minimum 15)
+verify-linux OK

@@ -1,3 +1,4 @@
+# Made by the first version of xvfb-pass-loop.sh, which had no X11=0 mode and did not add the "crash:" label to a failed run; the per-run lines are otherwise the same.
 run 1: pass
 run 2: pass
 run 3: pass

@@ -1,3 +1,4 @@
+# Made by the first version of xvfb-pass-loop.sh, which had no X11=0 mode and did not add the "crash:" label to a failed run; the per-run lines are otherwise the same.
 run 1: pass
 run 2: pass
 run 3: pass
@@ -88,8 +89,10 @@ run 87: pass
 run 88: pass
 run 89: pass
 run 90: pass
-run 91: FAIL (1): crash: *** Program crashed: Bad pointer dereference (free in XCloseDisplay, X11Observer.deinit) ***
-run 92: FAIL (1): crash: *** Program crashed: Aborted (malloc abort in swift_task_alloc) ***
+run 91: FAIL (1): 
+#   manual reading (not script output) of that run's log, which was not kept: "Program crashed: Bad pointer dereference"; backtrace: free in libc under XCloseDisplay in X11Observer.deinit (LinuxX11InjectorTests.swift:743)
+run 92: FAIL (1): 
+#   manual reading (not script output) of that run's log, which was not kept: "Program crashed: Aborted"; backtrace: libc abort under swift_task_alloc (StackAllocator::getSlabForAllocation)
 run 93: pass
 run 94: pass
 run 95: pass

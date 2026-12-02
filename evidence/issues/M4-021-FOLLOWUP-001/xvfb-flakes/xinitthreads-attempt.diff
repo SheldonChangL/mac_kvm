@@ -1,0 +1,153 @@
+diff --git a/Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxScreenBackendTests.swift b/Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxScreenBackendTests.swift
+index a3cd018..9f06de6 100644
+--- a/Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxScreenBackendTests.swift
++++ b/Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxScreenBackendTests.swift
+@@ -111,6 +111,7 @@
+   struct LinuxScreenBackendHeadlessTests {
+     @Test("failure: a display that cannot be opened fails with lifecycle.subsystemUnavailable")
+     func unreachableDisplay() {
++      #expect(xlibThreadsInitialized)
+       for name in [":4999", "not-a-display", "unix:/nonexistent/socket:0"] {
+         do {
+           _ = try LinuxScreenBackend(displayName: name)
+@@ -135,6 +136,7 @@
+     private var sentinel: OpaquePointer?
+ 
+     init(randr: Bool = true) throws {
++      _ = xlibThreadsInitialized
+       let process = Process()
+       process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
+       process.arguments = [
+@@ -186,6 +188,7 @@
+     private var createdModes: [String: RRMode] = [:]
+ 
+     init(displayName: String) throws {
++      _ = xlibThreadsInitialized
+       guard let display = XOpenDisplay(displayName) else { throw XvfbError() }
+       self.display = display
+       self.root = XDefaultRootWindow(display)
+@@ -291,7 +294,8 @@
+   private func openBackend(
+     _ server: PrivateXvfb, runsEventThread: Bool = true
+   ) throws -> LinuxScreenBackend {
+-    try LinuxScreenBackend(displayName: server.displayName, runsEventThread: runsEventThread)
++    _ = xlibThreadsInitialized
++    return try LinuxScreenBackend(displayName: server.displayName, runsEventThread: runsEventThread)
+   }
+ 
+   extension Result {
+@@ -308,9 +312,7 @@
+   @Suite(
+     "M4-027 Linux screen backend: X11 under Xvfb",
+     .tags(.x11), .serialized,
+-    .enabled(
+-      if: LinuxPlatformSkeleton.x11TestsEnabled(
+-        environment: ProcessInfo.processInfo.environment))
++    .enabled(if: liveX11TestsEnabled())
+   )
+   struct LinuxScreenBackendX11Tests {
+     @Test("happy path: Xvfb 1600x900 reads as origin (0, 0), 1600x900")
+diff --git a/Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxX11ClipboardTests.swift b/Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxX11ClipboardTests.swift
+index efd467c..6593d60 100644
+--- a/Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxX11ClipboardTests.swift
++++ b/Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxX11ClipboardTests.swift
+@@ -353,19 +353,13 @@ private final class X11TestPeer: @unchecked Sendable {
+   }
+ }
+ 
+-/// The test process is its own composition root: Xlib is made thread-safe once, before any
+-/// test opens a display (the peer uses its display from two threads).
+-private let xlibThreadsInitialized: Bool = XInitThreads() != 0
+-
+ /// An X server resets when its last client disconnects, and a connection opened during the
+ /// reset fails with ECONNRESET. Between two tests every connection can be closed, so the test
+ /// process holds this one open for its whole life.
+ nonisolated(unsafe) private let serverAnchor: OpaquePointer? = XOpenDisplay(nil)
+ 
+ private func x11Enabled() -> Bool {
+-  _ = xlibThreadsInitialized
+-  let enabled = LinuxPlatformSkeleton.x11TestsEnabled(
+-    environment: ProcessInfo.processInfo.environment)
++  let enabled = liveX11TestsEnabled()
+   if enabled {
+     _ = serverAnchor
+   }
+diff --git a/Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxX11InjectorTests.swift b/Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxX11InjectorTests.swift
+index 7238924..1b0d603 100644
+--- a/Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxX11InjectorTests.swift
++++ b/Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxX11InjectorTests.swift
+@@ -10,11 +10,6 @@ import Testing
+ 
+ // MARK: - Helpers
+ 
+-/// Xlib's thread support, enabled once before the first Xlib call of the test process, as the
+-/// composition root does in production (plan a.3). Suites run in parallel, and Xlib without it
+-/// is not safe to use from several threads, even on separate connections.
+-private let xlibThreadsEnabled: Bool = XInitThreads() != 0
+-
+ /// Every C-005 member for one representative payload, plus the full letter, digit, function and
+ /// punctuation domains. The switch in `expectedKeySym` is exhaustive with no `default`, so a new
+ /// catalog member fails to compile here until it is mapped.
+@@ -647,8 +642,7 @@ struct LinuxInjectionDrainTests {
+ 
+ // MARK: - Xvfb
+ 
+-private let x11Enabled = LinuxPlatformSkeleton.x11TestsEnabled(
+-  environment: ProcessInfo.processInfo.environment)
++private let x11Enabled = liveX11TestsEnabled()
+ 
+ /// A second connection with a full-screen focused window that records what it receives.
+ private final class X11Observer {
+@@ -657,7 +651,7 @@ private final class X11Observer {
+   let window: Window
+ 
+   init() throws {
+-    guard xlibThreadsEnabled, let display = XOpenDisplay(nil) else { throw ObserverError.noDisplay }
++    guard xlibThreadsInitialized, let display = XOpenDisplay(nil) else { throw ObserverError.noDisplay }
+     self.display = display
+     let screen = XDefaultScreen(display)
+     root = XRootWindow(display, screen)
+@@ -764,7 +758,7 @@ private func keyEvents(_ events: [(type: Int32, detail: UInt32)]) -> [String] {
+ struct LinuxX11InjectorXvfbTests {
+   @Test("no display is lifecycle.subsystemUnavailable")
+   func noDisplay() {
+-    #expect(xlibThreadsEnabled)
++    #expect(xlibThreadsInitialized)
+     #expect(throws: CoreError.self) {
+       _ = try LinuxX11Injector(displayName: ":4097", screen: screen1600x900)
+     }
+@@ -865,7 +859,7 @@ struct LinuxX11InjectorXvfbTests {
+     xvfb.arguments = [":\(number)", "-extension", "XTEST", "-nolisten", "tcp"]
+     xvfb.standardOutput = FileHandle.nullDevice
+     xvfb.standardError = FileHandle.nullDevice
+-    #expect(xlibThreadsEnabled)
++    #expect(xlibThreadsInitialized)
+     try xvfb.run()
+     defer {
+       // Bounded: `waitUntilExit()` can block forever on Linux Foundation.
+diff --git a/Packages/LinuxPlatform/Tests/LinuxPlatformTests/XlibTestThreads.swift b/Packages/LinuxPlatform/Tests/LinuxPlatformTests/XlibTestThreads.swift
+new file mode 100644
+index 0000000..db309c7
+--- /dev/null
++++ b/Packages/LinuxPlatform/Tests/LinuxPlatformTests/XlibTestThreads.swift
+@@ -0,0 +1,20 @@
++#if os(Linux)
++  import CX11
++  import Foundation
++  import LinuxPlatform
++
++  // M4-021-FOLLOWUP-001 (#396): the test process is its own composition root, so it calls
++  // `XInitThreads()` before its first Xlib call, as the client does in production (plan a.3).
++  // Suites run in parallel, and Xlib without it is not safe from several threads, even on
++  // separate connections. A lazy global runs it once; a concurrent first use waits for it.
++  let xlibThreadsInitialized: Bool = XInitThreads() != 0
++
++  /// The gate of every suite that talks to a live X server. It touches `xlibThreadsInitialized`
++  /// whatever the environment, and Swift Testing evaluates suite conditions while it plans the
++  /// run, before any test starts, so `XInitThreads()` runs first in every run. Each place that
++  /// opens a display touches it too.
++  func liveX11TestsEnabled() -> Bool {
++    _ = xlibThreadsInitialized
++    return LinuxPlatformSkeleton.x11TestsEnabled(environment: ProcessInfo.processInfo.environment)
++  }
++#endif

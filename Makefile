@@ -78,8 +78,9 @@ echo "== BarrierCompatibility package tests"
 swift test --package-path /work/Packages/BarrierCompatibility --scratch-path /scratch/barrier
 echo "== X11 tests under Xvfb"
 # Bounded (M4-021-FOLLOWUP-001): the pass takes seconds, so a deadlocked X11 test fails here
-# after $(LINUX_X11_PASS_LIMIT) instead of holding the job until its timeout.
-MACKVM_X11_TESTS=1 timeout -k 30 $(LINUX_X11_PASS_LIMIT) xvfb-run -a -s "-screen 0 1600x900x24 +extension RANDR" swift test --skip-build --scratch-path /scratch --filter LinuxPlatformTests --xunit-output /artifacts/ci/linux/$$ISSUE-x11-xunit.xml || { status=$$?; test $$status -ne 124 || echo "X11 tests under Xvfb did not finish within $(LINUX_X11_PASS_LIMIT): a test is hung" >&2; exit $$status; }
+# after $(LINUX_X11_PASS_LIMIT) instead of holding the job until its timeout. timeout exits 124
+# after TERM, or 137 when it had to KILL 30 s later; both mean the pass hung.
+MACKVM_X11_TESTS=1 timeout -k 30 $(LINUX_X11_PASS_LIMIT) xvfb-run -a -s "-screen 0 1600x900x24 +extension RANDR" swift test --skip-build --scratch-path /scratch --filter LinuxPlatformTests --xunit-output /artifacts/ci/linux/$$ISSUE-x11-xunit.xml || { status=$$?; case $$status in 124|137) echo "X11 tests under Xvfb did not finish within $(LINUX_X11_PASS_LIMIT) (exit $$status): a test is hung" >&2;; esac; exit $$status; }
 x11_cases=$$(grep -o '<testcase ' /artifacts/ci/linux/$$ISSUE-x11-xunit-swift-testing.xml | wc -l)
 echo "LinuxPlatformTests cases under Xvfb: $$x11_cases (minimum $(LINUX_MIN_TESTS))"
 test "$$x11_cases" -ge $(LINUX_MIN_TESTS)

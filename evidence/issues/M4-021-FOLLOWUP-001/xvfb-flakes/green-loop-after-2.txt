@@ -1,5 +1,7 @@
+# Made by the first version of xvfb-pass-loop.sh, which had no X11=0 mode and did not add the "crash:" label to a failed run; the per-run lines are otherwise the same.
 run 1: pass
-run 2: FAIL (1): crash: *** Program crashed: Aborted (malloc abort in swift_task_alloc) ***
+run 2: FAIL (1): 
+#   manual reading (not script output) of that run's log, which was not kept: "Program crashed: Aborted"; backtrace: libc abort under swift_task_alloc (StackAllocator::getSlabForAllocation)
 run 3: pass
 run 4: pass
 run 5: pass
@@ -59,7 +61,8 @@ run 58: pass
 run 59: pass
 run 60: pass
 run 61: pass
-run 62: FAIL (1): crash: *** Program crashed: Aborted (malloc abort in swift_task_alloc) ***
+run 62: FAIL (1): 
+#   manual reading (not script output) of that run's log, which was not kept: "Program crashed: Aborted"; backtrace: libc abort under swift_task_alloc (StackAllocator::getSlabForAllocation)
 run 63: pass
 run 64: pass
 run 65: pass
@@ -98,4 +101,5 @@ run 97: pass
 run 98: pass
 run 99: pass
 run 100: pass
-TOTAL after2: 98 pass, 2 fail, 0 hang, of 100 runs (total line recomputed from the run lines: the script was edited while this loop ran)
+TOTAL after2: 98 pass, 2 fail, 0 hang, of 100 runs
+#   How this TOTAL was made: the loop script was edited while this loop ran, so bash printed a syntax error instead of its TOTAL line. The run lines above are the script's own output; the TOTAL counts them by hand: `grep -c ': pass$'` = 98, `grep -c ': FAIL'` = 2, `grep -c ': HUNG'` = 0.

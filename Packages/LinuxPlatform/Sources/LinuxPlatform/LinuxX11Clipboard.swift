@@ -327,8 +327,10 @@ private final class ClipboardEngine: @unchecked Sendable {
     guard window != X.none else {
       close(fds[0])
       close(fds[1])
-      XCloseDisplay(display)
+      // Unregistered before the close: once closed, Xlib may give the same address to another
+      // display, whose registration this would remove.
       ClipboardXErrorScope.unregister(display)
+      XCloseDisplay(display)
       throw clipboardError(.lifecycle(.subsystemUnavailable))
     }
     XSelectInput(display, window, X.propertyChangeMask)
@@ -481,8 +483,10 @@ private final class ClipboardEngine: @unchecked Sendable {
       XDestroyWindow(display, window)
       XSync(display, 0)
     }
-    XCloseDisplay(display)
+    // Unregistered before the close: once closed, Xlib may give the same address to another
+    // display, whose registration this would remove.
     ClipboardXErrorScope.unregister(display)
+    XCloseDisplay(display)
     ownerChanges.finish()
     let (late, waiters) = lock.withLock { () -> ([Command], [@Sendable () -> Void]) in
       stopRequested = true
