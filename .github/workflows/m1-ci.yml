@@ -168,6 +168,9 @@ jobs:
           path: |
             artifacts/linux/mackvm-client
             artifacts/linux/mackvm-client.service
+            artifacts/linux/mackvm-client-settings
+            artifacts/linux/mackvm-client-settings.desktop
+            artifacts/linux/RUNTIME_DEPENDENCIES
             artifacts/linux/SHA256SUMS
             artifacts/linux/SOURCE_COMMIT
             artifacts/linux/BUILD_INFO

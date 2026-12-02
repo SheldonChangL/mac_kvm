@@ -1,0 +1,210 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+readonly client="$HOME/.local/bin/mackvm-client"
+readonly title="MacKVM Client Settings"
+readonly unit="mackvm-client.service"
+readonly unit_bus_path="/org/freedesktop/systemd1/unit/mackvm_2dclient_2eservice"
+readonly tab=$'\t'
+readonly settings_pattern=$'^interface=([^\n]*)\nkind=([^\n]*)\nstrict=(true|false)\nfile=(ok|missing|refused|unreadable)$'
+
+fail() {
+  printf '%s\n' "$1" >&2
+  zenity --error --title="$title" --no-markup --text="$1" >/dev/null 2>&1 || true
+  exit 1
+}
+
+valid_name() {
+  local LC_ALL=C
+  [[ $1 != auto && $1 =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]{0,14}$ ]]
+}
+
+known_kind() {
+  case $1 in wifi|wiredEthernet|loopback|other|virtual) return 0;; esac
+  return 1
+}
+
+settings_snapshot() {
+  local output
+  output=$("$client" settings show 2>/dev/null) || fail "Could not read the client settings."
+  [[ $output =~ $settings_pattern ]] || fail "The client returned an invalid settings response."
+  case ${BASH_REMATCH[4]} in
+    refused) fail "The settings file was refused because it is unsafe. Correct it before editing." ;;
+    unreadable) fail "The settings file is unreadable. Correct it before editing." ;;
+  esac
+  printf '%s\n' "$output"
+}
+
+unit_start() {
+  local started
+  systemctl --user is-active --quiet "$unit" 2>/dev/null || return 1
+  # Jammy's systemctl show formats timestamps to seconds. Read the D-Bus microseconds.
+  started=$(busctl --user get-property org.freedesktop.systemd1 "$unit_bus_path" \
+    org.freedesktop.systemd1.Service ExecMainStartTimestamp 2>/dev/null) || return 1
+  [[ $started =~ ^t\ ([1-9][0-9]{0,15})$ ]] || return 1
+  printf '%s000\n' "${BASH_REMATCH[1]}"
+}
+
+current_status() {
+  local original started modified output connection interface path
+  [[ ${XDG_RUNTIME_DIR:-} == /* ]] || return 1
+  path="$XDG_RUNTIME_DIR/mackvm-client/status"
+  started=$(unit_start) || return 1
+  original=$(LC_ALL=C stat -c '%i|%y' -- "$path" 2>/dev/null) || return 1
+  modified=$(LC_ALL=C date -u -d "${original#*|}" +%s%N 2>/dev/null) || return 1
+  [[ $started =~ ^[0-9]{1,19}$ && $modified =~ ^[0-9]{1,19}$ ]] || return 1
+  ((10#$modified >= 10#$started)) || return 1
+  output=$("$client" status 2>/dev/null) || return 1
+  # The CLI reads the record. Compare only file metadata and the running unit around that read.
+  [[ $(unit_start) == "$started" ]] || return 1
+  [[ $(LC_ALL=C stat -c '%i|%y' -- "$path" 2>/dev/null) == "$original" ]] || return 1
+  connection=${output%%$'\n'*}
+  interface=${output#*$'\n'}
+  case $connection in
+    "connection: starting"|"connection: connecting to the server"|"connection: connected"|\
+    "connection: reconnecting"|"connection: stopped") ;;
+    *) return 1 ;;
+  esac
+  case $interface in
+    "interface: automatic selection"|\
+    "interface: connecting through the chosen interface"|\
+    "interface: the chosen interface is missing; connecting automatically for this attempt"|\
+    "interface: the chosen interface failed 3 times; connecting automatically until a session established this way ends"|\
+    "interface: strict: waiting for the chosen interface"|\
+    "interface: the chosen interface cannot be applied: the kernel refused to bind to it"|\
+    "interface: interface settings refused: unsafe file"|\
+    "interface: interface settings unreadable; using automatic selection") ;;
+    *) return 1 ;;
+  esac
+  printf '%s\n%s\n' "$connection" "$interface"
+}
+
+option_list() {
+  local result
+  if result=$(zenity --list --radiolist --title="$title" --width=570 "$@"); then
+    printf '%s\n' "$result"
+  else
+    case $? in
+      1|5) return 1 ;;
+      *) return 2 ;;
+    esac
+  fi
+}
+
+command -v zenity >/dev/null || { printf '%s\n' "MacKVM Client Settings requires zenity." >&2; exit 1; }
+[[ $client == /* && -x $client ]] || fail "Install mackvm-client under .local/bin before opening settings."
+
+saved=$(settings_snapshot) || exit 1
+[[ $saved =~ $settings_pattern ]] || exit 1
+saved_name=${BASH_REMATCH[1]}
+saved_kind=${BASH_REMATCH[2]}
+saved_strict=${BASH_REMATCH[3]}
+if [[ -n $saved_name ]]; then
+  valid_name "$saved_name" || fail "The saved settings contain an invalid interface."
+elif [[ $saved_strict == true ]]; then
+  fail "The saved settings enable strict mode without an interface."
+fi
+
+catalog=$("$client" interfaces 2>/dev/null) || fail "The interface list is unavailable."
+header=$(current_status) || header="Status unknown"
+header+=$'\n\nChoose the network interface used by the MacKVM client.'
+automatic=FALSE
+[[ -n $saved_name ]] || automatic=TRUE
+rows=("$automatic" "Automatic" "—" "—" auto)
+choices=(auto)
+found_saved=false
+
+has_choice() {
+  local choice
+  for choice in "${choices[@]}"; do
+    [[ $choice != "$1" ]] || return 0
+  done
+  return 1
+}
+
+while IFS= read -r line; do
+  name=${line%%"$tab"*}
+  rest=${line#*"$tab"}
+  kind=${rest%%"$tab"*}
+  state=${rest#*"$tab"}
+  [[ $line == "$name$tab$kind$tab$state" ]] || continue
+  valid_name "$name" || continue
+  known_kind "$kind" || continue
+  case $state in up|noAddress|down|unknown) ;; *) continue ;; esac
+  has_choice "$name" && continue
+  selected=FALSE
+  if [[ $name == "$saved_name" ]]; then
+    found_saved=true
+    selected=TRUE
+    if known_kind "$saved_kind" && [[ $saved_kind != "$kind" ]]; then
+      header+=$'\n\nThe saved interface kind has changed. Confirm that this is the interface you want.'
+    fi
+  fi
+  choices+=("$name")
+  rows+=("$selected" "$name" "$kind" "$state" "$name")
+done <<< "$catalog"
+
+if [[ -n $saved_name && $found_saved == false ]]; then
+  choices+=("$saved_name")
+  rows+=(TRUE "$saved_name" "—" "Unavailable" "$saved_name")
+  header+=$'\n\nThe saved interface is currently unavailable.'
+fi
+
+# Zenity 3.42 supports --no-markup for message dialogs, not for --list.
+# The list header contains allowlisted text and the rows contain validated ASCII values.
+if selection=$(option_list --text="$header" --column=Selected --column=Interface \
+  --column=Kind --column=State --column=Value --hide-column=5 --print-column=5 -- "${rows[@]}"); then
+  :
+else
+  exit_code=$?
+  if [[ $exit_code == 1 ]]; then exit 0; fi
+  fail "Could not open the selection dialog."
+fi
+if [[ $selection != auto ]]; then valid_name "$selection" || fail "The interface selection is invalid."; fi
+has_choice "$selection" || fail "The selected interface is unavailable."
+
+set_args=(settings set-interface)
+if [[ $selection != auto ]]; then
+  strict=FALSE
+  fallback=TRUE
+  if [[ $selection == "$saved_name" && $saved_strict == true ]]; then
+    strict=TRUE
+    fallback=FALSE
+  fi
+  if mode=$(option_list --text="Choose what happens if the selected interface cannot connect." \
+    --column=Selected --column=Mode --column=Value --hide-column=3 --print-column=3 -- \
+    "$strict" "Strict mode (wait)" strict "$fallback" "Allow automatic fallback" fallback); then
+    :
+  else
+    exit_code=$?
+    if [[ $exit_code == 1 ]]; then exit 0; fi
+    fail "Could not open the selection dialog."
+  fi
+  case $mode in
+    strict) set_args+=(--strict) ;;
+    fallback) ;;
+    *) fail "The connection mode selection is invalid." ;;
+  esac
+fi
+set_args+=(-- "$selection")
+
+# Avoid replacing a changed or newly refused file after the dialogs have been open.
+latest=$(settings_snapshot) || exit 1
+[[ $latest == "$saved" ]] || fail "The settings changed while this window was open. Reopen settings to review them."
+"$client" "${set_args[@]}" >/dev/null 2>&1 || fail "Could not save the client settings."
+
+if zenity --question --title="$title" --no-markup --default-cancel \
+  --text="Settings saved. Restart the running MacKVM client now to apply them?" \
+  --ok-label="Restart client" --cancel-label="Apply on next start" >/dev/null; then
+  systemctl --user try-restart "$unit" >/dev/null 2>&1 \
+    || fail "Settings saved, but the MacKVM client could not be restarted."
+else
+  confirm_exit=$?
+  case $confirm_exit in
+    1|5)
+      zenity --info --title="$title" --no-markup \
+        --text="The saved settings will apply the next time the client starts." >/dev/null
+      ;;
+    *) fail "Settings saved, but the restart confirmation could not open." ;;
+  esac
+fi

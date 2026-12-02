@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=MacKVM Client Settings
+Comment=Choose the network interface for the MacKVM client
+Exec=/usr/local/bin/mackvm-client-settings
+TryExec=/usr/local/bin/mackvm-client-settings
+Icon=preferences-system-network
+Terminal=false
+Categories=Settings;

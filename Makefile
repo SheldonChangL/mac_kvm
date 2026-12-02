@@ -96,7 +96,7 @@ verify-linux:
 
 # M4-020-FOLLOWUP-001: the release binary for the owner's Ubuntu 22.04 x86_64 PC, built in the
 # pinned image with the static Swift standard library (docs/platform/linux/M4-020-FOLLOWUP-001-linux-client-app.md).
-# Writes artifacts/linux/mackvm-client, the systemd user unit, SOURCE_COMMIT and SHA256SUMS.
+# Writes the client, user unit, settings launcher, desktop entry, dependency list and checksums.
 # Not stripped (M4-035). CI (m1-ci.yml, dist-linux-x86_64) runs this same target on an x86_64
 # runner, where linux/amd64 is native, and uploads the files (M4-036-FOLLOWUP-002).
 define DIST_LINUX_SCRIPT
@@ -105,18 +105,25 @@ swift --version 2>&1
 echo "source commit: $$SOURCE_COMMIT"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
-apt-get install -y -qq --no-install-recommends libx11-dev libxtst-dev libxrandr-dev libxfixes-dev >/dev/null
+apt-get install -y -qq --no-install-recommends libx11-dev libxtst-dev libxrandr-dev libxfixes-dev \
+  desktop-file-utils python3 >/dev/null
 mkdir -p /work /artifacts/linux
 tar -C /src --exclude=./.build --exclude=./.build-linux --exclude=./artifacts --exclude=./.git -cf - . | tar -C /work -xf -
 cd /work
+python3 -m unittest discover -s Tools/LinuxClientSettings/tests -p 'test_*.py' -v
+desktop-file-validate Apps/Linux/settings/mackvm-client-settings.desktop
 swift build -c release --static-swift-stdlib --product mackvm-client --scratch-path /scratch/release
 bin=$$(swift build -c release --static-swift-stdlib --product mackvm-client --scratch-path /scratch/release --show-bin-path)
-rm -f /artifacts/linux/mackvm-client /artifacts/linux/mackvm-client.service /artifacts/linux/SOURCE_COMMIT /artifacts/linux/SHA256SUMS
-cp "$$bin/mackvm-client" /artifacts/linux/mackvm-client
-cp Apps/Linux/systemd/mackvm-client.service /artifacts/linux/mackvm-client.service
+rm -f /artifacts/linux/{mackvm-client,mackvm-client.service,mackvm-client-settings,mackvm-client-settings.desktop,RUNTIME_DEPENDENCIES,SOURCE_COMMIT,SHA256SUMS}
+install -m 0755 "$$bin/mackvm-client" /artifacts/linux/mackvm-client
+install -m 0644 Apps/Linux/systemd/mackvm-client.service /artifacts/linux/mackvm-client.service
+install -m 0755 Apps/Linux/settings/mackvm-client-settings /artifacts/linux/mackvm-client-settings
+install -m 0644 Apps/Linux/settings/mackvm-client-settings.desktop /artifacts/linux/mackvm-client-settings.desktop
+printf '%s\n' "bash coreutils libx11-6 libxtst6 libxrandr2 libxfixes3 systemd zenity" > /artifacts/linux/RUNTIME_DEPENDENCIES
 printf '%s\n' "$$SOURCE_COMMIT" > /artifacts/linux/SOURCE_COMMIT
 cd /artifacts/linux
-sha256sum mackvm-client mackvm-client.service SOURCE_COMMIT > SHA256SUMS
+sha256sum mackvm-client mackvm-client.service mackvm-client-settings mackvm-client-settings.desktop \
+  RUNTIME_DEPENDENCIES SOURCE_COMMIT > SHA256SUMS
 cat SHA256SUMS
 echo "dist-linux OK"
 endef
