@@ -1,0 +1,678 @@
+.........................................................................................................................FFE.E................................................................................................................................
+======================================================================
+ERROR: test_accepted_issue_ids (test_run_e2e.IssueIdFormTests) (issue='M4-NETIF-010')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_run_e2e.py", line 305, in test_accepted_issue_ids
+    self.assertEqual(run_e2e.validate_issue(issue), issue)
+  File "<repo>/Tools/Evidence/run_e2e.py", line 192, in validate_issue
+    raise RunnerError("invalid_issue", EXIT_USAGE)
+run_e2e_under_test.RunnerError: invalid_issue
+
+======================================================================
+ERROR: test_accepted_issue_ids (test_run_e2e.IssueIdFormTests) (issue='M4-NETIF-011')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_run_e2e.py", line 305, in test_accepted_issue_ids
+    self.assertEqual(run_e2e.validate_issue(issue), issue)
+  File "<repo>/Tools/Evidence/run_e2e.py", line 192, in validate_issue
+    raise RunnerError("invalid_issue", EXIT_USAGE)
+run_e2e_under_test.RunnerError: invalid_issue
+
+======================================================================
+ERROR: test_accepted_issue_ids (test_run_e2e.IssueIdFormTests) (issue='M4-NETIF-000')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_run_e2e.py", line 305, in test_accepted_issue_ids
+    self.assertEqual(run_e2e.validate_issue(issue), issue)
+  File "<repo>/Tools/Evidence/run_e2e.py", line 192, in validate_issue
+    raise RunnerError("invalid_issue", EXIT_USAGE)
+run_e2e_under_test.RunnerError: invalid_issue
+
+======================================================================
+ERROR: test_accepted_issue_ids (test_run_e2e.IssueIdFormTests) (issue='M4-NETIF-999')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_run_e2e.py", line 305, in test_accepted_issue_ids
+    self.assertEqual(run_e2e.validate_issue(issue), issue)
+  File "<repo>/Tools/Evidence/run_e2e.py", line 192, in validate_issue
+    raise RunnerError("invalid_issue", EXIT_USAGE)
+run_e2e_under_test.RunnerError: invalid_issue
+
+======================================================================
+ERROR: test_accepted_issue_ids (test_run_e2e.IssueIdFormTests) (issue='M4-NETIF-011-FOLLOWUP-001')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_run_e2e.py", line 305, in test_accepted_issue_ids
+    self.assertEqual(run_e2e.validate_issue(issue), issue)
+  File "<repo>/Tools/Evidence/run_e2e.py", line 192, in validate_issue
+    raise RunnerError("invalid_issue", EXIT_USAGE)
+run_e2e_under_test.RunnerError: invalid_issue
+
+======================================================================
+ERROR: test_accepted_issue_ids (test_run_e2e.IssueIdFormTests) (issue='M4-NETIF-999-FOLLOWUP-000')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_run_e2e.py", line 305, in test_accepted_issue_ids
+    self.assertEqual(run_e2e.validate_issue(issue), issue)
+  File "<repo>/Tools/Evidence/run_e2e.py", line 192, in validate_issue
+    raise RunnerError("invalid_issue", EXIT_USAGE)
+run_e2e_under_test.RunnerError: invalid_issue
+
+======================================================================
+ERROR: test_netif_base_issue_does_not_select_its_followup_script (test_run_e2e.NetifScriptResolutionTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_run_e2e.py", line 894, in test_netif_base_issue_does_not_select_its_followup_script
+    self.assert_resolves(NETIF_FOLLOWUP_ISSUE, followup_name)
+  File "<repo>/Tools/Evidence/tests/test_run_e2e.py", line 838, in assert_resolves
+    self.assertEqual(self.resolve(issue), Path("Tests/SystemTests/Scripts") / name)
+  File "<repo>/Tools/Evidence/tests/test_run_e2e.py", line 835, in resolve
+    return run_e2e.resolve_script(issue, self.root)
+  File "<repo>/Tools/Evidence/run_e2e.py", line 241, in resolve_script
+    raise RunnerError("script_name_invalid", EXIT_DATA)
+run_e2e_under_test.RunnerError: script_name_invalid
+
+======================================================================
+ERROR: test_netif_issue_resolves_its_own_script (test_run_e2e.NetifScriptResolutionTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_run_e2e.py", line 848, in test_netif_issue_resolves_its_own_script
+    self.assertEqual(self.resolve(NETIF_ISSUE), Path(NETIF_SCRIPT_RELATIVE))
+  File "<repo>/Tools/Evidence/tests/test_run_e2e.py", line 835, in resolve
+    return run_e2e.resolve_script(issue, self.root)
+  File "<repo>/Tools/Evidence/run_e2e.py", line 241, in resolve_script
+    raise RunnerError("script_name_invalid", EXIT_DATA)
+run_e2e_under_test.RunnerError: script_name_invalid
+
+======================================================================
+ERROR: test_netif_script_name_stays_well_formed (test_run_e2e.NetifScriptResolutionTests) (name='M4-NETIF-010-aaaaaaaaaaaaaaaaaaaaaaaaaaa', length=144)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_run_e2e.py", line 864, in test_netif_script_name_stays_well_formed
+    self.assert_resolves(NETIF_ISSUE, name)
+  File "<repo>/Tools/Evidence/tests/test_run_e2e.py", line 838, in assert_resolves
+    self.assertEqual(self.resolve(issue), Path("Tests/SystemTests/Scripts") / name)
+  File "<repo>/Tools/Evidence/tests/test_run_e2e.py", line 835, in resolve
+    return run_e2e.resolve_script(issue, self.root)
+  File "<repo>/Tools/Evidence/run_e2e.py", line 241, in resolve_script
+    raise RunnerError("script_name_invalid", EXIT_DATA)
+run_e2e_under_test.RunnerError: script_name_invalid
+
+======================================================================
+ERROR: test_every_status_is_valid_for_a_netif_issue (test_validate_evidence.NetifIssueTests) (status='failed')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 795, in test_every_status_is_valid_for_a_netif_issue
+    self.validate(followup_document(document, NETIF_ISSUE)),
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 254, in validate
+    return validate_evidence.validate_result_file(
+  File "<repo>/Tools/Evidence/validate_evidence.py", line 531, in validate_result_file
+    issue_id, status = validate_document(document, root, relative)
+  File "<repo>/Tools/Evidence/validate_evidence.py", line 495, in validate_document
+    raise ValidationError("issue_id_invalid")
+validate_evidence_under_test.ValidationError: issue_id_invalid
+
+======================================================================
+ERROR: test_every_status_is_valid_for_a_netif_issue (test_validate_evidence.NetifIssueTests) (status='timed_out')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 795, in test_every_status_is_valid_for_a_netif_issue
+    self.validate(followup_document(document, NETIF_ISSUE)),
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 254, in validate
+    return validate_evidence.validate_result_file(
+  File "<repo>/Tools/Evidence/validate_evidence.py", line 531, in validate_result_file
+    issue_id, status = validate_document(document, root, relative)
+  File "<repo>/Tools/Evidence/validate_evidence.py", line 495, in validate_document
+    raise ValidationError("issue_id_invalid")
+validate_evidence_under_test.ValidationError: issue_id_invalid
+
+======================================================================
+ERROR: test_every_status_is_valid_for_a_netif_issue (test_validate_evidence.NetifIssueTests) (status='cancelled')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 795, in test_every_status_is_valid_for_a_netif_issue
+    self.validate(followup_document(document, NETIF_ISSUE)),
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 254, in validate
+    return validate_evidence.validate_result_file(
+  File "<repo>/Tools/Evidence/validate_evidence.py", line 531, in validate_result_file
+    issue_id, status = validate_document(document, root, relative)
+  File "<repo>/Tools/Evidence/validate_evidence.py", line 495, in validate_document
+    raise ValidationError("issue_id_invalid")
+validate_evidence_under_test.ValidationError: issue_id_invalid
+
+======================================================================
+ERROR: test_every_status_is_valid_for_a_netif_issue (test_validate_evidence.NetifIssueTests) (status='not_executed')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 795, in test_every_status_is_valid_for_a_netif_issue
+    self.validate(followup_document(document, NETIF_ISSUE)),
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 254, in validate
+    return validate_evidence.validate_result_file(
+  File "<repo>/Tools/Evidence/validate_evidence.py", line 531, in validate_result_file
+    issue_id, status = validate_document(document, root, relative)
+  File "<repo>/Tools/Evidence/validate_evidence.py", line 495, in validate_document
+    raise ValidationError("issue_id_invalid")
+validate_evidence_under_test.ValidationError: issue_id_invalid
+
+======================================================================
+ERROR: test_netif_result_with_its_own_artifact_is_valid (test_validate_evidence.NetifIssueTests) (issue='M4-NETIF-011')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 783, in test_netif_result_with_its_own_artifact_is_valid
+    self.assertEqual(self.validate(document), (issue, "passed"))
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 254, in validate
+    return validate_evidence.validate_result_file(
+  File "<repo>/Tools/Evidence/validate_evidence.py", line 531, in validate_result_file
+    issue_id, status = validate_document(document, root, relative)
+  File "<repo>/Tools/Evidence/validate_evidence.py", line 495, in validate_document
+    raise ValidationError("issue_id_invalid")
+validate_evidence_under_test.ValidationError: issue_id_invalid
+
+======================================================================
+ERROR: test_netif_result_with_its_own_artifact_is_valid (test_validate_evidence.NetifIssueTests) (issue='M4-NETIF-011-FOLLOWUP-001')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 783, in test_netif_result_with_its_own_artifact_is_valid
+    self.assertEqual(self.validate(document), (issue, "passed"))
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 254, in validate
+    return validate_evidence.validate_result_file(
+  File "<repo>/Tools/Evidence/validate_evidence.py", line 531, in validate_result_file
+    issue_id, status = validate_document(document, root, relative)
+  File "<repo>/Tools/Evidence/validate_evidence.py", line 495, in validate_document
+    raise ValidationError("issue_id_invalid")
+validate_evidence_under_test.ValidationError: issue_id_invalid
+
+======================================================================
+FAIL: test_netif_issue_rejects_a_result_for_another_issue (test_run_e2e.NetifExecutionTests) (other='M4-010')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_run_e2e.py", line 997, in test_netif_issue_rejects_a_result_for_another_issue
+    self.assertEqual(exit_code, 65)
+AssertionError: 64 != 65
+
+======================================================================
+FAIL: test_netif_issue_rejects_a_result_for_another_issue (test_run_e2e.NetifExecutionTests) (other='M4-NETIF-010-FOLLOWUP-001')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_run_e2e.py", line 997, in test_netif_issue_rejects_a_result_for_another_issue
+    self.assertEqual(exit_code, 65)
+AssertionError: 64 != 65
+
+======================================================================
+FAIL: test_netif_issue_rejects_a_result_for_another_issue (test_run_e2e.NetifExecutionTests) (other='M4-NETIF-011')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_run_e2e.py", line 997, in test_netif_issue_rejects_a_result_for_another_issue
+    self.assertEqual(exit_code, 65)
+AssertionError: 64 != 65
+
+======================================================================
+FAIL: test_netif_issue_runs_its_script_and_gates_its_result (test_run_e2e.NetifExecutionTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_run_e2e.py", line 928, in test_netif_issue_runs_its_script_and_gates_its_result
+    self.assertEqual(exit_code, 0, stderr)
+AssertionError: 64 != 0 : e2e error: invalid_issue
+
+
+======================================================================
+FAIL: test_netif_result_may_list_artifacts_under_its_own_directory (test_run_e2e.NetifExecutionTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_run_e2e.py", line 959, in test_netif_result_may_list_artifacts_under_its_own_directory
+    self.assertEqual(exit_code, 0, stderr)
+AssertionError: 64 != 0 : e2e error: invalid_issue
+
+
+======================================================================
+FAIL: test_netif_result_may_not_list_artifacts_of_another_issue (test_run_e2e.NetifExecutionTests) (other='M4-010')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_run_e2e.py", line 987, in test_netif_result_may_not_list_artifacts_of_another_issue
+    self.assertEqual(exit_code, 65)
+AssertionError: 64 != 65
+
+======================================================================
+FAIL: test_netif_result_may_not_list_artifacts_of_another_issue (test_run_e2e.NetifExecutionTests) (other='M4-NETIF-011')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_run_e2e.py", line 987, in test_netif_result_may_not_list_artifacts_of_another_issue
+    self.assertEqual(exit_code, 65)
+AssertionError: 64 != 65
+
+======================================================================
+FAIL: test_netif_result_may_not_list_artifacts_of_another_issue (test_run_e2e.NetifExecutionTests) (other='M4-NETIF-010-FOLLOWUP-001')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_run_e2e.py", line 987, in test_netif_result_may_not_list_artifacts_of_another_issue
+    self.assertEqual(exit_code, 65)
+AssertionError: 64 != 65
+
+======================================================================
+FAIL: test_accepted_issue_ids (test_validate_evidence.FollowupIssueTests) (issue='M4-NETIF-011')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 1237, in test_accepted_issue_ids
+    self.assertIsNotNone(validate_evidence.ISSUE_PATTERN.fullmatch(issue))
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_accepted_issue_ids (test_validate_evidence.FollowupIssueTests) (issue='M4-NETIF-010')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 1237, in test_accepted_issue_ids
+    self.assertIsNotNone(validate_evidence.ISSUE_PATTERN.fullmatch(issue))
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_accepted_issue_ids (test_validate_evidence.FollowupIssueTests) (issue='M4-NETIF-000')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 1237, in test_accepted_issue_ids
+    self.assertIsNotNone(validate_evidence.ISSUE_PATTERN.fullmatch(issue))
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_accepted_issue_ids (test_validate_evidence.FollowupIssueTests) (issue='M4-NETIF-999')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 1237, in test_accepted_issue_ids
+    self.assertIsNotNone(validate_evidence.ISSUE_PATTERN.fullmatch(issue))
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_accepted_issue_ids (test_validate_evidence.FollowupIssueTests) (issue='M4-NETIF-011-FOLLOWUP-001')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 1237, in test_accepted_issue_ids
+    self.assertIsNotNone(validate_evidence.ISSUE_PATTERN.fullmatch(issue))
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_accepted_issue_ids (test_validate_evidence.FollowupIssueTests) (issue='M4-NETIF-999-FOLLOWUP-000')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 1237, in test_accepted_issue_ids
+    self.assertIsNotNone(validate_evidence.ISSUE_PATTERN.fullmatch(issue))
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_expected_issue_accepts_netif_ids_on_the_command_line (test_validate_evidence.NetifIssueTests) (issue='M4-NETIF-011')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 852, in test_expected_issue_accepts_netif_ids_on_the_command_line
+    self.assertEqual(exit_code, 0, stderr)
+AssertionError: 64 != 0 : evidence validation failed: invalid_arguments
+
+
+======================================================================
+FAIL: test_expected_issue_accepts_netif_ids_on_the_command_line (test_validate_evidence.NetifIssueTests) (issue='M4-NETIF-011-FOLLOWUP-001')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 852, in test_expected_issue_accepts_netif_ids_on_the_command_line
+    self.assertEqual(exit_code, 0, stderr)
+AssertionError: 64 != 0 : evidence validation failed: invalid_arguments
+
+
+======================================================================
+FAIL: test_expected_netif_issue_does_not_match_another_result (test_validate_evidence.NetifIssueTests) (document_issue='M4-NETIF-011', expected='M4-NETIF-011-FOLLOWUP-001')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 890, in test_expected_netif_issue_does_not_match_another_result
+    self.assertEqual(exit_code, 65)
+AssertionError: 64 != 65
+
+======================================================================
+FAIL: test_expected_netif_issue_does_not_match_another_result (test_validate_evidence.NetifIssueTests) (document_issue='M4-NETIF-011-FOLLOWUP-001', expected='M4-NETIF-011')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 890, in test_expected_netif_issue_does_not_match_another_result
+    self.assertEqual(exit_code, 65)
+AssertionError: 64 != 65
+
+======================================================================
+FAIL: test_expected_netif_issue_does_not_match_another_result (test_validate_evidence.NetifIssueTests) (document_issue='M4-NETIF-011', expected='M4-011')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 892, in test_expected_netif_issue_does_not_match_another_result
+    self.assertEqual(stderr, "evidence validation failed: issue_mismatch\n")
+AssertionError: 'evidence validation failed: issue_id_invalid\n' != 'evidence validation failed: issue_mismatch\n'
+- evidence validation failed: issue_id_invalid
+?                                    ^^^^^ ^^^
++ evidence validation failed: issue_mismatch
+?                                   + ^^ ^^^
+
+
+======================================================================
+FAIL: test_expected_netif_issue_does_not_match_another_result (test_validate_evidence.NetifIssueTests) (document_issue='M4-NETIF-011', expected='M4-NETIF-012')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 890, in test_expected_netif_issue_does_not_match_another_result
+    self.assertEqual(exit_code, 65)
+AssertionError: 64 != 65
+
+======================================================================
+FAIL: test_netif_artifact_path_traversal_is_invalid (test_validate_evidence.NetifIssueTests) (path='evidence/e2e/M4-NETIF-011/../M4-NETIF-012/report.json')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 825, in test_netif_artifact_path_traversal_is_invalid
+    self.assert_invalid(document, "artifact_path_invalid")
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 261, in assert_invalid
+    self.assertEqual(context.exception.code, code)
+AssertionError: 'issue_id_invalid' != 'artifact_path_invalid'
+- issue_id_invalid
++ artifact_path_invalid
+
+
+======================================================================
+FAIL: test_netif_artifact_path_traversal_is_invalid (test_validate_evidence.NetifIssueTests) (path='evidence/e2e/M4-NETIF-011/./report.json')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 825, in test_netif_artifact_path_traversal_is_invalid
+    self.assert_invalid(document, "artifact_path_invalid")
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 261, in assert_invalid
+    self.assertEqual(context.exception.code, code)
+AssertionError: 'issue_id_invalid' != 'artifact_path_invalid'
+- issue_id_invalid
++ artifact_path_invalid
+
+
+======================================================================
+FAIL: test_netif_artifact_path_traversal_is_invalid (test_validate_evidence.NetifIssueTests) (path='evidence/e2e/../e2e/M4-NETIF-011/report.json')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 825, in test_netif_artifact_path_traversal_is_invalid
+    self.assert_invalid(document, "artifact_path_invalid")
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 261, in assert_invalid
+    self.assertEqual(context.exception.code, code)
+AssertionError: 'issue_id_invalid' != 'artifact_path_invalid'
+- issue_id_invalid
++ artifact_path_invalid
+
+
+======================================================================
+FAIL: test_netif_artifact_path_traversal_is_invalid (test_validate_evidence.NetifIssueTests) (path='evidence/e2e/M4-NETIF-011//report.json')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 825, in test_netif_artifact_path_traversal_is_invalid
+    self.assert_invalid(document, "artifact_path_invalid")
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 261, in assert_invalid
+    self.assertEqual(context.exception.code, code)
+AssertionError: 'issue_id_invalid' != 'artifact_path_invalid'
+- issue_id_invalid
++ artifact_path_invalid
+
+
+======================================================================
+FAIL: test_netif_artifact_path_traversal_is_invalid (test_validate_evidence.NetifIssueTests) (path='evidence/e2e/M4-NETIF-011/..')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 825, in test_netif_artifact_path_traversal_is_invalid
+    self.assert_invalid(document, "artifact_path_invalid")
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 261, in assert_invalid
+    self.assertEqual(context.exception.code, code)
+AssertionError: 'issue_id_invalid' != 'artifact_path_invalid'
+- issue_id_invalid
++ artifact_path_invalid
+
+
+======================================================================
+FAIL: test_netif_artifact_path_traversal_is_invalid (test_validate_evidence.NetifIssueTests) (path='evidence/e2e/M4-NETIF-011')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 825, in test_netif_artifact_path_traversal_is_invalid
+    self.assert_invalid(document, "artifact_path_invalid")
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 261, in assert_invalid
+    self.assertEqual(context.exception.code, code)
+AssertionError: 'issue_id_invalid' != 'artifact_path_invalid'
+- issue_id_invalid
++ artifact_path_invalid
+
+
+======================================================================
+FAIL: test_netif_artifact_path_traversal_is_invalid (test_validate_evidence.NetifIssueTests) (path='/evidence/e2e/M4-NETIF-011/report.json')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 825, in test_netif_artifact_path_traversal_is_invalid
+    self.assert_invalid(document, "artifact_path_invalid")
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 261, in assert_invalid
+    self.assertEqual(context.exception.code, code)
+AssertionError: 'issue_id_invalid' != 'artifact_path_invalid'
+- issue_id_invalid
++ artifact_path_invalid
+
+
+======================================================================
+FAIL: test_netif_artifact_path_traversal_is_invalid (test_validate_evidence.NetifIssueTests) (path='evidence/e2e/M4-NETIF-011\\report.json')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 825, in test_netif_artifact_path_traversal_is_invalid
+    self.assert_invalid(document, "artifact_path_invalid")
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 261, in assert_invalid
+    self.assertEqual(context.exception.code, code)
+AssertionError: 'issue_id_invalid' != 'artifact_path_invalid'
+- issue_id_invalid
++ artifact_path_invalid
+
+
+======================================================================
+FAIL: test_netif_artifact_path_traversal_is_invalid (test_validate_evidence.NetifIssueTests) (path='evidence/e2e/M4-NETIF-011/../../../etc/passwd')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 825, in test_netif_artifact_path_traversal_is_invalid
+    self.assert_invalid(document, "artifact_path_invalid")
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 261, in assert_invalid
+    self.assertEqual(context.exception.code, code)
+AssertionError: 'issue_id_invalid' != 'artifact_path_invalid'
+- issue_id_invalid
++ artifact_path_invalid
+
+
+======================================================================
+FAIL: test_netif_artifact_path_traversal_is_invalid (test_validate_evidence.NetifIssueTests) (path='evidence/e2e/M4-NETIF-011-FOLLOWUP-001/../M4-NETIF-011/report.json')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 825, in test_netif_artifact_path_traversal_is_invalid
+    self.assert_invalid(document, "artifact_path_invalid")
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 261, in assert_invalid
+    self.assertEqual(context.exception.code, code)
+AssertionError: 'issue_id_invalid' != 'artifact_path_invalid'
+- issue_id_invalid
++ artifact_path_invalid
+
+
+======================================================================
+FAIL: test_netif_artifact_paths_of_another_issue_are_a_mismatch (test_validate_evidence.NetifIssueTests) (document_issue='M4-NETIF-011', path_issue='M4-NETIF-012')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 842, in test_netif_artifact_paths_of_another_issue_are_a_mismatch
+    self.assert_invalid(document, "artifact_path_issue_mismatch")
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 261, in assert_invalid
+    self.assertEqual(context.exception.code, code)
+AssertionError: 'issue_id_invalid' != 'artifact_path_issue_mismatch'
+- issue_id_invalid
++ artifact_path_issue_mismatch
+
+
+======================================================================
+FAIL: test_netif_artifact_paths_of_another_issue_are_a_mismatch (test_validate_evidence.NetifIssueTests) (document_issue='M4-NETIF-011', path_issue='M4-NETIF-011-FOLLOWUP-001')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 842, in test_netif_artifact_paths_of_another_issue_are_a_mismatch
+    self.assert_invalid(document, "artifact_path_issue_mismatch")
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 261, in assert_invalid
+    self.assertEqual(context.exception.code, code)
+AssertionError: 'issue_id_invalid' != 'artifact_path_issue_mismatch'
+- issue_id_invalid
++ artifact_path_issue_mismatch
+
+
+======================================================================
+FAIL: test_netif_artifact_paths_of_another_issue_are_a_mismatch (test_validate_evidence.NetifIssueTests) (document_issue='M4-NETIF-011-FOLLOWUP-001', path_issue='M4-NETIF-011')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 842, in test_netif_artifact_paths_of_another_issue_are_a_mismatch
+    self.assert_invalid(document, "artifact_path_issue_mismatch")
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 261, in assert_invalid
+    self.assertEqual(context.exception.code, code)
+AssertionError: 'issue_id_invalid' != 'artifact_path_issue_mismatch'
+- issue_id_invalid
++ artifact_path_issue_mismatch
+
+
+======================================================================
+FAIL: test_netif_artifact_paths_of_another_issue_are_a_mismatch (test_validate_evidence.NetifIssueTests) (document_issue='M4-NETIF-011-FOLLOWUP-001', path_issue='M4-NETIF-011-FOLLOWUP-002')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 842, in test_netif_artifact_paths_of_another_issue_are_a_mismatch
+    self.assert_invalid(document, "artifact_path_issue_mismatch")
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 261, in assert_invalid
+    self.assertEqual(context.exception.code, code)
+AssertionError: 'issue_id_invalid' != 'artifact_path_issue_mismatch'
+- issue_id_invalid
++ artifact_path_issue_mismatch
+
+
+======================================================================
+FAIL: test_netif_artifact_paths_of_another_issue_are_a_mismatch (test_validate_evidence.NetifIssueTests) (document_issue='M4-NETIF-011', path_issue='M4-011')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 842, in test_netif_artifact_paths_of_another_issue_are_a_mismatch
+    self.assert_invalid(document, "artifact_path_issue_mismatch")
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 261, in assert_invalid
+    self.assertEqual(context.exception.code, code)
+AssertionError: 'issue_id_invalid' != 'artifact_path_issue_mismatch'
+- issue_id_invalid
++ artifact_path_issue_mismatch
+
+
+======================================================================
+FAIL: test_netif_artifact_paths_of_another_issue_are_a_mismatch (test_validate_evidence.NetifIssueTests) (document_issue='M4-011', path_issue='M4-NETIF-011')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 842, in test_netif_artifact_paths_of_another_issue_are_a_mismatch
+    self.assert_invalid(document, "artifact_path_issue_mismatch")
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 261, in assert_invalid
+    self.assertEqual(context.exception.code, code)
+AssertionError: 'artifact_path_invalid' != 'artifact_path_issue_mismatch'
+- artifact_path_invalid
++ artifact_path_issue_mismatch
+
+
+======================================================================
+FAIL: test_schema_accepts_netif_ids_and_their_artifact_roots (test_validate_evidence.NetifIssueTests) (issue='M4-NETIF-011')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 900, in test_schema_accepts_netif_ids_and_their_artifact_roots
+    self.assertIsNotNone(re.fullmatch(issue_pattern[1:-1], issue))
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_schema_accepts_netif_ids_and_their_artifact_roots (test_validate_evidence.NetifIssueTests) (issue='M4-NETIF-011-FOLLOWUP-001')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 900, in test_schema_accepts_netif_ids_and_their_artifact_roots
+    self.assertIsNotNone(re.fullmatch(issue_pattern[1:-1], issue))
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_schema_artifact_path_pattern_accepts_exactly_the_followup_roots (test_validate_evidence.SchemaContractTests) (path='evidence/e2e/M4-NETIF-011/report.json')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 1439, in test_schema_artifact_path_pattern_accepts_exactly_the_followup_roots
+    self.assertTrue(self.schema_pattern_matches(pattern, path))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_schema_artifact_path_pattern_accepts_exactly_the_followup_roots (test_validate_evidence.SchemaContractTests) (path='evidence/e2e/M4-NETIF-010/report.json')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 1439, in test_schema_artifact_path_pattern_accepts_exactly_the_followup_roots
+    self.assertTrue(self.schema_pattern_matches(pattern, path))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_schema_artifact_path_pattern_accepts_exactly_the_followup_roots (test_validate_evidence.SchemaContractTests) (path='evidence/e2e/M4-NETIF-000/report.json')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 1439, in test_schema_artifact_path_pattern_accepts_exactly_the_followup_roots
+    self.assertTrue(self.schema_pattern_matches(pattern, path))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_schema_artifact_path_pattern_accepts_exactly_the_followup_roots (test_validate_evidence.SchemaContractTests) (path='evidence/e2e/M4-NETIF-999/report.json')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 1439, in test_schema_artifact_path_pattern_accepts_exactly_the_followup_roots
+    self.assertTrue(self.schema_pattern_matches(pattern, path))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_schema_artifact_path_pattern_accepts_exactly_the_followup_roots (test_validate_evidence.SchemaContractTests) (path='evidence/e2e/M4-NETIF-011-FOLLOWUP-001/report.json')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 1439, in test_schema_artifact_path_pattern_accepts_exactly_the_followup_roots
+    self.assertTrue(self.schema_pattern_matches(pattern, path))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_schema_artifact_path_pattern_accepts_exactly_the_followup_roots (test_validate_evidence.SchemaContractTests) (path='evidence/e2e/M4-NETIF-999-FOLLOWUP-000/report.json')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 1439, in test_schema_artifact_path_pattern_accepts_exactly_the_followup_roots
+    self.assertTrue(self.schema_pattern_matches(pattern, path))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_schema_issue_id_pattern_accepts_exactly_the_followup_forms (test_validate_evidence.SchemaContractTests) (value='M4-NETIF-011')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 1429, in test_schema_issue_id_pattern_accepts_exactly_the_followup_forms
+    self.assertTrue(self.schema_pattern_matches(pattern, value))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_schema_issue_id_pattern_accepts_exactly_the_followup_forms (test_validate_evidence.SchemaContractTests) (value='M4-NETIF-010')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 1429, in test_schema_issue_id_pattern_accepts_exactly_the_followup_forms
+    self.assertTrue(self.schema_pattern_matches(pattern, value))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_schema_issue_id_pattern_accepts_exactly_the_followup_forms (test_validate_evidence.SchemaContractTests) (value='M4-NETIF-000')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 1429, in test_schema_issue_id_pattern_accepts_exactly_the_followup_forms
+    self.assertTrue(self.schema_pattern_matches(pattern, value))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_schema_issue_id_pattern_accepts_exactly_the_followup_forms (test_validate_evidence.SchemaContractTests) (value='M4-NETIF-999')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 1429, in test_schema_issue_id_pattern_accepts_exactly_the_followup_forms
+    self.assertTrue(self.schema_pattern_matches(pattern, value))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_schema_issue_id_pattern_accepts_exactly_the_followup_forms (test_validate_evidence.SchemaContractTests) (value='M4-NETIF-011-FOLLOWUP-001')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 1429, in test_schema_issue_id_pattern_accepts_exactly_the_followup_forms
+    self.assertTrue(self.schema_pattern_matches(pattern, value))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_schema_issue_id_pattern_accepts_exactly_the_followup_forms (test_validate_evidence.SchemaContractTests) (value='M4-NETIF-999-FOLLOWUP-000')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/Tools/Evidence/tests/test_validate_evidence.py", line 1429, in test_schema_issue_id_pattern_accepts_exactly_the_followup_forms
+    self.assertTrue(self.schema_pattern_matches(pattern, value))
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 268 tests in 5.015s
+
+FAILED (failures=50, errors=15)

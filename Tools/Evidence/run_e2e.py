@@ -53,9 +53,9 @@ STATUS_EXIT_CODES = {
     "cancelled": EXIT_CANCELLED,
 }
 
-ISSUE_PATTERN = re.compile(r"M[1-5]-[0-9]{3}(?:-FOLLOWUP-[0-9]{3})?")
+ISSUE_PATTERN = re.compile(r"(?:M[1-5]|M4-NETIF)-[0-9]{3}(?:-FOLLOWUP-[0-9]{3})?")
 SCRIPT_NAME_PATTERN = re.compile(
-    r"M[1-5]-[0-9]{3}(?:-FOLLOWUP-[0-9]{3})?-[A-Za-z0-9_-][A-Za-z0-9._-]{0,127}\.sh"
+    r"(?:M[1-5]|M4-NETIF)-[0-9]{3}(?:-FOLLOWUP-[0-9]{3})?-[A-Za-z0-9_-][A-Za-z0-9._-]{0,127}\.sh"
 )
 FOLLOWUP_SCRIPT_INFIX = re.compile(r"FOLLOWUP-[0-9]{3}-")
 COMMIT_PATTERN = re.compile(r"[0-9a-f]{40}")
