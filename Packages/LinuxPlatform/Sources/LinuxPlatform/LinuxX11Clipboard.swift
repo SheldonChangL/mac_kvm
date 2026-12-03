@@ -305,18 +305,24 @@ private final class ClipboardEngine: @unchecked Sendable {
   }
 
   init(displayName: String?, ownerChanges: AsyncStream<Void>.Continuation) throws(CoreError) {
-    guard let display = XOpenDisplay(displayName) else {
-      throw clipboardError(.lifecycle(.subsystemUnavailable))
-    }
-    var eventBase: Int32 = 0
-    var errorBase: Int32 = 0
-    guard XFixesQueryExtension(display, &eventBase, &errorBase) != 0 else {
-      XCloseDisplay(display)
-      throw clipboardError(.permission(.capabilityUnavailable))
+    // Opened through `XlibDisplayLifecycle`, as every display is (#405). XFixes keeps its own
+    // display list, but the one rule is simpler to keep than an exception.
+    let (display, eventBase) = try XlibDisplayLifecycle.serialized {
+      () throws(CoreError) -> (OpaquePointer, Int32) in
+      guard let display = XOpenDisplay(displayName) else {
+        throw clipboardError(.lifecycle(.subsystemUnavailable))
+      }
+      var eventBase: Int32 = 0
+      var errorBase: Int32 = 0
+      guard XFixesQueryExtension(display, &eventBase, &errorBase) != 0 else {
+        XCloseDisplay(display)
+        throw clipboardError(.permission(.capabilityUnavailable))
+      }
+      return (display, eventBase)
     }
     var fds: [Int32] = [0, 0]
     guard pipe(&fds) == 0 else {
-      XCloseDisplay(display)
+      XlibDisplayLifecycle.close(display)
       throw clipboardError(.lifecycle(.subsystemUnavailable))
     }
     _ = fcntl(fds[0], F_SETFL, fcntl(fds[0], F_GETFL) | O_NONBLOCK)
@@ -330,7 +336,7 @@ private final class ClipboardEngine: @unchecked Sendable {
       // Unregistered before the close: once closed, Xlib may give the same address to another
       // display, whose registration this would remove.
       ClipboardXErrorScope.unregister(display)
-      XCloseDisplay(display)
+      XlibDisplayLifecycle.close(display)
       throw clipboardError(.lifecycle(.subsystemUnavailable))
     }
     XSelectInput(display, window, X.propertyChangeMask)
@@ -486,7 +492,7 @@ private final class ClipboardEngine: @unchecked Sendable {
     // Unregistered before the close: once closed, Xlib may give the same address to another
     // display, whose registration this would remove.
     ClipboardXErrorScope.unregister(display)
-    XCloseDisplay(display)
+    XlibDisplayLifecycle.close(display)
     ownerChanges.finish()
     let (late, waiters) = lock.withLock { () -> ([Command], [@Sendable () -> Void]) in
       stopRequested = true

@@ -1,0 +1,12 @@
+--- a/Tests/Integration/LinuxClientRuntimeTests.swift
++++ b/Tests/Integration/LinuxClientRuntimeTests.swift
+@@ -662,7 +662,8 @@
+     let deadline = ContinuousClock.now + .seconds(seconds)
+     while ContinuousClock.now < deadline {
+       if condition() { return true }
+-      try? await Task.sleep(for: .milliseconds(10))
++      // PROBE (#405, not committed): poll without a pause, so reads overlap the client's writes.
++      await Task.yield()
+     }
+     return condition()
+   }

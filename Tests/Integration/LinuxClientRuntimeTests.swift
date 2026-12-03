@@ -2202,8 +2202,15 @@
       LinuxClientStatusFile(variables: ["XDG_RUNTIME_DIR": base])
     }
 
+    /// The record in the file, read without the status file's lock (#405). The client tries
+    /// its write once and skips it while the lock is held (L-2), so a test that polls with
+    /// `statusFile.read()` could take the shared lock just as the client writes its last
+    /// record (`connected`), and the file would then keep the earlier record however long the
+    /// test waits. The writer replaces the file by rename, so an unlocked read sees one whole
+    /// record.
     var record: LinuxClientStatusRecord? {
-      if case .loaded(let record) = statusFile.read() { record } else { nil }
+      FileManager.default.contents(atPath: base + "/mackvm-client/status")
+        .flatMap { LinuxClientStatusFile.parse(Array($0)) }
     }
 
     var content: String {

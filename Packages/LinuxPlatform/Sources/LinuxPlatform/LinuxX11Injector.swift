@@ -155,24 +155,28 @@ final class XlibInputPort: LinuxX11InputPort {
 
   /// Opens `displayName` (or `DISPLAY` when `nil`) and checks for XTest.
   init(displayName: String?) throws(CoreError) {
-    let opened: OpaquePointer?
-    if let displayName {
-      opened = displayName.withCString { XOpenDisplay($0) }
-    } else {
-      opened = XOpenDisplay(nil)
+    // The open and the first XTest call (it registers the display with libXext's global XGE
+    // list) never overlap another display's open or close (#405).
+    display = try XlibDisplayLifecycle.serialized { () throws(CoreError) -> OpaquePointer in
+      let opened: OpaquePointer?
+      if let displayName {
+        opened = displayName.withCString { XOpenDisplay($0) }
+      } else {
+        opened = XOpenDisplay(nil)
+      }
+      guard let opened else {
+        throw linuxInjectorError(.lifecycle(.subsystemUnavailable))
+      }
+      var eventBase: Int32 = 0
+      var errorBase: Int32 = 0
+      var major: Int32 = 0
+      var minor: Int32 = 0
+      guard XTestQueryExtension(opened, &eventBase, &errorBase, &major, &minor) != 0 else {
+        XCloseDisplay(opened)
+        throw linuxInjectorError(.permission(.capabilityUnavailable))
+      }
+      return opened
     }
-    guard let opened else {
-      throw linuxInjectorError(.lifecycle(.subsystemUnavailable))
-    }
-    var eventBase: Int32 = 0
-    var errorBase: Int32 = 0
-    var major: Int32 = 0
-    var minor: Int32 = 0
-    guard XTestQueryExtension(opened, &eventBase, &errorBase, &major, &minor) != 0 else {
-      XCloseDisplay(opened)
-      throw linuxInjectorError(.permission(.capabilityUnavailable))
-    }
-    display = opened
   }
 
   func keycode(for keysym: KeySym) -> UInt8 { XKeysymToKeycode(display, keysym) }
@@ -195,7 +199,7 @@ final class XlibInputPort: LinuxX11InputPort {
 
   func sync() -> Bool { XSync(display, 0) != 0 }
 
-  func close() { XCloseDisplay(display) }
+  func close() { XlibDisplayLifecycle.close(display) }
 }
 
 func linuxInjectorError(

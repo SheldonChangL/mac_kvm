@@ -1,0 +1,33 @@
+# Raw grep output from the two crashed runs of red-loop-before.txt (addresses removed by sed; container paths, not host paths).
+== run-92.log
+$ grep -m1 -E "malloc|free\(\)|corrupt" run-92.log
+malloc_consolidate(): unaligned fastbin chunk detected
+$ grep -E "^ *[0-9]+ .* in " run-92.log | head -12
+  0                         <addr> __pthread_kill_implementation + 312 in libc.so.6
+  1 [ra]                    <addr> gsignal + 27 in libc.so.6
+  2 [ra]                    <addr> abort + 231 in libc.so.6
+  3 [ra]                    <addr> __libc_message + 607 in libc.so.6
+  4 [ra]                    <addr> malloc_printerr + 27 in libc.so.6
+  5 [ra]                    <addr> malloc_consolidate + 375 in libc.so.6
+  6 [ra]                    <addr> _int_free + 1963 in libc.so.6
+  7 [ra]                    <addr> __libc_free + 175 in libc.so.6
+  8 [ra]                    <addr> _XFreeDisplayStructure + 535 in libX11.so.6.4.0
+  9 [ra]                    <addr> XCloseDisplay + 179 in libX11.so.6.4.0
+ 10 [ra]                    <addr> ScreenSession.shutdown() + 915 in MacKVMPackageTests.xctest at /work/Packages/LinuxPlatform/Sources/LinuxPlatform/LinuxScreenBackend.swift:384:9
+ 11 [ra]                    <addr> LinuxScreenBackend.deinit + 51 in MacKVMPackageTests.xctest at /work/Packages/LinuxPlatform/Sources/LinuxPlatform/LinuxScreenBackend.swift:94:15
+== run-106.log
+$ grep -m1 -E "malloc|free\(\)|corrupt" run-106.log
+malloc_consolidate(): unaligned fastbin chunk detected
+$ grep -E "^ *[0-9]+ .* in " run-106.log | head -12
+  0                         <addr> __pthread_kill_implementation + 312 in libc.so.6
+  1 [ra]                    <addr> gsignal + 27 in libc.so.6
+  2 [ra]                    <addr> abort + 231 in libc.so.6
+  3 [ra]                    <addr> __libc_message + 607 in libc.so.6
+  4 [ra]                    <addr> malloc_printerr + 27 in libc.so.6
+  5 [ra]                    <addr> malloc_consolidate + 375 in libc.so.6
+  6 [ra]                    <addr> _int_free + 1963 in libc.so.6
+  7 [ra]                    <addr> __libc_free + 175 in libc.so.6
+  8 [ra]                    <addr> _XFreeDisplayStructure + 535 in libX11.so.6.4.0
+  9 [ra]                    <addr> XCloseDisplay + 179 in libX11.so.6.4.0
+ 10 [ra]                    <addr> ScreenSession.shutdown() + 915 in MacKVMPackageTests.xctest at /work/Packages/LinuxPlatform/Sources/LinuxPlatform/LinuxScreenBackend.swift:384:9
+ 11 [ra]                    <addr> LinuxScreenBackend.deinit + 51 in MacKVMPackageTests.xctest at /work/Packages/LinuxPlatform/Sources/LinuxPlatform/LinuxScreenBackend.swift:94:15

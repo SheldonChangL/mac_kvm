@@ -1,0 +1,22 @@
+# lifecycle-test-loop.sh 20 /work-red /scratch-red: the regression test (XlibDisplayLifecycleX11Tests) built against origin/main's LinuxScreenBackend.swift, LinuxX11Injector.swift and LinuxX11Clipboard.swift (no lifecycle lock); test files and XlibDisplayLifecycle.swift from this branch.
+run 1: FAIL (1): *** Program crashed: Bad pointer dereference at 0x0000fff05bf890ba *** 
+run 2: FAIL (1): *** Program crashed: Bad pointer dereference at 0x000003fda9be7c05 *** 
+run 3: FAIL (1): *** Program crashed: Bad pointer dereference at 0x0000ffff74020480 *** 
+run 4: FAIL (1): *** Program crashed: Bad pointer dereference at 0x000003fda9be7c05 *** 
+run 5: FAIL (1): *** Program crashed: Bad pointer dereference at 0x0000fff087fba6be *** 
+run 6: FAIL (1): *** Program crashed: Bad pointer dereference at 0x0000fff08bf7e3fd *** 
+run 7: FAIL (1): *** Program crashed: Bad pointer dereference at 0x0000ffff5c025c60 *** 
+run 8: FAIL (1): *** Program crashed: Bad pointer dereference at 0x0000fff093f7cdb3 *** 
+run 9: FAIL (1): *** Program crashed: Bad pointer dereference at 0x0000ffffa000aaf0 *** 
+run 10: FAIL (1): *** Program crashed: Bad pointer dereference at 0x0000fff053f94163 *** 
+run 11: FAIL (1): *** Program crashed: Aborted at 0x000000000000410c *** malloc(): unaligned tcache chunk detected
+run 12: FAIL (1): *** Program crashed: Bad pointer dereference at 0x0000ffff8c0266b0 *** 
+run 13: FAIL (1): *** Program crashed: Bad pointer dereference at 0x0000fff073f78579 *** 
+run 14: FAIL (1): *** Program crashed: Bad pointer dereference at 0x0000ffff6c008a70 *** 
+run 15: FAIL (1): *** Program crashed: Bad pointer dereference at 0x0000ffff64026730 *** 
+run 16: FAIL (1): *** Program crashed: Bad pointer dereference at 0x0000fff067f98bf4 *** 
+run 17: FAIL (1): *** Program crashed: Bad pointer dereference at 0x0000fff07bf75c7c *** 
+run 18: FAIL (1): *** Program crashed: Bad pointer dereference at 0x0000fff08bf9a1ce *** 
+run 19: FAIL (1): *** Program crashed: Bad pointer dereference at 0x000003fda9be7c05 *** 
+run 20: FAIL (1): *** Program crashed: Aborted at 0x0000000000004f92 *** malloc(): unaligned tcache chunk detected
+TOTAL /work-red: 0 pass, 20 fail, of 20 runs
