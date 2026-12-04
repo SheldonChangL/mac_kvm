@@ -81,10 +81,14 @@ MACKVM_E2E_CONTAINER=<running arm64 swift:6.2.3-jammy container> make e2e ISSUE=
 ```
 
 `run_e2e.py` exits 1 (make reports 2) while the hardware half is pending, by design (fail
-closed). The script first stops any `mackvm-client`, Xvfb, xinput and xclip that an earlier
-run left in the container (a run killed before its EXIT trap leaves its client reconnecting
-to the same port and name, and the server then sees a second client) and prints
-`stale-client=fail` and exits 1 if a client is still running. The smoke driver's FIFO write gives up after 5 s and prints
+closed). The script first resets the container. It stops any `mackvm-client`, Xvfb,
+xinput and xclip that the `tester` user left from an earlier run, and removes the run
+directory and the `tester` trust store. A run killed before its EXIT trap leaves its client
+reconnecting to the same port and name, and the server then sees a second client. If a
+client is still running 3 s after the reset, or the check itself fails, the script prints
+`stale-client=fail` and exits 1. The reset covers only the container: a killed run can also
+leave a smoke server on the Mac and its disposable identity in the login Keychain. The
+smoke driver's FIFO write gives up after 5 s and prints
 `smoke-driver-write=timeout` if the server has died, so the run cannot hang.
 
 ## Owner-hardware half

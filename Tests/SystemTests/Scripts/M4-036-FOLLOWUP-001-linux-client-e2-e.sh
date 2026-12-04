@@ -100,9 +100,16 @@ trap cleanup EXIT
 # reconnecting with capped backoff to the same port and name; the next run's server then
 # sees a second client. Reset first, and refuse to run if a client survives the reset.
 reset_container
-if docker exec "$container" pgrep -x mackvm-client >/dev/null 2>&1; then
-  say "stale-client=fail"; exit 1
-fi
+# pgrep exits 1 only when no process matches; any other status (a client still exiting,
+# pgrep missing, the container gone) fails closed. Give a terminating client 3 s to exit.
+stale_status=0
+for _ in 1 2 3 4 5 6; do
+  docker exec "$container" pgrep -x mackvm-client >/dev/null 2>&1
+  stale_status=$?
+  [ "$stale_status" -eq 1 ] && break
+  sleep 0.5
+done
+[ "$stale_status" -eq 1 ] || { say "stale-client=fail"; exit 1; }
 
 swift build --package-path "$root" >/dev/null 2>&1 || { say "server-build=fail"; exit 1; }
 docker exec "$container" bash -c "rm -rf /m4036src && mkdir -p /m4036src" || exit 1
