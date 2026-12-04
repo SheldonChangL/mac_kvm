@@ -99,9 +99,12 @@ trap cleanup EXIT
 # A run killed before its EXIT trap (SIGKILL) leaves its client running in the container,
 # reconnecting with capped backoff to the same port and name; the next run's server then
 # sees a second client. Reset first, and refuse to run if a client survives the reset.
+[ "$(docker inspect -f '{{.State.Running}}' "$container" 2>/dev/null)" = true ] \
+  || { say "container=fail"; exit 1; }
 reset_container
 # pgrep exits 1 only when no process matches; any other status (a client still exiting,
-# pgrep missing, the container gone) fails closed. Give a terminating client 3 s to exit.
+# pgrep missing) fails closed. docker exec also exits 1 for a missing container, so the
+# container is checked above. Give a terminating client 3 s to exit.
 stale_status=0
 for _ in 1 2 3 4 5 6; do
   docker exec "$container" pgrep -x mackvm-client >/dev/null 2>&1
