@@ -82,15 +82,27 @@ start_server() {
   sleep 2
 }
 
-cleanup() {
+# Stops every container process a run starts and removes its files and trust store.
+reset_container() {
   docker exec "$container" bash -c "pkill -u tester -x mackvm-client; pkill -u tester xclip; \
     pkill -u tester xinput; pkill -u tester Xvfb; rm -rf $remote /home/tester/.config/mackvm*" \
     >/dev/null 2>&1
+}
+cleanup() {
+  reset_container
   for f in server holder; do [ -f "$work/$f.pid" ] && kill "$(cat "$work/$f.pid")" 2>/dev/null; done
   [ -x "$binary" ] && "$binary" forget-identity --identity-label "$label" >/dev/null 2>&1
   rm -rf "$work"
 }
 trap cleanup EXIT
+
+# A run killed before its EXIT trap (SIGKILL) leaves its client running in the container,
+# reconnecting with capped backoff to the same port and name; the next run's server then
+# sees a second client. Reset first, and refuse to run if a client survives the reset.
+reset_container
+if docker exec "$container" pgrep -x mackvm-client >/dev/null 2>&1; then
+  say "stale-client=fail"; exit 1
+fi
 
 swift build --package-path "$root" >/dev/null 2>&1 || { say "server-build=fail"; exit 1; }
 docker exec "$container" bash -c "rm -rf /m4036src && mkdir -p /m4036src" || exit 1
