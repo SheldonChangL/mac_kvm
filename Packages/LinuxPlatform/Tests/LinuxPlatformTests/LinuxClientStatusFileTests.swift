@@ -1,6 +1,7 @@
 import Foundation
 import Glibc
 import LinuxPlatform
+import Synchronization
 import Testing
 
 // M4-NETIF-007: `$XDG_RUNTIME_DIR/mackvm-client/status` (docs/adr/M4-NETIF-001-interface-selection.md,
@@ -323,7 +324,24 @@ struct LinuxClientStatusFileTests {
     #expect(runtime.entries() == ["status"])
   }
 
-  @Test("L-2: a lock held elsewhere never blocks: the write is skipped, the read reports busy")
+  @Test("M4-NETIF-013: a write that overlaps a read is never skipped")
+  func writeDuringReadLands() {
+    let runtime = TemporaryRuntime()
+    let connecting = LinuxClientStatusRecord(connection: .connecting, interface: .automatic)
+    let connected = LinuxClientStatusRecord(connection: .connected, interface: .automatic)
+    #expect(runtime.statusFile().write(connecting))
+    let writer = runtime.statusFile()
+    let landed = Mutex(false)
+    let reader = LinuxClientStatusFile(
+      variables: ["XDG_RUNTIME_DIR": runtime.base],
+      whileReading: { landed.withLock { $0 = writer.write(connected) } })
+    #expect(reader.read() == .loaded(connected))
+    #expect(landed.withLock { $0 })
+    #expect(runtime.statusFile().read() == .loaded(connected))
+    #expect(runtime.entries() == ["status"])
+  }
+
+  @Test("L-2: a lock held elsewhere never blocks: the write is skipped, the read takes no lock")
   func heldLockNeverBlocks() throws {
     let runtime = TemporaryRuntime()
     #expect(runtime.statusFile().write(fallback))
@@ -336,12 +354,13 @@ struct LinuxClientStatusFileTests {
     var started = ContinuousClock.now
     #expect(runtime.statusFile().write(next) == false)
     #expect(ContinuousClock.now - started < .milliseconds(100))
+    // M4-NETIF-013: the read takes no lock, so it loads the file at once.
     started = ContinuousClock.now
-    #expect(runtime.statusFile().read() == .busy)
-    #expect(ContinuousClock.now - started < .seconds(2))
+    #expect(runtime.statusFile().read() == .loaded(fallback))
+    #expect(ContinuousClock.now - started < .milliseconds(100))
     #expect(runtime.entries() == ["status"])
 
-    // A shared holder (a reader) still blocks a writer, never a reader.
+    // Any other holder, shared or exclusive, still makes a writer skip (I-5).
     try #require(flock(holder, LOCK_SH) == 0)
     #expect(runtime.statusFile().write(next) == false)
     #expect(runtime.statusFile().read() == .loaded(fallback))

@@ -146,12 +146,11 @@ even after two counted failures, and shows that no automatic attempt is made.
   - An existing directory's mode is never changed.
   - It is checked with `fstatat(AT_SYMLINK_NOFOLLOW)`: a directory owned by the effective user,
     mode exactly 0700.
-  - It is opened `O_DIRECTORY|O_NOFOLLOW`, re-checked with `fstat`, and locked with a
-    non-blocking `flock` (`LOCK_NB`; exclusive to write, shared to read). The client never
-    waits for the lock (security review L-2): a write that finds it held is skipped, and
-    `ClientStatusFileOutput` writes the pending record at its next status line. A read
-    (`mackvm-client status`) retries for at most about 200 ms and then reports busy.
-    The lock is released with `LOCK_UN` before the directory is closed: a child forked in the
+  - It is opened `O_DIRECTORY|O_NOFOLLOW` and re-checked with `fstat`. A write locks it with a
+    non-blocking exclusive `flock` (`LOCK_EX|LOCK_NB`); a read takes no lock (M4-NETIF-013,
+    see "Status-file lock and readers" below). The client never waits for the lock (security
+    review L-2): a write that finds it held is skipped, and `ClientStatusFileOutput` writes
+    the pending record at its next status line. The lock is released with `LOCK_UN` before the directory is closed: a child forked in the
     meantime shares the open file description until it execs and would otherwise keep the
     lock (seen as a 4-in-15 flake in the Xvfb pass before the explicit unlock, 0 in 20 after).
 - Write:
@@ -161,7 +160,7 @@ even after two counted failures, and shows that no automatic attempt is made.
   4. `fsync` the directory.
 
   A link at `status` is replaced, not followed.
-- Read: `O_RDONLY|O_NOFOLLOW|O_NONBLOCK|O_CLOEXEC`, then `fstat`.
+- Read (no lock): `O_RDONLY|O_NOFOLLOW|O_NONBLOCK|O_CLOEXEC`, then `fstat`.
   - The file must be regular, owned by the effective user, with no bits outside 0600 and at
     most 4 KiB. Otherwise the read is refused.
   - A file that passes these checks but does not match the format byte for byte is unreadable.
@@ -181,6 +180,37 @@ even after two counted failures, and shows that no automatic attempt is made.
 - `stopped(code)` does not freeze the field, because an interactive trust decision can still
   connect afterwards.
 
+### Status-file lock and readers (M4-NETIF-013, GitHub Issue #407)
+
+Defect: `mackvm-client status` (run by the settings dialog) took the directory's shared lock.
+A read that overlapped the client's single `connected` write made the writer skip it (L-2:
+one non-blocking try), and with no later status line the file showed "connecting to the
+server" for the whole session.
+
+What the lock protects, from the code:
+
+- Writer against writer: one writer at a time creates its temporary file and renames it.
+- Stale temporary files: a writer removes `.status.*.tmp` only under the exclusive lock, when
+  no other writer can have one in progress.
+- Nothing for a reader. The writer replaces `status` with `renameat` after `fsync`, so an
+  `open` sees either the old or the new complete file; the reader's checks (`O_NOFOLLOW`,
+  `fstat` of the opened descriptor, size, exact format) apply to that descriptor. The shared
+  lock only produced the busy result and the skipped write. Directory creation and its
+  `fchmod` were never under the lock.
+
+Decision: the read takes no lock (issue option a). This removes the overlap between a reader
+and a write instead of narrowing it, keeps both writer guarantees above unchanged, and adds no
+timer or thread to the client. A retry on a later tick (option b) would still leave the
+reader able to make writes fail, and needs a timer in `ClientStatusFileOutput` that must
+never wait (L-2). With no lock the read never finds the lock held, so `busy` and its text
+`status busy: try again` are gone; the settings dialog matches only the valid lines and shows
+any failed `status` as "Status unknown", so its contract is unchanged (its busy test still
+passes against an older client's text).
+
+Remaining skip source, unchanged and accepted (security review I-5): another process of the
+same user that holds the lock (another writer, or any `flock` on the directory) still makes a
+write skip until the next status line.
+
 ## `mackvm-client status`
 
 Reads the file with the checks above and prints only fixed text on standard output:
@@ -191,7 +221,6 @@ Reads the file with the checks above and prints only fixed text on standard outp
 | absent | `no status: the client has not written one` | 1 |
 | refused | `status refused: the runtime directory or the status file is not private to you` | 1 |
 | unreadable | `status unreadable` | 1 |
-| busy (lock held for the whole bounded wait) | `status busy: try again` | 1 |
 
 `status` with any argument is a usage error (64). As root it is refused like the other commands.
 The zenity GUI (M4-NETIF-009) matches these lines exactly and never reads the JSON.
@@ -223,7 +252,7 @@ LinuxPlatform:
   - the probe is skipped when the interface is down, and it receives the resolved index;
   - no usable address (including only link-local, tentative or DAD-failed IPv6) is missing;
   - live: available exactly when the catalog says `up`, for every interface.
-- `LinuxClientStatusFileTests` (16 tests, 30 cases):
+- `LinuxClientStatusFileTests` (17 tests, 31 cases):
   - round trip with 0700 and 0600 modes and a new inode on each write;
   - the full vocabulary;
   - absent and unset;
@@ -235,8 +264,10 @@ LinuxPlatform:
   - 10 malformed contents;
   - stale temporary files;
   - concurrent writers (a writer that finds the lock held skips; one complete file remains);
-  - a lock held elsewhere never blocks: the write is skipped at once, the read reports busy
-    within the bounded wait, and a shared holder never blocks a reader.
+  - a lock held elsewhere never blocks: the write is skipped at once, and the read takes no
+    lock and loads the file at once (M4-NETIF-013);
+  - M4-NETIF-013: a write forced inside a read (`whileReading` seam) lands, and the read
+    returns it.
 - `LinuxTLSTransportTests` (M4-NETIF-006's file): after the TLS handshake, injected
   `EHOSTUNREACH`, `ENETUNREACH`, `ECONNREFUSED`, `EIO` and a non-errno error end the stream with
   `transport(.disconnected)`, never a connect-phase code (5 cases).
@@ -263,8 +294,9 @@ LinuxPlatform:
   the TLS server listens on 127.0.0.1. The result is 3 × `timeout(.connect)`, then fallback,
   then connected through the real transport, with the status file showing the fallback and no
   name.
-- M4-NETIF-007 `status`: the fixed texts; one text per state; absent, refused, unreadable and
-  busy; root; `connect` writing `settingsRefused` and `settingsUnreadable`; a held lock never
+- M4-NETIF-007 `status`: the fixed texts; one text per state; absent, refused and unreadable;
+  a lock held elsewhere does not hide the file (M4-NETIF-013); root; a `status` read that
+  overlaps the `connected` write leaves the file at `connected` (M4-NETIF-013); `connect` writing `settingsRefused` and `settingsUnreadable`; a held lock never
   blocks a status line, and the next line writes the pending record.
 - Updated M4-NETIF-005 tests:
   - `connectPrecedence` now checks the preference that reaches the runtime;

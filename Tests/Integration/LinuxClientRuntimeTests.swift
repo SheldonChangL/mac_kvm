@@ -2244,12 +2244,9 @@
       LinuxClientStatusFile(variables: ["XDG_RUNTIME_DIR": base])
     }
 
-    /// The record in the file, read without the status file's lock (#405). The client tries
-    /// its write once and skips it while the lock is held (L-2), so a test that polls with
-    /// `statusFile.read()` could take the shared lock just as the client writes its last
-    /// record (`connected`), and the file would then keep the earlier record however long the
-    /// test waits. The writer replaces the file by rename, so an unlocked read sees one whole
-    /// record.
+    /// The record in the file, read directly (#405). `statusFile.read()` once took a shared
+    /// lock that could make the client skip its last record; since M4-NETIF-013 it takes no
+    /// lock either. The writer replaces the file by rename, so a read sees one whole record.
     var record: LinuxClientStatusRecord? {
       FileManager.default.contents(atPath: base + "/mackvm-client/status")
         .flatMap { LinuxClientStatusFile.parse(Array($0)) }
@@ -2772,18 +2769,17 @@
       #expect(
         Set([
           ClientInterfaceText.statusAbsent, ClientInterfaceText.statusRefused,
-          ClientInterfaceText.statusUnreadable, ClientInterfaceText.statusBusy,
-        ]).count == 4)
+          ClientInterfaceText.statusUnreadable,
+        ]).count == 3)
 
-      // L-2: a lock held elsewhere for longer than the bounded wait reads as busy.
-      let busy = RuntimeDirectory()
-      #expect(
-        busy.statusFile.write(
-          LinuxClientStatusRecord(connection: .connected, interface: .automatic)))
-      let holder = open(busy.base + "/mackvm-client", O_RDONLY | O_DIRECTORY | O_CLOEXEC)
+      // M4-NETIF-013: `status` takes no lock, so a lock held elsewhere never hides the file.
+      let held = RuntimeDirectory()
+      let connected = LinuxClientStatusRecord(connection: .connected, interface: .automatic)
+      #expect(held.statusFile.write(connected))
+      let holder = open(held.base + "/mackvm-client", O_RDONLY | O_DIRECTORY | O_CLOEXEC)
       precondition(holder >= 0 && flock(holder, LOCK_EX) == 0)
-      #expect(await harness.run(["status"], interfaces: environment(busy)) == .failure)
-      #expect(harness.output.lines.all.last == .message(ClientInterfaceText.statusBusy))
+      #expect(await harness.run(["status"], interfaces: environment(held)) == .success)
+      #expect(harness.output.lines.all.last == .message(ClientInterfaceText.status(connected)))
       close(holder)
 
       var root = ProcessHarness()
@@ -2811,6 +2807,34 @@
       output.status(.screenActive)
       #expect(
         directory.record == LinuxClientStatusRecord(connection: .connected, interface: .automatic))
+    }
+
+    @Test("M4-NETIF-013: a status read that overlaps the connected write leaves no stale file")
+    func statusReadOverlapsConnectedWrite() async {
+      let directory = RuntimeDirectory()
+      let inner = RecordingOutput()
+      let output = ClientStatusFileOutput(inner: inner, file: directory.statusFile)
+      output.status(.starting)
+      output.status(.connecting)
+      #expect(
+        directory.record
+          == LinuxClientStatusRecord(connection: .connecting, interface: .automatic))
+      // The settings dialog runs `status` while the client prints `connected`, its last line
+      // for the session: the write lands inside the production read.
+      let reading = LinuxClientStatusFile(
+        variables: ["XDG_RUNTIME_DIR": directory.base], whileReading: { output.status(.connected) })
+      let harness = ProcessHarness()
+      let status = await harness.run(
+        ["status"],
+        interfaces: ClientInterfaceEnvironment(
+          readSettings: { .absent }, writeSettings: { _ in false }, catalog: { [] },
+          statusFile: reading))
+      #expect(inner.lines.all.last == .status(ClientStatus.connected.text))
+      let connected = LinuxClientStatusRecord(connection: .connected, interface: .automatic)
+      // No further status line comes; the file must already hold the last state.
+      #expect(directory.record == connected)
+      #expect(status == .success)
+      #expect(harness.output.lines.all == [.message(ClientInterfaceText.status(connected))])
     }
 
     @Test("connect writes the status file; a refused settings file is visible in it")
