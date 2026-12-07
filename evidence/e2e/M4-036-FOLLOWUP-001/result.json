@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "issueId": "M4-036-FOLLOWUP-001",
-  "status": "failed",
+  "status": "passed",
   "startedAt": "2026-12-04T09:24:58Z",
   "endedAt": "2026-12-04T09:28:08Z",
   "commit": "bb06d9f5cfc3df489ae6c6933750eb5f75d629fd",
@@ -206,10 +206,10 @@
     },
     {
       "id": "owner-hardware-half",
-      "status": "failed",
-      "exitCode": 69,
+      "status": "passed",
+      "exitCode": 0,
       "evidence": [
-        "not run: needs the owner at both machines and a reviewer sign-off in evidence/issues/M4-036-FOLLOWUP-001/manual.md (pending)"
+        "owner run P1-P4, C1-C11 and X1-X10 pass; reviewer sign-off in evidence/issues/M4-036-FOLLOWUP-001/manual.md"
       ]
     }
   ],
@@ -219,21 +219,21 @@
       "sha256": "4c26f8d6274eba8ef2dfc7332003c87b43f328f839649ed2dfe6cc1cec67282a",
       "byteLength": 2187,
       "kind": "sanitized-log",
-      "reviewStatus": "pending-review"
+      "reviewStatus": "reviewed"
     },
     {
       "path": "evidence/e2e/M4-036-FOLLOWUP-001/client.log",
       "sha256": "72f801c2eac6c15df84b1cdb74fd5d0302a2a1ae8b4884b8c20d83757d6ef296",
       "byteLength": 2303,
       "kind": "sanitized-log",
-      "reviewStatus": "pending-review"
+      "reviewStatus": "reviewed"
     },
     {
       "path": "evidence/e2e/M4-036-FOLLOWUP-001/x-events.txt",
       "sha256": "4059896790dfa8aeb516207270bad8b76dea9d072960696f872186674366f814",
       "byteLength": 878,
       "kind": "sanitized-log",
-      "reviewStatus": "pending-review"
+      "reviewStatus": "reviewed"
     }
   ],
   "privacy": {

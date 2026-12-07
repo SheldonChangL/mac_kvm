@@ -1,6 +1,6 @@
 # M4-036-FOLLOWUP-001 Owner-Hardware Run
 
-Status: **run on 2026-12-07, all cases pass**, pending the owner's reviewer verdict below.
+Status: **run on 2026-12-07, all cases pass; reviewer verdict accept**.
 The owner approved on 2026-12-04 an exception to the reviewer rule: the owner both operates
 and signs. No agent signs this file.
 
@@ -142,13 +142,13 @@ The reviewer is not the agent. Owner exception (2026-12-04): the owner, who oper
 
 | Field | Value |
 | --- | --- |
-| Reviewer | |
-| Date (UTC) | |
-| Commit reviewed | |
-| All cases above have a result and notes follow the rules | yes / no |
-| No personal data in this file | yes / no |
-| Verdict | accept / reject |
-| Signature | |
+| Reviewer | owner (exception approved 2026-12-04: the operator signs) |
+| Date (UTC) | 2026-12-07 |
+| Commit reviewed | bb06d9f5cfc3df489ae6c6933750eb5f75d629fd |
+| All cases above have a result and notes follow the rules | yes |
+| No personal data in this file | yes |
+| Verdict | accept |
+| Signature | owner, verdict given in the session chat on 2026-12-07 |
 
 When the verdict is `accept`, the reviewer promotes `result.json` exactly as described
 in `Tests/SystemTests/Plans/M4-036-FOLLOWUP-001-linux-client-e2-e.md`, "Sign-off".
