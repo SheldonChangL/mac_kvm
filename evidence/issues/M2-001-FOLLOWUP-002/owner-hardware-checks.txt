@@ -1,0 +1,35 @@
+# M2-001-FOLLOWUP-002: owner checks on real hardware (not run by the agent)
+
+No real tap was installed and `serve` was never run on the agent's Mac. These checks are
+for the owner's Mac, with an Ubuntu client connected and input local at the start.
+
+Safety net, before every check: keep an ssh session open from the Linux PC to the Mac, with
+this ready to send (it ends every MacKVM process, which gives input back at once):
+  pkill -x MacKVM
+Build first: swift build -c release (or use the Launcher's build). Record each result and
+the exit status; do not record names, addresses or typed text.
+
+H1 (launch) From the terminal you use (for example Ghostty) with Accessibility and Input
+   Monitoring on: .build/release/MacKVM serve --client <name> --edge right
+   Expected: it starts as before. It does not print "the permission probe failed" or
+   "the permission probe is unavailable". (`MacKVM permission-probe` alone prints "ready".)
+H2 (the #414 test) While H1 runs and the client is connected, turn the terminal's
+   Accessibility switch off in System Settings.
+   Expected: keys and clicks work again within about 0.7 s (next 500 ms reading plus one
+   probe). The log shows "an input permission is not granted (accessibilityDenied); the
+   event tap is removed", then "stopping: an input permission was revoked
+   (accessibilityDenied); input is local". The server exits with 77 (echo $?) within about
+   2.5 s. If input is not back within 2 s, send the ssh pkill and record that.
+H3 Repeat H2 with Input Monitoring instead. Expected the same with listenAccessDenied.
+H4 Repeat H2 from the Launcher (turn the Launcher's Accessibility off). Expected the same;
+   the Launcher shows 「權限缺少或在分享中被撤銷」.
+H5 Repeat H2 while input is remote (pointer on the Linux screen). Expected: input comes
+   back to the Mac, and the Linux side sees its connection end.
+H6 Sleep and wake the Mac while sharing with every switch on. Expected: sharing continues,
+   or the server stops with 75 after one bad reading and input is local. Never 77 while
+   both switches are on. A line "the permission probe failed (...); 1 in a row" alone is
+   fine.
+H7 (cost, optional) While sharing for 1 minute with every switch on, run
+   /usr/bin/log show --last 1m --predicate 'process == "tccd"' | grep -c AUTHREQ_CTX
+   Expected: about 4 requests per 500 ms from the probes (about 480 per minute) plus one
+   ListenEvent per reading from the server itself.

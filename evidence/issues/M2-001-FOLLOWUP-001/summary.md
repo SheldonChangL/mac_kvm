@@ -80,9 +80,10 @@ main queue or the coordinator lock; `awaitingPath` has no deadline); the first s
 - The owner must confirm on real hardware. No real tap was installed and no `serve` ran on
   this Mac, because that would capture the owner's live input. Checks H1-H5 are in
   `owner-hardware-checks.txt`.
-- Assumption A1, untested: a child's `AXIsProcessTrusted`, `CGPreflightPostEventAccess`
-  and `CGPreflightListenEventAccess` reflect a TCC change made for the Launcher at once.
-  If they do not, the watch never fires.
+- Assumption A1, false on hardware (2026-12-07, issue #414): `AXIsProcessTrusted` and a
+  granted `CGPreflightPostEventAccess` are cached in-process after the first call, so the
+  watch never fired; only `CGPreflightListenEventAccess` is re-read. Fixed by reading
+  through a fresh probe process (M2-001-FOLLOWUP-002).
 - Assumption A2, untested: removing the tap in-process gives input back. If it does not,
   the hard exit at 1.5 s still ends the process.
 - Assumption A3, untested: `CGPreflightPostEventAccess()` is true in working setups. If it

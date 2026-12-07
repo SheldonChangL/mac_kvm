@@ -1,13 +1,17 @@
 # M2-001-FOLLOWUP-001: assumptions not tested on hardware, and the owner checks for them
 
-Assumption A1 (untested). The server is a child of the Launcher, and TCC attributes it to
-the Launcher. When Accessibility or Input Monitoring changes for the Launcher, the child's
-reads reflect the change at once, with no cache and no need to restart:
+Assumption A1 (FALSE on hardware, 2026-12-07; issue #414). The server is a child of the
+Launcher (or the terminal), and TCC attributes it to that app. The watch assumed that the
+server's own reads reflect a TCC change at once, with no cache:
   - AXIsProcessTrusted()
   - CGPreflightPostEventAccess()
   - CGPreflightListenEventAccess()
-The watch depends on this. If a read stays "granted" after the switch is turned off, the
-watch never fires, and the lockout of 2026-12-07 can happen again.
+They do not. The owner's run showed AXIsProcessTrusted() and a granted
+CGPreflightPostEventAccess() asking tccd only at launch and answering from an in-process
+cache afterwards; only listen-event access was re-read. So the watch never fired, and
+turning Accessibility off locked keys and clicks until the server was killed over ssh. The
+fix reads through a fresh probe process each time (M2-001-FOLLOWUP-002,
+evidence/issues/M2-001-FOLLOWUP-002/). Re-run H2-H4 with the checks there.
 
 Assumption A2 (untested). Removing the tap in-process (disable it, take its source off the
 run loop, invalidate its port) gives held-back keys and clicks back at once. If it does

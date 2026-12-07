@@ -1,0 +1,20 @@
+# RED: swift test --package-path Packages/MacPlatform --filter 'FreshEventTapReadiness' (read() is a stub that returns the in-process reading, the #413 behaviour)
+◇ Test run started.
+✔ Test "an in-process reading that is not ready wins without running the probe" passed after 0.001 seconds.
+✔ Test "a fresh re-check that recovered stops with 75" passed after 0.001 seconds.
+✘ Test "failures in a row up to the limit read as accessibilityDenied" recorded an issue at FreshEventTapReadinessTests.swift:101:5: Expectation failed: (fresh.read() → .ready) == .accessibilityDenied
+✘ Test "failures in a row up to the limit read as accessibilityDenied" recorded an issue at FreshEventTapReadinessTests.swift:103:5: Expectation failed: (fresh.read() → .ready) == .accessibilityDenied
+✘ Test "failures in a row up to the limit read as accessibilityDenied" failed after 0.001 seconds with 2 issues.
+✘ Test "the probe's listen-access reading counts too" recorded an issue at FreshEventTapReadinessTests.swift:69:5: Expectation failed: (fresh.read() → .ready) == .listenAccessDenied
+✘ Test "watch plus handler: tap removed first, fresh re-check, 77" recorded an issue at FreshEventTapReadinessTests.swift:126:5: Expectation failed: (watch.check() → .ready) == .accessibilityDenied
+✘ Test "cached in-process reads say ready, a fresh probe says revoked: the watch fires" recorded an issue at FreshEventTapReadinessTests.swift:52:5: Expectation failed: (watch.check() → .ready) == .accessibilityDenied
+✘ Test "the probe's listen-access reading counts too" failed after 0.001 seconds with 1 issue.
+✘ Test "one failed probe never stops a healthy server; it is reported" recorded an issue at FreshEventTapReadinessTests.swift:90:5: Expectation failed: (lines.all.count → 0) == 2
+✔ Test "the old watch over the cached in-process reads never fires (the #414 failure)" passed after 0.001 seconds.
+✘ Test "one failed probe never stops a healthy server; it is reported" failed after 0.001 seconds with 1 issue.
+✘ Test "cached in-process reads say ready, a fresh probe says revoked: the watch fires" recorded an issue at FreshEventTapReadinessTests.swift:53:5: Expectation failed: (revocations.all → []) == ["accessibilityDenied"]
+✘ Test "watch plus handler: tap removed first, fresh re-check, 77" recorded an issue at FreshEventTapReadinessTests.swift:127:5: Expectation failed: (events.all → []) == ["removeTap", "stopSuppression", "exit 77", "stop 77"]
+✘ Test "cached in-process reads say ready, a fresh probe says revoked: the watch fires" failed after 0.001 seconds with 2 issues.
+✘ Test "watch plus handler: tap removed first, fresh re-check, 77" failed after 0.001 seconds with 2 issues.
+✘ Suite "M2-001-FOLLOWUP-002 fresh permission readings" failed after 0.001 seconds with 8 issues.
+✘ Test run with 8 tests in 1 suite failed after 0.001 seconds with 8 issues.
