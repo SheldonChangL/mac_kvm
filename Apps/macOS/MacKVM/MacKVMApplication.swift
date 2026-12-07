@@ -127,6 +127,17 @@ struct MacKVMApplication {
       flushReports()
       exit(77)
     }
+    // A permission revoked while the tap is installed makes macOS hold keys and clicks
+    // back system-wide, and the tap callback (the emergency chord too) stops running
+    // (M2-001-FOLLOWUP-001). The watch removes the tap from its own queue first, then
+    // stops like a missing permission at launch.
+    let permissionWatch = EventTapPermissionWatch(service: permissions) { readiness in
+      lifecycle.terminate()
+      suppressor.tapFailed()
+      report("stopping: an input permission was revoked (\(readiness.rawValue)); input is local")
+      stopWithStatus(.termination, 77)
+    }
+    permissionWatch.start()
     let signals = installSignalHandlers(stop)
     let sleepObserver = NSWorkspace.shared.notificationCenter.addObserver(
       forName: NSWorkspace.willSleepNotification, object: nil, queue: .main
@@ -147,7 +158,9 @@ struct MacKVMApplication {
         exit(69)
       }
     }
-    withExtendedLifetime((signals, sleepObserver, tap, input, runtime, lifecycle)) {
+    withExtendedLifetime(
+      (signals, sleepObserver, tap, input, runtime, lifecycle, permissionWatch)
+    ) {
       CFRunLoopRun()
     }
     exit(0)

@@ -54,6 +54,16 @@ struct EventTapPermissionServiceTests {
     #expect(service(listen: false, accessibility: false).preflight() == .listenAccessDenied)
   }
 
+  @Test("post-event access denied is an Accessibility denial (M2-001-FOLLOWUP-001)")
+  func postEventDenied() {
+    let s = EventTapPermissionService(
+      environment: EventTapPermissionEnvironment(
+        preflightListenAccess: { true }, requestListenAccess: { true },
+        isAccessibilityTrusted: { true }, preflightPostEventAccess: { false }))
+    #expect(s.preflight() == .accessibilityDenied)
+    #expect(s.requestMissingAccess() == .accessibilityDenied)
+  }
+
   @Test("request asks for listen access only when it is missing")
   func request() {
     let calls = Calls()
