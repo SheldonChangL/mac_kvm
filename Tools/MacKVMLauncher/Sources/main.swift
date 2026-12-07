@@ -175,7 +175,10 @@ enum LauncherServerExit {
   static func failure(status: Int32, reason: Process.TerminationReason) -> String? {
     if reason == .exit, status == 0 { return nil }
     if reason == .exit, status == 77 {
-      return "分享失敗（代碼 77）：請在系統設定開啟「輔助使用」和「輸入監控」。"
+      return "分享失敗（代碼 77）：權限缺少或在分享中被撤銷。請在系統設定開啟「輔助使用」和「輸入監控」，再按開始分享。"
+    }
+    if reason == .exit, status == 75 {
+      return "分享已停止（代碼 75）：讀取輸入權限時暫時失敗，輸入已回到這台 Mac。請再按開始分享。"
     }
     if reason == .uncaughtSignal { return "分享異常中止（訊號 \(status)）" }
     return "分享失敗（代碼 \(status)）"
