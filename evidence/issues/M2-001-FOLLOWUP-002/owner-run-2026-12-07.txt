@@ -1,0 +1,26 @@
+M2-001-FOLLOWUP-002 owner run on real hardware, 2026-12-07, before merge
+
+Build: PR #415 head a52673a, `swift build -c release --product MacKVM`, run as
+.build/pr415/MacKVM serve --client <name> --edge right from Ghostty (Accessibility and
+Input Monitoring on). Client: Ubuntu, mackvm-client from main f465f45 CI artifact.
+Safety net: ssh session from the Linux PC with `pkill -x MacKVM` ready (not needed).
+
+H1 launch: pass.
+  The rebuilt binary has a new ad-hoc signature, so the login keychain asked once to use
+  the server key. While that prompt was open the first TLS handshake stalled about 10 s and
+  the client ended with security.trustRejected (exit 78). The owner allowed the key, the
+  client was restarted and connected. Fingerprint unchanged (prefix matches the trusted
+  record). Not caused by this PR: any rebuilt ad-hoc binary prompts once.
+H2 revoke Accessibility of the terminal while connected: pass.
+  Keys and clicks came back within 2 s (owner). Server output (verbatim, closed vocabulary):
+  [06:36:26.813] an input permission is not granted (accessibilityDenied); the event tap is removed
+  [06:36:26.813] local recovery: completed
+  [06:36:26.813] the system disabled the event tap; input is local, tap re-enabled
+  [06:36:26.939] stopping: an input permission was revoked (accessibilityDenied); input is local
+  [06:36:26.940] local recovery: completed
+  [06:36:27.041] stopped; input is local
+  [06:36:27.042] client disconnected: connection closed
+  Note: the third line's "tap re-enabled" is wording only. The lifecycle was already
+  terminated, so EventTapLifecycle.handleSystemDisable returned .notRunning and nothing was
+  re-enabled; the server stopped 228 ms later.
+H3-H8: not run.
