@@ -107,6 +107,20 @@ struct EventTapPermissionWatchTests {
     #expect(revocations.ranOnMain == [false])
   }
 
+  @Test("after a revocation the watch stops reading before onRevoked runs (PR #413 review)")
+  func revocationStopsTheTimer() {
+    let reads = ReadCounter()
+    let revocations = Revocations()
+    let watch = EventTapPermissionWatch(
+      readiness: { reads.read() }, onRevoked: { revocations.record($0) })
+    watch.start(interval: .milliseconds(10))
+    defer { watch.cancel() }
+    #expect(revocations.wait(for: 1))
+    let after = reads.count
+    Thread.sleep(forTimeInterval: 0.1)
+    #expect(reads.count == after)
+  }
+
   @Test("a cancelled watch checks no more")
   func cancelStops() {
     let grants = Grants()
@@ -123,4 +137,15 @@ struct EventTapPermissionWatchTests {
   func defaultInterval() {
     #expect(EventTapPermissionWatch.defaultInterval == .milliseconds(500))
   }
+}
+
+/// Counts readings; every reading is a revocation.
+private final class ReadCounter: @unchecked Sendable {
+  private let lock = NSLock()
+  private var reads = 0
+  func read() -> EventTapReadiness {
+    lock.withLock { reads += 1 }
+    return .accessibilityDenied
+  }
+  var count: Int { lock.withLock { reads } }
 }

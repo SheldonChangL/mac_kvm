@@ -16,6 +16,9 @@ import Foundation
 /// State lives behind one `NSLock`, hence `@unchecked Sendable`. `onRevoked` runs on the
 /// watch's queue (or the caller of `check()`), at most once per watch; it must remove the
 /// tap before anything that could wait.
+///
+/// The interval stays at 500 ms: one reading is a few tccd requests (about 22 ms of XPC,
+/// off the main thread), and halving the longest lockout is worth more than that cost.
 package final class EventTapPermissionWatch: @unchecked Sendable {
   /// How often a started watch reads the permissions: the longest a revoked permission
   /// can hold input back before the tap is removed.
@@ -47,7 +50,8 @@ package final class EventTapPermissionWatch: @unchecked Sendable {
   }
 
   /// Reads the permissions once and returns the reading. The first reading that is not
-  /// `ready` calls `onRevoked`; later readings never call it again, even after a regrant.
+  /// `ready` stops the timer, then calls `onRevoked`; later readings never call it again,
+  /// even after a regrant. The owner re-checks for itself (`EventTapRevocationHandler`).
   @discardableResult
   package func check() -> EventTapReadiness {
     let reading = readiness()
@@ -56,7 +60,10 @@ package final class EventTapPermissionWatch: @unchecked Sendable {
       defer { revoked = true }
       return !revoked
     }
-    if first { onRevoked(reading) }
+    if first {
+      cancel()
+      onRevoked(reading)
+    }
     return reading
   }
 

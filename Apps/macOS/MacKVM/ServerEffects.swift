@@ -23,6 +23,14 @@ func flushReports() {
   reportQueue.sync {}
 }
 
+/// Waits at most `timeout` for the queued status lines, for an exit that must not wait on
+/// a blocked standard output (M2-001-FOLLOWUP-001).
+func flushReports(timeout: DispatchTimeInterval) {
+  let written = DispatchSemaphore(value: 0)
+  reportQueue.async { written.signal() }
+  _ = written.wait(timeout: .now() + timeout)
+}
+
 /// Monotonic time for edge dwell, independent of event timestamps.
 func uptime() -> Duration {
   .nanoseconds(Int64(clamping: clock_gettime_nsec_np(CLOCK_UPTIME_RAW)))
