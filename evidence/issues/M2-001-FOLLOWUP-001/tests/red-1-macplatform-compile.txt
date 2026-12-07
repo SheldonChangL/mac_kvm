@@ -1,0 +1,12 @@
+# RED on main (f465f45 sources, new tests): swift test --package-path Packages/MacPlatform --filter EventTapPermission
+# Neither the watch nor the post-event access check exists: compile failure.
+Packages/MacPlatform/Tests/MacPlatformTests/EventTapPermissionServiceTests.swift:62:69: error: extra argument 'preflightPostEventAccess' in call
+Packages/MacPlatform/Tests/MacPlatformTests/EventTapPermissionWatchTests.swift:101:17: error: cannot find 'EventTapPermissionWatch' in scope
+Packages/MacPlatform/Tests/MacPlatformTests/EventTapPermissionWatchTests.swift:102:28: error: cannot infer contextual base in reference to member 'milliseconds'
+Packages/MacPlatform/Tests/MacPlatformTests/EventTapPermissionWatchTests.swift:114:17: error: cannot find 'EventTapPermissionWatch' in scope
+Packages/MacPlatform/Tests/MacPlatformTests/EventTapPermissionWatchTests.swift:115:28: error: cannot infer contextual base in reference to member 'milliseconds'
+Packages/MacPlatform/Tests/MacPlatformTests/EventTapPermissionWatchTests.swift:124:13: error: cannot find 'EventTapPermissionWatch' in scope
+Packages/MacPlatform/Tests/MacPlatformTests/EventTapPermissionWatchTests.swift:27:35: error: extra argument 'preflightPostEventAccess' in call
+Packages/MacPlatform/Tests/MacPlatformTests/EventTapPermissionWatchTests.swift:68:17: error: cannot find 'EventTapPermissionWatch' in scope
+Packages/MacPlatform/Tests/MacPlatformTests/EventTapPermissionWatchTests.swift:86:17: error: cannot find 'EventTapPermissionWatch' in scope
+error: fatalError

@@ -1,0 +1,25 @@
+# RED with the API stubbed (watch never reports, preflight ignores post-event access): swift test --package-path Packages/MacPlatform --filter EventTapPermission
+✔ Test "the default interval keeps a lockout under a second" passed after 0.001 seconds.
+✔ Test "tap-disabled notifications map to typed fail-open diagnostics" passed after 0.001 seconds.
+✔ Test "while every permission holds, a check reports ready and never calls onRevoked" passed after 0.001 seconds.
+✔ Test "denials block remote mode with typed failures" passed after 0.001 seconds.
+✔ Test "both permissions granted: ready, remote mode allowed" passed after 0.001 seconds.
+✔ Test "request asks for listen access only when it is missing" passed after 0.001 seconds.
+✘ Test "post-event access denied is an Accessibility denial (M2-001-FOLLOWUP-001)" recorded an issue at EventTapPermissionServiceTests.swift:63:5: Expectation failed: (s.preflight() → .ready) == .accessibilityDenied
+✘ Test "the owner's trigger: Accessibility (post-event access) revoked while the tap runs" recorded an issue with 4 arguments listen → true, accessibility → true, postEvent → false, expected → .accessibilityDenied at EventTapPermissionWatchTests.swift:89:5: Expectation failed: (watch.check() → .ready) == (expected → .accessibilityDenied)
+✘ Test "post-event access denied is an Accessibility denial (M2-001-FOLLOWUP-001)" recorded an issue at EventTapPermissionServiceTests.swift:64:5: Expectation failed: (s.requestMissingAccess() → .ready) == .accessibilityDenied
+✘ Test "the owner's trigger: Accessibility (post-event access) revoked while the tap runs" recorded an issue with 4 arguments listen → true, accessibility → true, postEvent → false, expected → .accessibilityDenied at EventTapPermissionWatchTests.swift:91:5: Expectation failed: (watch.check() → .ready) == (expected → .accessibilityDenied)
+✘ Test "post-event access denied is an Accessibility denial (M2-001-FOLLOWUP-001)" failed after 0.001 seconds with 2 issues.
+✘ Test "the owner's trigger: Accessibility (post-event access) revoked while the tap runs" recorded an issue with 4 arguments listen → true, accessibility → false, postEvent → true, expected → .accessibilityDenied at EventTapPermissionWatchTests.swift:94:5: Expectation failed: (revocations.readings → []) == ([expected] → [MacPlatform.EventTapReadiness.accessibilityDenied])
+✘ Test "the owner's trigger: Accessibility (post-event access) revoked while the tap runs" recorded an issue with 4 arguments listen → false, accessibility → true, postEvent → true, expected → .listenAccessDenied at EventTapPermissionWatchTests.swift:94:5: Expectation failed: (revocations.readings → []) == ([expected] → [MacPlatform.EventTapReadiness.listenAccessDenied])
+✘ Test "the owner's trigger: Accessibility (post-event access) revoked while the tap runs" recorded an issue with 4 arguments listen → true, accessibility → true, postEvent → false, expected → .accessibilityDenied at EventTapPermissionWatchTests.swift:94:5: Expectation failed: (revocations.readings → []) == ([expected] → [MacPlatform.EventTapReadiness.accessibilityDenied])
+✘ Test "the owner's trigger: Accessibility (post-event access) revoked while the tap runs" with 3 test cases failed after 0.001 seconds with 5 issues.
+✔ Test "the live environment can be constructed without prompting" passed after 0.018 seconds.
+✘ Suite "M2-002 EventTapPermissionService" failed after 0.018 seconds with 2 issues.
+✔ Test "a cancelled watch checks no more" passed after 0.206 seconds.
+✘ Test "a started watch notices a revocation by itself, off the main thread" recorded an issue at EventTapPermissionWatchTests.swift:105:5: Expectation failed: (revocations → MacPlatformTests.(unknown context at $10a69c734).Revocations).wait(for: 1)
+✘ Test "a started watch notices a revocation by itself, off the main thread" recorded an issue at EventTapPermissionWatchTests.swift:106:5: Expectation failed: (revocations.readings → []) == ([.accessibilityDenied] → [MacPlatform.EventTapReadiness.accessibilityDenied])
+✘ Test "a started watch notices a revocation by itself, off the main thread" recorded an issue at EventTapPermissionWatchTests.swift:107:5: Expectation failed: (revocations.ranOnMain → []) == [false]
+✘ Test "a started watch notices a revocation by itself, off the main thread" failed after 5.005 seconds with 3 issues.
+✘ Suite "M2-001-FOLLOWUP-001 EventTapPermissionWatch" failed after 5.005 seconds with 8 issues.
+✘ Test run with 11 tests in 2 suites failed after 5.005 seconds with 10 issues.
