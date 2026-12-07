@@ -1,0 +1,15 @@
+exit=1
+[0/1] Planning build
+◇ Test run started.
+↳ Testing Library Version: 6.2.3 (48a471ab313e858)
+↳ Target Platform: aarch64-unknown-linux-gnu
+◇ Suite "LinuxTLSTransport" started.
+◇ Test "M1-055-FOLLOWUP-003: a happy-eyeballs attempt that loses later cannot take over the read gate" started.
+✘ Test "M1-055-FOLLOWUP-003: a happy-eyeballs attempt that loses later cannot take over the read gate" recorded an issue at LinuxTLSTransportTests.swift:641:7: Expectation failed: (received.count → 425984) == (size → 4194304)
+✘ Test "M1-055-FOLLOWUP-003: a happy-eyeballs attempt that loses later cannot take over the read gate" recorded an issue at LinuxTLSTransportTests.swift:644:7: Expectation failed: intact
+✘ Test "M1-055-FOLLOWUP-003: a happy-eyeballs attempt that loses later cannot take over the read gate" recorded an issue at LinuxTLSTransportTests.swift:605:6: Caught error: CoreError(code: KVMContracts.CoreErrorCode.transport(KVMContracts.TransportErrorCode.disconnected), severity: KVMContracts.CoreErrorSeverity.error, retryDisposition: KVMContracts.RetryDisposition.never, cleanupDisposition: K
+✘ Test "M1-055-FOLLOWUP-003: a happy-eyeballs attempt that loses later cannot take over the read gate" failed after 15.793 seconds with 3 issues.
+◇ Test "M1-055-FOLLOWUP-003: a dual-stack name with one address listening carries a paused payload" started.
+✔ Test "M1-055-FOLLOWUP-003: a dual-stack name with one address listening carries a paused payload" passed after 0.925 seconds.
+✘ Suite "LinuxTLSTransport" failed after 16.720 seconds with 3 issues.
+✘ Test run with 2 tests in 1 suite failed after 16.720 seconds with 3 issues.
