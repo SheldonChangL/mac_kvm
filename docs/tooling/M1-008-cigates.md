@@ -57,7 +57,7 @@ as errors by the root `code-quality` gate.
 
 `build_gate_specs` is pinned by a gate-inventory regression test that asserts
 the exact ordered list of gate names and the expected cumulative gate count of
-24. Adding, removing, renaming, or reordering a gate fails that test until the
+26. Adding, removing, renaming, or reordering a gate fails that test until the
 inventory and this document are updated together. That includes any gate added
 implicitly by a newly discovered tool or evidence test file.
 

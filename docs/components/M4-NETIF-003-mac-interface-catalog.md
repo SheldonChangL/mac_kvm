@@ -34,7 +34,10 @@ The command needs no permission, identity or Keychain access, and it does not li
   newline.
 - `interfaces` is ordered by the UTF-8 bytes of `name` (so `en10` sorts before `en2`),
   whatever order the system reports.
-- Each entry has exactly `name`, `kind` and `state`, all strings. There is no address,
+- Each entry has `name`, `kind` and `state`, all strings. Since M4-NETIF-014 an entry may
+  also carry `displayName` (string), `defaultRoute` and `linkActive` (booleans); each is
+  left out when the system does not report it, so the schema stays at version 1. See
+  [M4-NETIF-014](../tooling/M4-NETIF-014-interface-picker-labels.md). There is no address,
   interface index, MAC address or flag field, and the probe never reads an address.
 - `kind`: `wifi`, `wiredEthernet`, `cellular`, `loopback`, `other`, `unknown`.
 - `state` (frozen vocabulary; the address is never output, only these facts about it):
@@ -54,7 +57,7 @@ The command needs no permission, identity or Keychain access, and it does not li
 | Listing | `getifaddrs`. A name appears once, however many address families it has. |
 | Name filter | The injected rule; the app passes KVMCore's `InterfaceName.isValid` (M4-NETIF-002), so `-x`, `auto`, a 16-byte name and every other invalid name is dropped from the output and never resolved. |
 | State | As the `state` table above (owner decision O1: link-local addresses alone, IPv4 or IPv6, are `noAddress`). The probe reads only the first two bytes of an address to tell `169.254.0.0/16` or `fe80::/10`; no address is kept or output. |
-| Kind | The `NWInterface.type` the path monitor reports for the name; else `loopback` when the flags include `IFF_LOOPBACK`; else `unknown`. |
+| Kind | The `NWInterface.type` the path monitor reports for the name; else `loopback` when the flags include `IFF_LOOPBACK`; else (M4-NETIF-014) the SystemConfiguration hardware type (`IEEE80211` → `wifi`, `Ethernet` → `wiredEthernet`, `WWAN` → `cellular`, any other → `other`); else `unknown`. |
 | Lookup | `interface(named:)` returns the `NWInterface` the path monitor offers under the name now, or `nil` when the name is invalid, missing, down or has no usable path. Each call reads the current path; nothing is cached. |
 | Path monitor | One `NWPathMonitor(requiredInterfaceType:)` per type (Wi-Fi, wired, cellular, loopback, other), each cancelled after its first update. The monitors overlap (the `.other` monitor also reports the Wi-Fi interface); the kind is the reported `NWInterface.type`, not the monitor's type. A monitor without a required type reports only the primary path's interfaces. |
 | Path deadline | Each monitor gets 2 seconds for its first update. After the deadline, or when the task is cancelled, the monitor is cancelled and counts as no report: its interfaces list as `unknown` and do not resolve. A later update is ignored. |

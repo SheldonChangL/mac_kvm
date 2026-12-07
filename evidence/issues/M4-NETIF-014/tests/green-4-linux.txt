@@ -1,0 +1,21 @@
+# M4-NETIF-014 GREEN after review fixes, Linux arm64 (swift:6.2.3-jammy, native, no --platform), steps script: linux-steps.sh
+Swift version 6.2.3 (swift-6.2.3-RELEASE)
+aarch64
+== build
+Build complete! (9.63s)
+== root package tests
+✔ Test run with 700 tests in 70 suites passed after 6.137 seconds.
+== M4-NETIF-014 focused
+✔ Test run with 9 tests in 2 suites passed after 0.012 seconds.
+== X11 tests under Xvfb
+✔ Test run with 248 tests in 27 suites passed after 6.342 seconds.
+LinuxPlatformTests cases under Xvfb: 248 (minimum 15)
+== zenity settings tests (GNU bash)
+GNU bash, version 5.1.16(1)-release (aarch64-unknown-linux-gnu)
+Ran 21 tests in 8.410s
+
+OK
+== live interfaces --details (counts only)
+exit: 0
+rows: 11; route values:  1 default 10 none 
+

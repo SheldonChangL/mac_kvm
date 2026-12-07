@@ -1,0 +1,4 @@
+# M4-NETIF-014: MacKVM interfaces --json on the implementer's Mac (debug build), Wi-Fi + USB Ethernet direct cable connected.
+# Counted with the Launcher's InterfaceDocument.decode + InterfacePicker.visible (saved = none). Counts only.
+before (M4-NETIF-008 Launcher lists every row): 24 rows
+after: all=24 default=2

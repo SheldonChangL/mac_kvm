@@ -1,0 +1,4 @@
+test_catalog_reader_filter_and_labels (test_launcher_interface_catalog.LauncherInterfaceCatalogTests) ... ok
+Ran 1 test in 0.769s
+OK
+OK 33 checks

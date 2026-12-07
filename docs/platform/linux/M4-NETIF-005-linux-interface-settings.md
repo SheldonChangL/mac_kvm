@@ -112,6 +112,7 @@ The two texts are the ADR's status vocabulary and never carry a name, index or a
 | Command | Output | Exit |
 | --- | --- | --- |
 | `interfaces` | `name<TAB>kind<TAB>state` lines | 0; 1 when the list is unavailable |
+| `interfaces --details` | `name<TAB>kind<TAB>state<TAB>route` lines, route `default`, `none` or `unknown` ([M4-NETIF-014](../../tooling/M4-NETIF-014-interface-picker-labels.md)) | 0; 1 when the list is unavailable |
 | `settings show` | `interface=<name or empty>`, `kind=<kind or empty>`, `strict=true\|false`, `file=ok\|missing\|refused\|unreadable` | 0; a refused or unreadable file also prints its status line on stderr, and the first three fields are then the automatic values in effect |
 | `settings set-interface [--strict] [--] <name\|auto>` | "saved; the client uses it from its next start" | 0; 78 (`EX_CONFIG`, the trust store's code for the same directory) when the file cannot be written |
 | `connect … --interface=<name\|auto> [--strict-interface]` | the settings file's status line, then see below | see below |

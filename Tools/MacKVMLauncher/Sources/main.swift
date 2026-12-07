@@ -126,52 +126,6 @@ enum ConfigFiles {
   }
 }
 
-struct InterfaceEntry: Decodable, Identifiable, Sendable {
-  enum Kind: String, Codable, Sendable {
-    case wifi, wiredEthernet, cellular, loopback, other, unknown
-
-    var known: Self? { self == .unknown ? nil : self }
-  }
-
-  enum State: String, Decodable, Sendable { case up, noAddress, down }
-
-  let name: String
-  let kind: Kind
-  let state: State
-  var id: String { name }
-
-  // The standalone launcher follows KVMCore.InterfaceName's contract.
-  static func isValidName(_ name: String) -> Bool {
-    name != "auto" && name.range(of: #"\A[A-Za-z0-9][A-Za-z0-9._-]{0,14}\z"#,
-      options: .regularExpression) != nil
-  }
-}
-struct InterfaceDocument: Decodable, Sendable {
-  let schemaVersion: Int
-  let interfaces: [InterfaceEntry]
-
-  static func read(from binary: URL) throws -> [InterfaceEntry] {
-    let process = Process()
-    let pipe = Pipe()
-    process.executableURL = binary
-    process.arguments = ["interfaces", "--json"]
-    process.standardOutput = pipe
-    process.standardError = FileHandle.nullDevice
-    try process.run()
-    let data = pipe.fileHandleForReading.readDataToEndOfFile()
-    process.waitUntilExit()
-    guard process.terminationReason == .exit, process.terminationStatus == 0 else {
-      throw CocoaError(.fileReadUnknown)
-    }
-    let document = try JSONDecoder().decode(Self.self, from: data)
-    guard document.schemaVersion == 1,
-      Set(document.interfaces.map(\.name)).count == document.interfaces.count,
-      document.interfaces.allSatisfy({ InterfaceEntry.isValidName($0.name) })
-    else { throw CocoaError(.fileReadCorruptFile) }
-    return document.interfaces
-  }
-}
-
 enum LauncherInterfaceStatus: String {
   case unknown = "status unknown"
   case listening = "listening on the chosen interface"
@@ -823,6 +777,7 @@ struct Field<Content: View>: View {
 struct ConnectionSheet: View {
   @EnvironmentObject var c: ServerController
   @State private var advanced = false
+  @State private var showAllInterfaces = false
   var body: some View {
     SheetBox(title: "這台 Mac") {
       Field(label: "Linux 的螢幕名稱", hint: "要跟 Linux 端 barrierc 的 --name 一樣") {
@@ -839,8 +794,11 @@ struct ConnectionSheet: View {
           get: { c.settings.interfaceName }, set: { c.selectInterface(named: $0) }
         )) {
           Text("Automatic（自動）").tag("")
-          ForEach(c.interfaces ?? []) { entry in
-            Text("\(entry.name) · \(entry.kind.rawValue) · \(entry.state.rawValue)").tag(entry.name)
+          ForEach(InterfacePicker.visible(
+            c.interfaces ?? [], saved: c.settings.interfaceName, showAll: showAllInterfaces
+          )) { entry in
+            // verbatim: names come from the catalog, never parsed as Markdown or localized.
+            Text(verbatim: entry.label).tag(entry.name)
           }
           if !c.settings.interfaceName.isEmpty && c.selectedInterface == nil {
             Text("已儲存的介面（未列出）").tag(c.settings.interfaceName)
@@ -849,6 +807,14 @@ struct ConnectionSheet: View {
         if c.interfaces != nil, !c.settings.interfaceName.isEmpty, c.selectedInterface?.state != .up {
           Text("已選的介面目前無法使用或沒有可用 IP。")
             .font(.caption).foregroundStyle(.orange)
+        }
+        if let all = c.interfaces {
+          let hidden = InterfacePicker.hiddenCount(all, saved: c.settings.interfaceName)
+          if showAllInterfaces || hidden > 0 {
+            Toggle(showAllInterfaces ? "顯示所有介面" : "顯示所有介面（另有 \(hidden) 個）",
+              isOn: $showAllInterfaces)
+              .font(.caption)
+          }
         }
         Button("重新整理介面") { Task { await c.refreshInterfaces() } }
         if let error = c.interfaceError { Text(error).foregroundStyle(.red) }

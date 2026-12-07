@@ -1,0 +1,30 @@
+Packages/MacPlatform/Tests/MacPlatformTests/MacNetworkInterfaceLabelTests.swift:22:25: error: cannot find type 'MacInterfaceSystemDetails' in scope
+    |                         `- error: cannot find type 'MacInterfaceSystemDetails' in scope
+Packages/MacPlatform/Tests/MacPlatformTests/MacNetworkInterfaceLabelTests.swift:28:23: error: cannot find type 'MacInterfaceSystemDetails' in scope
+    |                       `- error: cannot find type 'MacInterfaceSystemDetails' in scope
+Packages/MacPlatform/Tests/MacPlatformTests/MacNetworkInterfaceLabelTests.swift:43:51: error: cannot find type 'MacInterfaceSystemDetails' in scope
+    |                                                   `- error: cannot find type 'MacInterfaceSystemDetails' in scope
+Packages/MacPlatform/Tests/MacPlatformTests/MacNetworkInterfaceLabelTests.swift:68:12: error: cannot find 'MacInterfaceSystemDetails' in scope
+    |            `- error: cannot find 'MacInterfaceSystemDetails' in scope
+Packages/MacPlatform/Tests/MacPlatformTests/MacNetworkInterfaceLabelTests.swift:70:12: error: cannot find 'MacInterfaceSystemDetails' in scope
+    |            `- error: cannot find 'MacInterfaceSystemDetails' in scope
+Packages/MacPlatform/Tests/MacPlatformTests/MacNetworkInterfaceLabelTests.swift:73:12: error: cannot find 'MacInterfaceSystemDetails' in scope
+    |            `- error: cannot find 'MacInterfaceSystemDetails' in scope
+Packages/MacPlatform/Tests/MacPlatformTests/MacNetworkInterfaceLabelTests.swift:69:22: error: cannot infer contextual base in reference to member 'wifi'
+    |                      `- error: cannot infer contextual base in reference to member 'wifi'
+Packages/MacPlatform/Tests/MacPlatformTests/MacNetworkInterfaceLabelTests.swift:71:22: error: cannot infer contextual base in reference to member 'wiredEthernet'
+    |                      `- error: cannot infer contextual base in reference to member 'wiredEthernet'
+Packages/MacPlatform/Tests/MacPlatformTests/MacNetworkInterfaceLabelTests.swift:74:22: error: cannot infer contextual base in reference to member 'wiredEthernet'
+    |                      `- error: cannot infer contextual base in reference to member 'wiredEthernet'
+Packages/MacPlatform/Tests/MacPlatformTests/MacNetworkInterfaceLabelTests.swift:81:31: error: extra arguments at positions #4, #5, #6 in call
+    |                               `- error: extra arguments at positions #4, #5, #6 in call
+Packages/MacPlatform/Tests/MacPlatformTests/MacNetworkInterfaceLabelTests.swift:84:31: error: extra arguments at positions #4, #5, #6 in call
+    |                               `- error: extra arguments at positions #4, #5, #6 in call
+Packages/MacPlatform/Tests/MacPlatformTests/MacNetworkInterfaceLabelTests.swift:87:31: error: extra arguments at positions #4, #5, #6 in call
+    |                               `- error: extra arguments at positions #4, #5, #6 in call
+Packages/MacPlatform/Tests/MacPlatformTests/MacNetworkInterfaceLabelTests.swift:102:14: error: cannot find 'MacInterfaceSystemDetails' in scope
+    |              `- error: cannot find 'MacInterfaceSystemDetails' in scope
+Packages/MacPlatform/Tests/MacPlatformTests/MacNetworkInterfaceLabelTests.swift:103:14: error: cannot find 'MacInterfaceSystemDetails' in scope
+    |              `- error: cannot find 'MacInterfaceSystemDetails' in scope
+Packages/MacPlatform/Tests/MacPlatformTests/MacNetworkInterfaceLabelTests.swift:104:18: error: cannot find 'MacInterfaceSystemDetails' in scope
+    |                  `- error: cannot find 'MacInterfaceSystemDetails' in scope
