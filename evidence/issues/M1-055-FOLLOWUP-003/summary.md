@@ -94,6 +94,8 @@ which the channel becomes visible relative to `.connected` and `send` is unchang
   really sets up a loser after the winner); covered by the deterministic seam test only.
 - verify-linux ran on linux/arm64, not the Makefile's linux/amd64 (CI runs amd64).
 - No E2E or owner hardware run; the E2E and owner setups use IP literals, which never had the bug.
-- A losing attempt that itself connects (both addresses listening) still delivers its handler events
-  (close, errors) to the transport, as M4-NETIF-006 documents; unchanged and out of scope.
+- A losing attempt that itself connects (both addresses listening) was not run. The security review
+  reads NIO 2.104.0's happy-eyeballs source as closing such a loser without delivering its close or
+  error events to the winner's session; this is derived from source, not tested. Unchanged and out
+  of scope.
 - No independent or security review was run by the implementing agent.
