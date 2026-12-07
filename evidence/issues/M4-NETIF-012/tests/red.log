@@ -1,0 +1,20 @@
+     |                                                          `- error: 'nil' requires a contextual type
+     |                                          `- error: cannot infer contextual base in reference to member 'up'
+     |                                    `- error: cannot infer contextual base in reference to member 'up'
+     |                                 `- error: cannot infer contextual base in reference to member 'ipv4LinkLocal'
+     |                                 `- error: cannot infer contextual base in reference to member 'ipv6LinkLocal'
+     |                              `- error: cannot infer contextual base in reference to member 'ipv4'
+     |                              `- error: cannot infer contextual base in reference to member 'ipv6'
+     |                           `- error: cannot infer contextual base in reference to member 'link'
+     |                    `- error: cannot find 'MacInterfacePresence' in scope
+     |                   `- error: cannot find type 'MacInterfaceAddressCandidate' in scope
+     |                  `- error: cannot find 'MacInterfacePresence' in scope
+     |             `- error: cannot find 'MacInterfacePresence' in scope
+     |       `- error: cannot find 'MacInterfacePresence' in scope
+Packages/MacPlatform/Tests/MacPlatformTests/ServerListenerSupervisorTests.swift:775:18: error: cannot find 'MacInterfacePresence' in scope
+Packages/MacPlatform/Tests/MacPlatformTests/ServerListenerSupervisorTests.swift:776:42: error: cannot infer contextual base in reference to member 'up'
+Packages/MacPlatform/Tests/MacPlatformTests/ServerListenerSupervisorTests.swift:787:18: error: cannot find 'MacInterfacePresence' in scope
+Packages/MacPlatform/Tests/MacPlatformTests/ServerListenerSupervisorTests.swift:788:36: error: cannot infer contextual base in reference to member 'up'
+Packages/MacPlatform/Tests/MacPlatformTests/ServerListenerSupervisorTests.swift:798:18: error: cannot find 'MacInterfacePresence' in scope
+Packages/MacPlatform/Tests/MacPlatformTests/ServerListenerSupervisorTests.swift:799:42: error: cannot infer contextual base in reference to member 'up'
+Packages/MacPlatform/Tests/MacPlatformTests/ServerListenerSupervisorTests.swift:799:58: error: 'nil' requires a contextual type

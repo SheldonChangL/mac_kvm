@@ -17,7 +17,7 @@ listener, on every interface or, with `--loopback-only`, on loopback.
 | `ServerInterfaceOptions` | `ServerInterfaceOptions.swift` | Pure parser for the exit-64 rules; the name rule is injected (the app passes KVMCore's `InterfaceName.isValid`). |
 | `ServerListenerSupervisor` | `ServerListenerSupervisor.swift` | Runs the one listener the policy names, tags accepted connections, closes the fallback listener's connections whenever it stops, emits the fixed status lines. |
 | `ServerListenerPolicy` | same | The calls of KVMCore's `ServerInterfacePolicy`. MacPlatform is a separate package and cannot see KVMCore's `package` declarations; `ServerPolicyAdapter` (`Apps/macOS/MacKVM/ServerPolicyAdapter.swift`) maps the real policy one to one. |
-| `MacInterfacePathMonitor` | same | One `NWPathMonitor` per interface type, as in the catalog, plus the kernel state of the name (`MacKernelInterfaceState`), re-read every second while no monitor offers the interface. Reports both on every change. Resolution goes through this monitor rather than the catalog's `interface(named:)`; both use the same per-type monitors. |
+| `MacInterfacePathMonitor` | same | One `NWPathMonitor` per interface type, as in the catalog, plus the kernel state of the name (`MacKernelInterfaceState`), re-read every second while no monitor offers the interface. Reports both on every change. When no monitor offers the interface, the handle comes from the kernel (`MacInterfacePresence`, #399): up and running, media not reported inactive, a usable address, resolved from the name alone (`0.0.0.0%<name>`). Resolution goes through this monitor rather than the catalog's `interface(named:)`; both use the same per-type monitors. |
 | `MacKernelInterfaceState` | same | `if_nametoindex` and `SIOCGIFFLAGS`: `missing`, `down`, `up` or `unknown`. Only `missing` and `down` (a successful read without `IFF_UP` or `IFF_RUNNING`) confirm an absence; a failed `socket()` or `ioctl` is `unknown`. |
 
 ## Command line
@@ -49,8 +49,15 @@ listener, on every interface or, with `--loopback-only`, on loopback.
   `awaitingPath`, keeping the live session's flag; the fallback listener stops). The
   server then does not listen and says so: strict with the strict line, opted in with
   "the chosen interface is unavailable; not listening" (no hysteresis is running). So a lost
-  gateway (path `.unsatisfied`, link up) or a direct cable without a router (never offered
-  by the path monitor, tracked as #399) never widens exposure.
+  gateway (path `.unsatisfied`, link up) never widens exposure.
+- Presence has a second source (#399, M4-NETIF-012). A direct cable without a router is
+  never offered by the path monitor; when the kernel shows it up and running, with its
+  media not reported inactive and an address outside the link-local ranges,
+  `MacInterfacePathMonitor` reports the handle Network resolves from the name alone (the
+  address is only a condition; `MacInterfacePresence.evidence`, table-tested).
+  Strict listens on it at once and opt-in fallback never widens while it is present.
+  Without that evidence (media inactive, no usable address) the report stays unconfirmed
+  and never widens.
 - A swap stops the old listener and awaits `stopped()` before the new one starts, so two
   listeners never run at once. Network framework closes the socket asynchronously: a bind
   right after `cancel()` without waiting fails with `EADDRINUSE` (probe below), which this
@@ -110,11 +117,24 @@ name, an index or an address.
 
 - A wired interface without a default route (for example a direct cable to the client
   with a manual address and no router) is not offered by `NWPathMonitor`: every monitor
-  type, including `.wiredEthernet`, reports it unavailable. Both the catalog's
-  `interface(named:)` (M4-NETIF-003) and `MacInterfacePathMonitor` therefore treat it as
-  missing, so a strict server never listens on it. A listener scoped to that interface's
-  `NWInterface` (obtained another way) does work. Needs a follow-up decision before
-  M4-NETIF-010.
+  type, including `.wiredEthernet`, reports it unavailable. Fixed for the server by #399
+  (M4-NETIF-012): `MacInterfacePathMonitor` falls back to the kernel's handle. The
+  catalog's `interface(named:)` still answers from the path monitor only; no production
+  code calls it.
+- A cable pulled while the kernel still reads the interface up (manual address and
+  `IFF_RUNNING` kept) is not observed yet. With no media status the kernel handle stays and
+  a scoped listener receives nothing; if the listener fails instead, neither a handle nor
+  unconfirmed evidence explains it and the grace period ends in a fatal stop (exit 69).
+  Both fail closed; exposure does not widen. Observed on the owner's hardware in
+  M4-NETIF-010 (security review S4 of #399).
+- Presence is keyed by the BSD name. With the kernel source, any device that takes the
+  chosen name and gets a non-link-local address is listened on even without a route
+  (before #399, only with one). Changing which device holds a name needs physical access
+  or admin rights; TLS, certificate pinning and the allowlist are unchanged (security
+  review S8 of #399).
+- The kernel reads (`SIOCGIFFLAGS`, `SIOCGIFMEDIA`, `getifaddrs`) run every second even
+  while a path monitor offers the interface; a failed read never confirms absence or
+  widens (security review S5, S6 of #399).
 - Inbound filtering was verified only from the same Mac. Rejection of a peer on another
   network that addresses the chosen interface's IP is part of M4-NETIF-010.
 - A new handle for the same name while listening (no absence reported in between) keeps
