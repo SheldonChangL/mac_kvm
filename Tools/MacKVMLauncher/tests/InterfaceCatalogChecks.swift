@@ -113,6 +113,23 @@ struct InterfaceCatalogChecks {
     check(all[0].label == "未知（anpi0） · 沒有 IP", "unknown kind: \(all[0].label)")
     check(all[9].label == "Loopback（lo0） · 可用", "loopback: \(all[9].label)")
 
+    // No route hint without a link: media inactive, or media unknown and no address.
+    check(all[4].label == "Thunderbolt 1（en1） · 沒有 IP", "inactive port: \(all[4].label)")
+    let inactiveUp = entry("en12", .wiredEthernet, .up, display: "USB LAN", route: false, link: false)
+    check(inactiveUp.label == "USB LAN（en12） · 可用", "inactive media, up: \(inactiveUp.label)")
+    let unknownMedia = entry("en11", .wiredEthernet, .noAddress, route: false)
+    check(
+      unknownMedia.label == "有線乙太網路（en11） · 沒有 IP",
+      "unknown media, no address: \(unknownMedia.label)")
+    let unknownMediaUp = entry("en13", .wiredEthernet, .up, route: true)
+    check(
+      unknownMediaUp.label == "有線乙太網路（en13） · 可用 · 預設路由",
+      "unknown media, up keeps the hint: \(unknownMediaUp.label)")
+    let activeNoAddress = entry("en14", .wiredEthernet, .noAddress, route: false, link: true)
+    check(
+      activeNoAddress.label == "有線乙太網路（en14） · 沒有 IP · 僅直連（無路由器）",
+      "active media, no address keeps the hint: \(activeNoAddress.label)")
+
     if failures.isEmpty {
       print("OK \(count) checks")
     } else {

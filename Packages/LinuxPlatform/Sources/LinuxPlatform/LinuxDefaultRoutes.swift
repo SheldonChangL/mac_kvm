@@ -28,7 +28,7 @@ package enum LinuxDefaultRoutes {
     var names = Set<String>()
     for fields in ipv4 ?? [] {
       // Iface Destination Gateway Flags RefCnt Use Metric Mask ...
-      guard fields.count >= 8, fields[1] == "00000000", fields[7] == "00000000",
+      guard fields.count >= 8, fields[0] != "lo", fields[1] == "00000000", fields[7] == "00000000",
         let flags = UInt32(fields[3], radix: 16), flags & routeUp != 0,
         flags & routeReject == 0
       else { continue }

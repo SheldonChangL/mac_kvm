@@ -82,10 +82,20 @@ struct InterfaceEntry: Decodable, Identifiable, Sendable {
     (kind == .wifi || kind == .wiredEthernet) && state != .down && linkActive != false
   }
 
-  /// "Wi-Fi（en0）· 可用 · 預設路由". The route hint appears only while the interface is up.
+  /// Whether the interface has a link, so a route hint means something: not down, media
+  /// not inactive, and with unknown media only when it has an address.
+  var hasLink: Bool {
+    switch (state, linkActive) {
+    case (.down, _), (_, false?): false
+    case (.noAddress, nil): false
+    default: true
+    }
+  }
+
+  /// "Wi-Fi（en0） · 可用 · 預設路由". The route hint appears only while there is a link.
   var label: String {
     var parts = ["\(displayName ?? kind.label)（\(name)）", state.label]
-    if state != .down, let defaultRoute {
+    if hasLink, let defaultRoute {
       parts.append(defaultRoute ? "預設路由" : "僅直連（無路由器）")
     }
     return parts.joined(separator: " · ")

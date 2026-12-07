@@ -1,0 +1,14 @@
+test_catalog_reader_filter_and_labels (test_launcher_interface_catalog.LauncherInterfaceCatalogTests) ... FAIL
+======================================================================
+FAIL: test_catalog_reader_filter_and_labels (test_launcher_interface_catalog.LauncherInterfaceCatalogTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "Tools/MacKVMLauncher/tests/test_launcher_interface_catalog.py", line 26, in test_catalog_reader_filter_and_labels
+    self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+AssertionError: 1 != 0 : FAIL line 117: inactive port: Thunderbolt 1（en1） · 沒有 IP · 僅直連（無路由器）
+FAIL line 119: inactive media, up: USB LAN（en12） · 可用 · 僅直連（無路由器）
+FAIL line 121: unknown media, no address: 有線乙太網路（en11） · 沒有 IP · 僅直連（無路由器）
+FAILED 3 of 33 checks
+----------------------------------------------------------------------
+Ran 1 test in 1.038s
+FAILED (failures=1)

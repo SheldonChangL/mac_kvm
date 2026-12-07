@@ -60,6 +60,18 @@ struct LinuxDefaultRoutesTests {
     #expect(LinuxDefaultRoutes.interfaces(ipv4Table: ipv4, ipv6Table: tables.missing) == ["wlp2s0"])
   }
 
+  @Test("an IPv4 default route on lo does not count")
+  func ipv4Loopback() {
+    let tables = Tables()
+    let ipv4 = tables.write(
+      "route",
+      ipv4Header
+        + ipv4Row("lo", destination: "00000000", flags: "0001", mask: "00000000")
+        + ipv4Row("enp3s0", destination: "00000000", flags: "0001", mask: "00000000"))
+
+    #expect(LinuxDefaultRoutes.interfaces(ipv4Table: ipv4, ipv6Table: tables.missing) == ["enp3s0"])
+  }
+
   @Test("an IPv6 default route counts; reject routes and lo do not")
   func ipv6() {
     let tables = Tables()

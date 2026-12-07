@@ -1,0 +1,7 @@
+# M4-NETIF-014 review fix RED, Linux arm64 native: LinuxDefaultRoutes.swift from 947af63 + new IPv4 lo test (linux-red2.sh)
+Swift version 6.2.3 (swift-6.2.3-RELEASE)
+aarch64
+Build complete! (11.08s)
+✘ Test "an IPv4 default route on lo does not count" recorded an issue at LinuxDefaultRoutesTests.swift:72:5: Expectation failed: (LinuxDefaultRoutes.interfaces(ipv4Table: ipv4, ipv6Table: tables.missing) → ["lo", "enp3s0"]) == ["enp3s0"]
+✘ Test "an IPv4 default route on lo does not count" failed after 0.006 seconds with 1 issue.
+✘ Test run with 5 tests in 1 suite failed after 0.007 seconds with 1 issue.

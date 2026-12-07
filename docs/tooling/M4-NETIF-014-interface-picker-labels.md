@@ -35,7 +35,8 @@ does not alter server or client connection behaviour.
    `Virtual`, `Loopback`, `Other`), the state and the route hint, in separate columns.
    Nothing from the catalog is shown except a validated name and allowlisted values.
 6. **Route hint.** "default route" or "link only (no router)", shown only while the interface
-   is `up` or `noAddress`.
+   is `up` or `noAddress`. The Launcher also leaves it out when there is no link: media
+   reported inactive, or media status unknown and no address.
    - Mac: a service in the SystemConfiguration dynamic store
      (`State:/Network/Service/*/IPv4` or `IPv6`) for that interface has a `Router` key. The
      router value is never read.
