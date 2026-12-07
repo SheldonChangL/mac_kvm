@@ -30,6 +30,13 @@ struct MacKVMApplication {
       exit(0)
     case .interfaces(let json):
       listInterfaces(json: json)
+    case .permissionProbe:
+      // One fresh process, so TCC is asked again rather than an in-process cache (#414).
+      // The parent kills it after 0.75 s; this ends it even if the parent is gone.
+      alarm(5)
+      let reading = EventTapPermissionService().preflight()
+      FileHandle.standardOutput.write(Data(EventTapPermissionProbe.output(reading).utf8))
+      exit(0)
     case .serve:
       serve(configuration, store: store)
     #if DEBUG
@@ -65,6 +72,29 @@ struct MacKVMApplication {
           + " grant them and retry")
       exit(77)
     }
+    // This process's Accessibility and post-event reads are cached after the first call, so
+    // the watch reads through a fresh child (#414). It must work before the tap goes in.
+    guard let probe = EventTapPermissionProbe.ofCurrentExecutable() else {
+      report("could not confirm input permissions (the permission probe is unavailable)")
+      exit(EventTapRevocationHandler.unconfirmedStatus)
+    }
+    switch probe.run(deadline: EventTapPermissionProbe.launchTimeout) {
+    case .reading(.ready):
+      break
+    case .reading(.unconfirmed):
+      report("could not confirm input permissions (the permission probe failed)")
+      exit(EventTapRevocationHandler.unconfirmedStatus)
+    case .reading:
+      report(
+        "Input Monitoring and Accessibility are required for the event tap;"
+          + " grant them and retry")
+      exit(77)
+    case .failed(let reason):
+      report("could not confirm input permissions (the permission probe failed: \(reason))")
+      exit(EventTapRevocationHandler.unconfirmedStatus)
+    }
+    let freshPermissions = FreshEventTapReadiness(
+      inProcess: { permissions.preflight() }, probe: { probe.run() }, report: { report($0) })
     guard let desktop = MacDesktop.bounds(), let mouse = MacMouseCapture(bounds: desktop) else {
       report("no usable display")
       exit(1)
@@ -137,7 +167,7 @@ struct MacKVMApplication {
     let revocation = EventTapRevocationHandler(
       removeTap: { lifecycle.terminate() },
       stopSuppression: { suppressor.tapFailed() },
-      recheck: { permissions.preflight() },
+      recheck: { freshPermissions.read() },
       report: { report($0) },
       stop: { stopWithStatus(.termination, $0) },
       exit: { status in
@@ -149,7 +179,8 @@ struct MacKVMApplication {
           work()
         }
       })
-    let permissionWatch = EventTapPermissionWatch(service: permissions) { revocation.handle($0) }
+    let permissionWatch = EventTapPermissionWatch(
+      readiness: { freshPermissions.read() }, onRevoked: { revocation.handle($0) })
     permissionWatch.start()
     let signals = installSignalHandlers(stop)
     let sleepObserver = NSWorkspace.shared.notificationCenter.addObserver(

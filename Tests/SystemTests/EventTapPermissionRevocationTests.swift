@@ -29,11 +29,23 @@ private final class FakeTap: EventTapControl, @unchecked Sendable {
   var removeCount: Int { lock.withLock { removals } }
 }
 
-private final class Readiness: @unchecked Sendable {
-  private let lock = NSLock()
-  private var value = EventTapReadiness.ready
-  func set(_ readiness: EventTapReadiness) { lock.withLock { value = readiness } }
-  var current: EventTapReadiness { lock.withLock { value } }
+/// A `/bin/sh` stand-in for `MacKVM permission-probe` (M2-001-FOLLOWUP-002): it prints the
+/// reading in its state file, or exits 64 (an executable without the subcommand) when the
+/// file says `fail`. The server reads through `FreshEventTapReadiness`, as `serve` does.
+private final class ProbeState: @unchecked Sendable {
+  let file: URL
+  init() throws {
+    file = FileManager.default.temporaryDirectory
+      .appendingPathComponent("probe-state-\(UUID().uuidString)")
+    try set("ready")
+  }
+  func set(_ value: String) throws { try Data(value.utf8).write(to: file, options: .atomic) }
+  var probe: EventTapPermissionProbe {
+    EventTapPermissionProbe(
+      executable: URL(fileURLWithPath: "/bin/sh"),
+      arguments: ["-c", "s=$(cat \"$0\"); [ \"$s\" = fail ] && exit 64; echo \"$s\"", file.path])
+  }
+  deinit { try? FileManager.default.removeItem(at: file) }
 }
 
 /// What the handler's `stop` and `exit` received.
@@ -51,12 +63,27 @@ private final class Exits: @unchecked Sendable {
 struct EventTapPermissionRevocationTests {
   @Test("no listener, no session, permission revoked: the tap is removed without the callback")
   func revokedPermissionRemovesTheTap() throws {
+    try runServer(then: "accessibilityDenied", expecting: 77)
+  }
+
+  @Test("the probe keeps failing (PR #415 review): the tap is removed, the stop is 78, not 77")
+  func unconfirmedPermissionRemovesTheTap() throws {
+    try runServer(then: "fail", expecting: 78)
+  }
+
+  /// Wires the watch, the fresh reading and the handler as `MacKVM serve` does, then
+  /// switches the probe to `state` and waits for the hard exit.
+  private func runServer(then state: String, expecting status: Int32) throws {
     let tap = FakeTap()
     let lifecycle = try #require(EventTapLifecycle(control: tap, restartBudget: 10))
     try lifecycle.start()
     #expect(tap.isInstalled)
 
-    let readiness = Readiness()
+    let probeState = try ProbeState()
+    let probe = probeState.probe
+    // In-process reads are cached "ready" in a long-running process (issue #414).
+    let fresh = FreshEventTapReadiness(
+      inProcess: { .ready }, probe: { probe.run() }, report: { _ in })
     let exits = Exits()
     let latch = FirstStatusLatch()
     let suppressor = LocalEventSuppressor(
@@ -66,7 +93,7 @@ struct EventTapPermissionRevocationTests {
     let revocation = EventTapRevocationHandler(
       removeTap: { lifecycle.terminate() },
       stopSuppression: { suppressor.tapFailed() },
-      recheck: { readiness.current },
+      recheck: { fresh.read() },
       report: { _ in },
       // The orderly stop claims the status and never finishes, like a stuck shutdown.
       stop: { status in
@@ -77,15 +104,15 @@ struct EventTapPermissionRevocationTests {
         DispatchQueue.global().asyncAfter(deadline: .now() + delay) { work() }
       })
     let watch = EventTapPermissionWatch(
-      readiness: { readiness.current }, onRevoked: { revocation.handle($0) })
+      readiness: { fresh.read() }, onRevoked: { revocation.handle($0) })
     watch.start(interval: .milliseconds(10))
     defer { watch.cancel() }
 
     // Ready: an idle server keeps its tap, however long nothing listens.
-    Thread.sleep(forTimeInterval: 0.1)
+    Thread.sleep(forTimeInterval: 0.2)
     #expect(tap.isInstalled)
 
-    readiness.set(.accessibilityDenied)
+    try probeState.set(state)
     let deadline = Date().addingTimeInterval(5)
     while tap.isInstalled, Date() < deadline { Thread.sleep(forTimeInterval: 0.005) }
     #expect(!tap.isInstalled)
@@ -93,11 +120,11 @@ struct EventTapPermissionRevocationTests {
     #expect(!lifecycle.isRunning)
     #expect(!suppressor.isSuppressing)
 
-    // The stop never completes; the deadline exits 77 anyway, about 1.6 s later.
+    // The stop never completes; the deadline exits anyway, about 1.6 s later.
     let exitBy = Date().addingTimeInterval(5)
     while exits.exitStatuses.isEmpty, Date() < exitBy { Thread.sleep(forTimeInterval: 0.01) }
-    #expect(exits.stopStatuses == [77])
-    #expect(exits.exitStatuses == [77])
+    #expect(exits.stopStatuses == [status])
+    #expect(exits.exitStatuses == [status])
     #expect(tap.removeCount == 1)
     // Terminated: nothing can install the tap again in this run.
     #expect(throws: CoreError.self) { try lifecycle.start() }

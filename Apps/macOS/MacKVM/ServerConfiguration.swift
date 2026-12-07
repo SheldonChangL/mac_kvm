@@ -13,6 +13,9 @@ struct ServerConfiguration: Equatable {
     case forgetIdentity
     /// List the network interfaces (M4-NETIF-003); `json` selects the launcher's schema.
     case interfaces(json: Bool)
+    /// Print one fresh, non-prompting permission reading and exit (M2-001-FOLLOWUP-002).
+    /// Hidden: `serve` runs it as a child to read TCC without the in-process cache.
+    case permissionProbe
     #if DEBUG
       /// Run the server without an event tap, driven by stdin commands.
       case smoke
@@ -57,6 +60,9 @@ struct ServerConfiguration: Equatable {
       case ["--json"]: return ServerConfiguration(command: .interfaces(json: true))
       default: return nil
       }
+    }
+    if first == EventTapPermissionProbe.subcommand {
+      return arguments.count == 1 ? ServerConfiguration(command: .permissionProbe) : nil
     }
     var configuration: ServerConfiguration
     switch first {
@@ -108,7 +114,7 @@ struct ServerConfiguration: Equatable {
       case .smoke:
         break
     #endif
-    case .fingerprint, .forgetIdentity, .interfaces:
+    case .fingerprint, .forgetIdentity, .interfaces, .permissionProbe:
       return sawInterfaceOption ? nil : configuration
     }
     // Every exit-64 rule of the interface options is in `ServerInterfaceOptions`; the name

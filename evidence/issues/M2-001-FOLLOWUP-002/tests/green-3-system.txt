@@ -1,0 +1,5 @@
+# GREEN: swift test --filter EventTapPermissionRevocation (system test, serve's wiring)
+◇ Test run started.
+✔ Test "no listener, no session, permission revoked: the tap is removed without the callback" passed after 1.812 seconds.
+✔ Suite "M2-001-FOLLOWUP-001 permission revoked while the tap runs" passed after 1.812 seconds.
+✔ Test run with 1 test in 1 suite passed after 1.812 seconds.

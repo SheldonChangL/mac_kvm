@@ -1,0 +1,17 @@
+# GREEN: swift test --package-path Packages/MacPlatform --filter 'FreshEventTapReadiness|EventTapPermissionProbe'
+◇ Test run started.
+✔ Test "the probe's listen-access reading counts too" passed after 0.001 seconds.
+✔ Test "failures in a row up to the limit read as accessibilityDenied" passed after 0.001 seconds.
+✔ Test "cached in-process reads say ready, a fresh probe says revoked: the watch fires" passed after 0.001 seconds.
+✔ Test "the old watch over the cached in-process reads never fires (the #414 failure)" passed after 0.001 seconds.
+✔ Test "an in-process reading that is not ready wins without running the probe" passed after 0.001 seconds.
+✔ Test "a fresh re-check that recovered stops with 75" passed after 0.001 seconds.
+✔ Test "one failed probe never stops a healthy server; it is reported" passed after 0.001 seconds.
+✔ Test "watch plus handler: tap removed first, fresh re-check, 77" passed after 0.001 seconds.
+✔ Test "the subcommand name and the deadline" passed after 0.001 seconds.
+✔ Suite "M2-001-FOLLOWUP-002 fresh permission readings" passed after 0.001 seconds.
+✔ Test "each reading the subcommand prints is read back" with 3 test cases passed after 0.006 seconds.
+✔ Test "bad output, a bad exit and a missing executable fail" passed after 0.009 seconds.
+✔ Test "a hung probe is killed at the deadline; the caller is not held" passed after 0.409 seconds.
+✔ Suite "M2-001-FOLLOWUP-002 EventTapPermissionProbe" passed after 0.409 seconds.
+✔ Test run with 12 tests in 2 suites passed after 0.409 seconds.

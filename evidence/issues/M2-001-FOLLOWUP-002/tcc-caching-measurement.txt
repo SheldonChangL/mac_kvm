@@ -1,0 +1,65 @@
+# M2-001-FOLLOWUP-002: does a process ask tccd on every permission read? (2026-12-07)
+
+Setup. This Mac, macOS 26 (Darwin 25.6.0). A standalone program (source below) that only
+calls the three non-prompting reads. It creates no event tap, and no TCC setting was
+changed. The agent session that ran it has no TCC grants, so every value is false; what
+matters is how many requests reach tccd. Requests were counted from the unified log:
+  /usr/bin/log show --start <run start> --predicate 'process == "tccd"' --style compact
+one AUTHREQ_CTX line per request, matched on msgID=<pid>.<n>. Pids, paths and the user
+name are left out here.
+
+Run 1: one process, 10 rounds 1 s apart; each round calls AXIsProcessTrusted(),
+CGPreflightPostEventAccess(), CGPreflightListenEventAccess() once.
+  kTCCServiceAccessibility   2   (both in round 0; rounds 1-9 sent none)
+  kTCCServicePostEvent      10   (one per round; the answer was "denied")
+  kTCCServiceListenEvent    10   (one per round)
+
+Run 2: 5 fresh processes, each calls the three reads once and exits.
+  per process: kTCCServiceAccessibility 2, kTCCServicePostEvent 1, kTCCServiceListenEvent 1
+  5 of 5 processes asked tccd for every service.
+
+Run 3: a parent spawns the 5 probes with Foundation `Process` (what the server does).
+  per process: Accessibility 2, PostEvent 1, ListenEvent 1, as in run 2.
+  Wall time per probe, spawn to exit: 130.8, 66.4, 135.1, 131.9, 129.2 ms.
+  Attribution: all 20 requests name the same responsible app as the parent's own
+  requests (the session's host app); the probe is only the "accessing" process.
+
+Run 4: the real subcommand, `MacKVM permission-probe` (debug build), 5 runs.
+  Each run: 1 request (kTCCServiceListenEvent; it is denied here, so preflight stops
+  there), same responsible app. /usr/bin/time real: 0.55 s (first run after the build),
+  then 0.02, 0.02, 0.02, 0.02 s. Output "listenAccessDenied", exit 0. With extra
+  arguments it prints usage and exits 64.
+
+The owner's hardware log (issue #414), the server running about 3 min with every grant on:
+  kTCCServiceAccessibility 2, kTCCServicePostEvent 2 (both at launch), ListenEvent 366.
+
+Conclusions
+- AXIsProcessTrusted() asks tccd once per process, then answers from a cache, granted or
+  denied (run 1; owner's log).
+- CGPreflightPostEventAccess() asks again while it is denied (run 1), but once it has
+  answered "granted" it is cached (owner's log). The direction that matters for safety,
+  granted -> revoked, is therefore never seen in-process.
+- CGPreflightListenEventAccess() asks tccd on every call (run 1; owner's log).
+- A new process asks tccd for every service (runs 2-4), and a child keeps its parent's
+  responsible app, so TCC answers for the same app the server runs under (the terminal,
+  or the Launcher for its child).
+- Cost: about 0.02-0.14 s per probe, plus 4 tccd requests per reading when all grants are
+  on (2 Accessibility, 1 PostEvent, 1 ListenEvent); one reading every 500 ms.
+
+Probe source (Swift, built with `swiftc -O`; "once" mode for runs 2-3):
+  import ApplicationServices
+  import CoreGraphics
+  import Foundation
+  let args = CommandLine.arguments
+  let mode = args.count > 1 ? args[1] : "loop"
+  let n = args.count > 2 ? Int(args[2])! : 5
+  if mode == "once" {
+    print("ax=\(AXIsProcessTrusted()) post=\(CGPreflightPostEventAccess())"
+      + " listen=\(CGPreflightListenEventAccess())")
+    exit(0)
+  }
+  for i in 0..<n {
+    print("call=\(i) ax=\(AXIsProcessTrusted()) post=\(CGPreflightPostEventAccess())"
+      + " listen=\(CGPreflightListenEventAccess())")
+    Thread.sleep(forTimeInterval: 1.0)
+  }
