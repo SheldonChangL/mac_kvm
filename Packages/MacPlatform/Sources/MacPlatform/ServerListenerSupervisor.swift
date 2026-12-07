@@ -17,6 +17,10 @@
 // read), the evidence is unconfirmed: it never starts or continues the hysteresis, and it
 // ends a running hysteresis or fallback.
 //
+// "Present" has a second source (#399): when no path monitor offers the interface, the
+// kernel shows it up with a usable address and the handle is built from that address
+// (`MacInterfacePresence`). Presence only narrows; it never widens exposure.
+//
 // Two listeners never run at once: the old one is stopped and its port released before
 // the next one starts. Every event is handled in order on one task, so path updates,
 // listener events and deadlines cannot interleave. Status lines are fixed text; nothing
@@ -241,8 +245,8 @@ package final class ServerListenerSupervisor<
 
   // MARK: Inputs (any thread)
 
-  /// The evidence about the chosen interface: the path monitor's handle (`nil` when it does
-  /// not offer the interface) and whether the kernel confirms the interface absent
+  /// The evidence about the chosen interface: its handle (the path monitor's, else the
+  /// kernel's, `MacInterfacePresence`, #399; `nil` when neither shows it present) and whether the kernel confirms the interface absent
   /// (`MacKernelInterfaceState.confirmsAbsence`). A handle means available; no handle is
   /// absence only when the kernel confirms it.
   package func pathChanged(_ handle: Handle?, kernelConfirmsAbsence: Bool) {
@@ -615,9 +619,61 @@ package enum MacKernelInterfaceState: Equatable, Sendable {
   }
 }
 
+/// Where the chosen interface's handle comes from (#399, ADR M4-NETIF-001 "Server
+/// semantics").
+///
+/// The path monitor never offers an up interface that has no default route, such as a
+/// direct cable with a manual address. For that case the kernel is the presence source: the
+/// interface is up and running (`SIOCGIFFLAGS`), its media is not reported inactive
+/// (`SIOCGIFMEDIA`), and it has an address outside the link-local ranges. The handle is then
+/// the `NWInterface` that Network resolves from the name alone (`0.0.0.0%<name>`: Network
+/// resolves the scope by name, so no address text is built), accepted only when it carries
+/// exactly that name.
+///
+/// Presence only ever narrows: a handle starts or restores the listener scoped to the chosen
+/// interface. Absence, the only evidence that can widen, is unchanged: no handle, and the
+/// kernel confirms it (`MacKernelInterfaceState.confirmsAbsence`).
+package enum MacInterfacePresence {
+  /// The evidence `MacInterfacePathMonitor` reports. The handle is the path monitor's when it
+  /// offers one; otherwise the kernel's, only when the kernel reads `up`, the media is not
+  /// reported inactive (`nil`, no media status, does not block) and the interface has a
+  /// usable address. `resolveByName` is not called otherwise. Absence is confirmed only by
+  /// the kernel reading, whatever the handle.
+  package static func evidence<Handle>(
+    pathHandle: Handle?, kernel: MacKernelInterfaceState, linkActive: Bool?,
+    hasUsableAddress: Bool, resolveByName: () -> Handle?
+  ) -> (handle: Handle?, kernelConfirmsAbsence: Bool) {
+    let handle: Handle?
+    if let pathHandle {
+      handle = pathHandle
+    } else if kernel == .up, linkActive != false, hasUsableAddress {
+      handle = resolveByName()
+    } else {
+      handle = nil
+    }
+    return (handle, kernel.confirmsAbsence)
+  }
+
+  /// True when the records of `name` include an IPv4 address outside `169.254.0.0/16` or an
+  /// IPv6 address outside `fe80::/10` (link-local addresses alone are not reachable by a
+  /// client, owner decision O1).
+  package static func hasUsableAddress(name: String, records: [MacInterfaceAddressRecord])
+    -> Bool
+  {
+    records.contains { $0.name == name && ($0.family == .ipv4 || $0.family == .ipv6) }
+  }
+
+  /// The handle Network resolves for `name`, or `nil` unless it carries exactly `name`.
+  static func resolve(name: String) -> NWInterface? {
+    let interface = IPv4Address("0.0.0.0%" + name)?.interface
+    return interface?.name == name ? interface : nil
+  }
+}
+
 /// What the supervisor needs to know about the chosen interface.
 package struct MacInterfaceEvidence: Equatable, Sendable {
-  /// The path monitor's handle, `nil` when no monitor offers the interface.
+  /// The interface's handle (`MacInterfacePresence.evidence`): the path monitor's, else the
+  /// kernel's (#399); `nil` when neither shows the interface present.
   package let handle: NWInterface?
   /// `MacKernelInterfaceState.read(name).confirmsAbsence`.
   package let kernelConfirmsAbsence: Bool
@@ -627,7 +683,8 @@ package struct MacInterfaceEvidence: Equatable, Sendable {
 /// per interface type, as in the catalog (M4-NETIF-003); the first report waits for every
 /// monitor's first update. The kernel state is read on every path update and, from a
 /// timer, every second whatever the path monitors report, because they may never update
-/// again; an unchanged reading is not reported. Nothing here logs; the name never leaves
+/// again; an unchanged reading is not reported. When no monitor offers the interface, the
+/// kernel's handle stands in (`MacInterfacePresence`, #399). Nothing here logs; the name never leaves
 /// this type.
 package final class MacInterfacePathMonitor: @unchecked Sendable {
   private static let monitoredTypes: [NWInterface.InterfaceType] = [
@@ -675,13 +732,21 @@ package final class MacInterfacePathMonitor: @unchecked Sendable {
 
   /// `index` is the monitor that delivered `interfaces`; `nil` for a kernel poll.
   private func update(_ index: Int?, _ interfaces: [NWInterface]) {
-    let kernelConfirmsAbsence = MacKernelInterfaceState.read(name).confirmsAbsence
+    let kernel = MacKernelInterfaceState.read(name)
+    let linkActive = kernel == .up ? MacSystemNetworkInterfaceProbe.liveLinkActive(name) : nil
+    // Read outside the lock; used only when no path monitor offers the interface (#399).
+    let records = (try? MacSystemNetworkInterfaceProbe().addressRecords()) ?? []
+    let hasUsableAddress = MacInterfacePresence.hasUsableAddress(name: name, records: records)
     let next: MacInterfaceEvidence? = lock.withLock {
       if let index { latest[index] = interfaces }
       guard latest.count == monitors.count else { return nil }
-      let handle = monitors.indices.lazy.compactMap { [latest, name] in
+      let pathHandle = monitors.indices.lazy.compactMap { [latest, name] in
         latest[$0]?.first { $0.name == name }
       }.first
+      let (handle, kernelConfirmsAbsence) = MacInterfacePresence.evidence(
+        pathHandle: pathHandle, kernel: kernel, linkActive: linkActive,
+        hasUsableAddress: hasUsableAddress,
+        resolveByName: { [name] in MacInterfacePresence.resolve(name: name) })
       let evidence = MacInterfaceEvidence(
         handle: handle, kernelConfirmsAbsence: kernelConfirmsAbsence)
       if reported == evidence { return nil }

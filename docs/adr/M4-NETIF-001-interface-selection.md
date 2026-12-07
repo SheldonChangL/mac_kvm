@@ -156,6 +156,22 @@ of being counted silently.
   sets `NWParameters.requiredInterface` to it. A new scope case, `.interface(NWInterface)`,
   carries it; M4-NETIF-004 confirms that `NWInterface` keeps the scope `Equatable` and
   `Sendable`.
+- Presence has two sources (amended for #399, M4-NETIF-012). The path monitor never offers
+  an up interface without a default route, such as a direct cable with a manual address
+  and no router, although `getifaddrs`, `if_nametoindex` and SystemConfiguration all see
+  it. When no path monitor offers the chosen interface, the kernel decides presence: the
+  interface is up and running (`SIOCGIFFLAGS`), its media is not reported inactive
+  (`SIOCGIFMEDIA`; no media status does not block), and it has an IPv4 or IPv6 address
+  that is not link-local. The handle is then the `NWInterface` Network resolves from the
+  name alone (the unspecified IPv4 address scoped to the name; Network resolves the scope
+  by name, so the interface's address is only a condition, never part of the resolution),
+  accepted only when it carries exactly that name. The listener scoped to it is the same
+  kind as with a path-monitor handle; from the same Mac it refuses connections to other
+  local addresses and to loopback. Rejection of a peer on another network that addresses
+  the cable's IP has not been tested and stays a gate in M4-NETIF-010, as for every
+  scoped listener. Presence only narrows: it starts or restores the scoped listener. It
+  never starts or widens to the all-interfaces listener, so the rule below that only
+  confirmed absence widens is unchanged and stays the sole trigger for a fallback.
 - Strict (the default with a named interface): the server listens only on the chosen
   interface. While the interface is missing or down it does not listen and reports so; it
   starts the scoped listener when the interface appears and stops listening when it goes
@@ -167,8 +183,9 @@ of being counted silently.
   listen. Absent means the path monitor does not offer the interface (absent, down or
   unsatisfied) and the kernel confirms it: `if_nametoindex` does not find the name, or
   `SIOCGIFFLAGS` succeeds and lacks `IFF_UP` or `IFF_RUNNING`. Any other outcome (the
-  kernel reports the interface present and up, as with a lost gateway or a link the path
-  monitor never offers, #399; or the kernel cannot be read) leaves the absence
+  kernel reports the interface present and up, as with a lost gateway, or with a link the
+  path monitor never offers whose media is inactive or that has no usable address, #399; or
+  the kernel cannot be read) leaves the absence
   unconfirmed: it never starts or continues the hysteresis, it ends a running hysteresis
   or fallback, and the server does not listen (amended after the security reviews of
   PR #397). A listener `.failed` or `.waiting` is

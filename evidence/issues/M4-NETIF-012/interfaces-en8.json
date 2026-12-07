@@ -1,0 +1,21 @@
+{
+ "interfaces": [
+  {
+   "defaultRoute": true,
+   "displayName": "Wi-Fi",
+   "kind": "wifi",
+   "linkActive": true,
+   "name": "en0",
+   "state": "up"
+  },
+  {
+   "defaultRoute": false,
+   "displayName": "USB 10/100/1000 LAN",
+   "kind": "wiredEthernet",
+   "linkActive": true,
+   "name": "en8",
+   "state": "up"
+  }
+ ],
+ "schemaVersion": 1
+}

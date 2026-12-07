@@ -1,0 +1,27 @@
+# #399 platform probes, macOS 26.7.3 (25G342), arm64, 2026-12-07T07:02Z
+# en8 = USB 10/100/1000 LAN, manual IPv4, no router (direct cable); en0 = Wi-Fi with a router.
+# The probes print names, kinds, flags and booleans only; never an address.
+
+$ presence-sources en8
+NWPathMonitor[any] status=satisfied targetListed=false all=["en0(wifi)", "en0(wifi)"]
+NWPathMonitor[wiredEthernet] status=unsatisfied targetListed=false all=[]
+NWPathMonitor[other] status=satisfied targetListed=false all=["en0(wifi)", "en0(wifi)"]
+getifaddrs family=18 flags=0x8863 up=true running=true
+getifaddrs family=30 flags=0x8863 up=true running=true
+getifaddrs family=2 flags=0x8863 up=true running=true
+if_nametoindex=13
+SCNetworkInterface type=Ethernet display=USB 10/100/1000 LAN
+dynstore State:/Network/Interface/en8/Link present=true keys=["Active"] active=1
+dynstore State:/Network/Interface/en8/IPv4 present=true keys=["Addresses", "BroadcastAddresses", "SubnetMasks"] active=n/a
+dynstore service IPv4 for target: keys=["AdditionalRoutes", "Addresses", "ConfirmedInterfaceName", "InterfaceName", "SubnetMasks"] router=false
+IPv4Address(addr%if).interface=en8
+NWConnection[udp->subnet peer] status=satisfied ifs=["en8(wiredEthernet)", "en8(wiredEthernet)"]
+NWConnection[tcp->subnet peer] status=satisfied ifs=["en8(wiredEthernet)", "en8(wiredEthernet)"]
+NWConnection[localEndpoint] status=satisfied ifs=["en8(wiredEthernet)"]
+
+$ scoped-listener en8 en0
+synth iface name=en8 type=wiredEthernet index=13 equalAcrossBuilds=true
+listener state=ready
+connect[target-address] ok=true errno=0 acceptedSoFar=1
+connect[other-interface-address] ok=false errno=61 acceptedSoFar=1
+connect[loopback] ok=false errno=61 acceptedSoFar=1

@@ -1,5 +1,6 @@
 import Foundation
 import KVMContracts
+import Network
 import Testing
 
 @testable import MacPlatform
@@ -755,6 +756,286 @@ struct ServerListenerSupervisorTests {
       #expect(harness.log.all.isEmpty)
       harness.supervisor.stop()
       #expect(await harness.run.value == nil)
+    }
+  }
+}
+
+// MARK: - #399 (M4-NETIF-012): a direct cable the path monitor never offers
+
+/// A handle the fake kernel source builds, so a test can tell it from a path handle.
+private let kernelBuilt = Harness.chosenName
+
+@Suite(
+  "M4-NETIF-012 kernel presence for an interface the path monitor misses", .timeLimit(.minutes(1)))
+struct DirectCablePresenceTests {
+  private static let name = "en8"
+
+  /// One row of the composition `MacInterfacePathMonitor.update` runs.
+  private struct Row {
+    let path: String?
+    let kernel: MacKernelInterfaceState
+    let linkActive: Bool?
+    let address: Bool
+    let handle: String?
+    let confirmsAbsence: Bool
+    let resolves: Bool
+  }
+
+  @Test("RED: the evidence table: kernel presence only when up, media not inactive, an address")
+  func evidenceTable() {
+    let rows: [Row] = [
+      // A path handle always wins; the name is not resolved.
+      Row(
+        path: "path", kernel: .up, linkActive: true, address: true,
+        handle: "path", confirmsAbsence: false, resolves: false),
+      Row(
+        path: "path", kernel: .unknown, linkActive: nil, address: false,
+        handle: "path", confirmsAbsence: false, resolves: false),
+      // The direct cable (#399).
+      Row(
+        path: nil, kernel: .up, linkActive: true, address: true,
+        handle: "kernel", confirmsAbsence: false, resolves: true),
+      Row(
+        path: nil, kernel: .up, linkActive: nil, address: true,
+        handle: "kernel", confirmsAbsence: false, resolves: true),
+      // Unconfirmed: present to the kernel, but no presence evidence.
+      Row(
+        path: nil, kernel: .up, linkActive: false, address: true,
+        handle: nil, confirmsAbsence: false, resolves: false),
+      Row(
+        path: nil, kernel: .up, linkActive: true, address: false,
+        handle: nil, confirmsAbsence: false, resolves: false),
+      Row(
+        path: nil, kernel: .unknown, linkActive: nil, address: true,
+        handle: nil, confirmsAbsence: false, resolves: false),
+      // Confirmed absence, the only evidence that can widen.
+      Row(
+        path: nil, kernel: .down, linkActive: nil, address: true,
+        handle: nil, confirmsAbsence: true, resolves: false),
+      Row(
+        path: nil, kernel: .missing, linkActive: nil, address: false,
+        handle: nil, confirmsAbsence: true, resolves: false),
+    ]
+    for row in rows {
+      var resolved = false
+      let evidence = MacInterfacePresence.evidence(
+        pathHandle: row.path, kernel: row.kernel, linkActive: row.linkActive,
+        hasUsableAddress: row.address,
+        resolveByName: {
+          resolved = true
+          return "kernel"
+        })
+      #expect(evidence.handle == row.handle, "\(row)")
+      #expect(evidence.kernelConfirmsAbsence == row.confirmsAbsence, "\(row)")
+      #expect(resolved == row.resolves, "\(row)")
+      // A handle and a confirmed absence never come together.
+      #expect(!(evidence.handle != nil && evidence.kernelConfirmsAbsence), "\(row)")
+    }
+  }
+
+  @Test("an up interface whose name does not resolve gives no handle")
+  func unresolvedNameNoHandle() {
+    let evidence = MacInterfacePresence.evidence(
+      pathHandle: String?.none, kernel: .up, linkActive: true, hasUsableAddress: true,
+      resolveByName: { String?.none })
+    #expect(evidence.handle == nil)
+    #expect(!evidence.kernelConfirmsAbsence)
+  }
+
+  @Test("RED: a usable address is IPv4 or IPv6 outside link-local, on that name only")
+  func usableAddress() {
+    func record(_ name: String, _ family: MacInterfaceAddressRecord.Family)
+      -> MacInterfaceAddressRecord
+    {
+      MacInterfaceAddressRecord(name: name, flags: 0, family: family)
+    }
+    let linkOnly = [
+      record(Self.name, .link), record(Self.name, .ipv4LinkLocal),
+      record(Self.name, .ipv6LinkLocal), record(Self.name, .other), record("en0", .ipv4),
+    ]
+    #expect(!MacInterfacePresence.hasUsableAddress(name: Self.name, records: linkOnly))
+    #expect(
+      MacInterfacePresence.hasUsableAddress(
+        name: Self.name, records: linkOnly + [record(Self.name, .ipv4)]))
+    #expect(
+      MacInterfacePresence.hasUsableAddress(
+        name: Self.name, records: linkOnly + [record(Self.name, .ipv6)]))
+    #expect(!MacInterfacePresence.hasUsableAddress(name: Self.name, records: []))
+  }
+
+  @Test("resolution by name: lo0 resolves to lo0; a missing or numeric name to nothing")
+  func resolveByName() {
+    #expect(MacInterfacePresence.resolve(name: "lo0")?.name == "lo0")
+    #expect(MacInterfacePresence.resolve(name: "zz9") == nil)
+    #expect(MacInterfacePresence.resolve(name: "1") == nil)
+  }
+
+  // MARK: Supervisor, fed as `MacInterfacePathMonitor` feeds it
+
+  /// The evidence the monitor reports when no path monitor offers the interface.
+  private static func directCable(
+    _ harness: Harness, kernel: MacKernelInterfaceState, linkActive: Bool? = true,
+    hasAddress: Bool = true
+  ) {
+    let evidence = MacInterfacePresence.evidence(
+      pathHandle: String?.none, kernel: kernel, linkActive: linkActive,
+      hasUsableAddress: hasAddress, resolveByName: { kernelBuilt })
+    harness.supervisor.pathChanged(
+      evidence.handle, kernelConfirmsAbsence: evidence.kernelConfirmsAbsence)
+  }
+
+  @Test("RED: strict on a direct cable listens on the chosen interface at once")
+  func strictListensAtOnce() async {
+    let harness = Harness(fallbackAllowed: false)
+    Self.directCable(harness, kernel: .up)
+    #expect(await harness.nextStatus() == .listening)
+    #expect(harness.log.all == [.started(.chosenInterface)])
+    harness.supervisor.stop()
+    #expect(await harness.run.value == nil)
+  }
+
+  @Test("RED: opt-in fallback on a direct cable listens on it and never widens, even after an hour")
+  func fallbackListensAndNeverWidens() async {
+    let harness = Harness(fallbackAllowed: true)
+    Self.directCable(harness, kernel: .up)
+    #expect(await harness.nextStatus() == .listening)
+    harness.clock.advance(by: .seconds(3_600))
+    await harness.settle()
+    #expect(!harness.log.all.contains(.started(.allInterfaces)))
+    harness.supervisor.stop()
+    #expect(await harness.run.value == nil)
+  }
+
+  @Test(
+    "RED: cable pulled (kernel down) then back: strict waits, then restores on the kernel's handle")
+  func pullAndReplug() async {
+    let harness = Harness(fallbackAllowed: false)
+    Self.directCable(harness, kernel: .up)
+    #expect(await harness.nextStatus() == .listening)
+    Self.directCable(harness, kernel: .down, linkActive: nil)
+    #expect(await harness.nextStatus() == .strictNotListening)
+    Self.directCable(harness, kernel: .up)
+    #expect(await harness.nextStatus() == .restored)
+    #expect(!harness.log.all.contains(.started(.allInterfaces)))
+    harness.supervisor.stop()
+    #expect(await harness.run.value == nil)
+  }
+
+  @Test("media inactive while the kernel still reads up: unconfirmed, never listens, never widens")
+  func mediaInactiveIsUnconfirmed() async {
+    let harness = Harness(fallbackAllowed: true)
+    Self.directCable(harness, kernel: .up, linkActive: false)
+    #expect(await harness.nextStatus() == .unconfirmedNotListening)
+    harness.clock.advance(by: .seconds(3_600))
+    await harness.settle()
+    #expect(harness.log.all.isEmpty)
+    harness.supervisor.stop()
+    #expect(await harness.run.value == nil)
+  }
+
+  @Test("opt-in fallback still widens after 10 s when the kernel confirms the cable gone")
+  func confirmedAbsenceStillWidens() async {
+    let harness = Harness(fallbackAllowed: true)
+    Self.directCable(harness, kernel: .missing, linkActive: nil)
+    #expect(await harness.nextStatus() == .waitingBeforeFallback)
+    harness.clock.advance(by: .seconds(10))
+    #expect(await harness.nextStatus() == .fallbackListening)
+    harness.supervisor.stop()
+    #expect(await harness.run.value == nil)
+  }
+
+  // MARK: Owner-hardware check (skipped unless the variable names a direct-cable interface)
+
+  private static let liveVariable = "MACKVM_LIVE_DIRECT_CABLE_INTERFACE"
+
+  @Test(
+    "LIVE: the monitor reports the direct-cable interface and a listener on it refuses loopback",
+    .enabled(if: ProcessInfo.processInfo.environment[liveVariable] != nil))
+  func liveDirectCable() async throws {
+    let name = try #require(ProcessInfo.processInfo.environment[Self.liveVariable])
+    let monitor = MacInterfacePathMonitor(name: name)
+    monitor.start()
+    defer { monitor.cancel() }
+    var updates = monitor.updates.makeAsyncIterator()
+    let evidence = try #require(await updates.next())
+    let handle = try #require(evidence.handle)
+    #expect(handle.name == name)
+    #expect(!evidence.kernelConfirmsAbsence)
+    let result = try LiveScopedListener.check(handle)
+    #expect(result.acceptsOwnAddress)
+    #expect(result.refusesLoopback)
+  }
+}
+
+/// A plain TCP listener scoped to `handle`, probed with BSD connects: once to the interface's
+/// own IPv4 address and once to loopback. Used only by the LIVE owner-hardware test; the
+/// address is never printed.
+private enum LiveScopedListener {
+  struct Result {
+    let acceptsOwnAddress: Bool
+    let refusesLoopback: Bool
+  }
+
+  static func check(_ handle: NWInterface) throws -> Result {
+    let parameters = NWParameters.tcp
+    parameters.requiredInterface = handle
+    parameters.includePeerToPeer = false
+    let listener = try NWListener(using: parameters, on: .any)
+    let queue = DispatchQueue(label: "LiveScopedListener")
+    let ready = DispatchSemaphore(value: 0)
+    listener.stateUpdateHandler = { state in
+      switch state {
+      case .ready, .failed, .cancelled: ready.signal()
+      default: break
+      }
+    }
+    listener.newConnectionHandler = { connection in
+      connection.start(queue: queue)
+      connection.cancel()
+    }
+    listener.start(queue: queue)
+    defer { listener.cancel() }
+    _ = ready.wait(timeout: .now() + 5)
+    let port = try #require(listener.port).rawValue
+    let own = try #require(ownIPv4(handle.name))
+    return Result(
+      acceptsOwnAddress: connects(own, port),
+      refusesLoopback: !connects(inet_addr("127.0.0.1"), port))
+  }
+
+  private static func ownIPv4(_ name: String) -> in_addr_t? {
+    var head: UnsafeMutablePointer<ifaddrs>?
+    guard getifaddrs(&head) == 0 else { return nil }
+    defer { freeifaddrs(head) }
+    var cursor = head
+    while let entry = cursor {
+      defer { cursor = entry.pointee.ifa_next }
+      guard String(cString: entry.pointee.ifa_name) == name, let address = entry.pointee.ifa_addr,
+        Int32(address.pointee.sa_family) == AF_INET
+      else { continue }
+      return address.withMemoryRebound(to: sockaddr_in.self, capacity: 1) {
+        $0.pointee.sin_addr.s_addr
+      }
+    }
+    return nil
+  }
+
+  private static func connects(_ address: in_addr_t, _ port: UInt16) -> Bool {
+    let descriptor = socket(AF_INET, SOCK_STREAM, 0)
+    guard descriptor >= 0 else { return false }
+    defer { close(descriptor) }
+    var timeout = timeval(tv_sec: 3, tv_usec: 0)
+    setsockopt(
+      descriptor, SOL_SOCKET, SO_SNDTIMEO, &timeout, socklen_t(MemoryLayout<timeval>.size))
+    var target = sockaddr_in()
+    target.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
+    target.sin_family = sa_family_t(AF_INET)
+    target.sin_port = port.bigEndian
+    target.sin_addr.s_addr = address
+    return withUnsafePointer(to: &target) {
+      $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
+        connect(descriptor, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) == 0
+      }
     }
   }
 }

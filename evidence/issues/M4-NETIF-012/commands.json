@@ -1,0 +1,47 @@
+{
+  "issue": "M4-NETIF-012",
+  "commands": [
+    {
+      "command": "swift test --package-path Packages/MacPlatform --filter DirectCablePresence (RED, tests only, production code at base)",
+      "exitCode": 1,
+      "commit": "working tree on 80474ed",
+      "result": "compile failure: MacInterfacePresence and MacInterfaceAddressCandidate not in scope (first revision's API)",
+      "report": "tests/red.log"
+    },
+    {
+      "command": "MACKVM_LIVE_DIRECT_CABLE_INTERFACE=en8 swift test --package-path Packages/MacPlatform -Xswiftc -warnings-as-errors --filter 'DirectCablePresence|ServerListenerSupervisor'",
+      "exitCode": 0,
+      "commit": "working tree on 80474ed, final revision",
+      "result": "39 tests in 2 suites passed, including the LIVE direct-cable test on en8",
+      "report": "tests/green-with-live-en8.log"
+    },
+    {
+      "command": "mutation runs: swift test --package-path Packages/MacPlatform --filter 'DirectCablePresence|ServerListenerSupervisor' with one mutant applied each",
+      "exitCode": null,
+      "commit": "working tree on 80474ed, final revision",
+      "result": "M1-M5 killed, M6 (defensive name check) survives",
+      "report": "mutations.txt"
+    },
+    {
+      "command": "make verify",
+      "exitCode": 0,
+      "commit": "working tree on 80474ed, final revision (the commit of this change)",
+      "result": "26 of 26 gates passed",
+      "report": "tests/make-verify.log"
+    },
+    {
+      "command": "platform probes: probes/presence-sources.swift en8; probes/scoped-listener.swift en8 en0 (swiftc -O)",
+      "exitCode": 0,
+      "commit": "n/a (scratch programs, sources kept in probes/)",
+      "result": "NWPathMonitor misses en8; getifaddrs, if_nametoindex, SystemConfiguration see it; a listener scoped to its NWInterface accepts its own address and refuses en0 and loopback",
+      "report": "platform-probes.txt"
+    },
+    {
+      "command": ".build/debug/MacKVM interfaces --json (filtered to en0 and en8)",
+      "exitCode": 0,
+      "commit": "working tree on 80474ed, final revision",
+      "result": "en8: wiredEthernet, up, linkActive true, defaultRoute false",
+      "report": "interfaces-en8.json"
+    }
+  ]
+}

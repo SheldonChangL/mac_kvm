@@ -1,0 +1,30 @@
+python3 Tools/cigates/cigates.py --repository-root . --report "artifacts/ci/m1-008-report.json"
+CI context: commit=80474edfdd8b82a71445e3e942a88b3bcfe24648 machine=arm64 python=3.9.6 swift=Apple Swift version 6.2.3 (swiftlang-6.2.3.3.21 clang-1700.6.3.2)
+[PASSED] manifest-validation exit=0 durationMs=70
+[PASSED] docs-check exit=0 durationMs=242
+[PASSED] architecture-check exit=0 durationMs=544
+[PASSED] code-quality exit=0 durationMs=18251
+[PASSED] tool-test-discovery exit=0 durationMs=86
+[PASSED] evidence-test-discovery exit=0 durationMs=77
+[PASSED] tool-test:Evidence/tests/test_m1_wire_002_stream_analysis.py exit=0 durationMs=216
+[PASSED] tool-test:Evidence/tests/test_run_e2e.py exit=0 durationMs=4715
+[PASSED] tool-test:Evidence/tests/test_validate_evidence.py exit=0 durationMs=441
+[PASSED] tool-test:LinuxClientSettings/tests/test_mackvm_client_settings.py exit=0 durationMs=70680
+[PASSED] tool-test:MacKVMLauncher/tests/test_launcher_interface_catalog.py exit=0 durationMs=1759
+[PASSED] tool-test:architecture-check/tests/test_architecture_check.py exit=0 durationMs=1490
+[PASSED] tool-test:async-harness/tests/test_async_harness.py exit=0 durationMs=438
+[PASSED] tool-test:cigates/tests/test_cigates.py exit=0 durationMs=452
+[PASSED] tool-test:code-quality/tests/test_code_quality.py exit=0 durationMs=79
+[PASSED] tool-test:diagnostic-bundle/tests/test_diagnostic_bundle.py exit=0 durationMs=292
+[PASSED] tool-test:docs-check/tests/test_docs_check.py exit=0 durationMs=296
+[PASSED] evidence-test:M1-023/tests/test_register.py exit=0 durationMs=60
+[PASSED] evidence-test:M1-EVIDENCE-001/tests/test_registration.py exit=0 durationMs=63
+[PASSED] evidence-test:M1-SCOPE-001/tests/test_m1_014_exact_files.py exit=0 durationMs=49
+[PASSED] swift-package-test:KVMContracts exit=0 durationMs=649
+[PASSED] swift-package-test:MacPlatform exit=0 durationMs=1015
+[PASSED] swift-package-test:BarrierCompatibility exit=0 durationMs=8753
+[PASSED] repository-contract-tests exit=0 durationMs=97770
+[PASSED] swift-test-targets exit=0 durationMs=3586
+[PASSED] native-arm64-build exit=0 durationMs=1187
+CI report: artifacts/ci/m1-008-report.json
+exit=0
