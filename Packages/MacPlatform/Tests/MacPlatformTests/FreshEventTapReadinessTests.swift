@@ -91,16 +91,16 @@ struct FreshEventTapReadinessTests {
     #expect(lines.all.allSatisfy { $0.contains("timed out") })
   }
 
-  @Test("failures in a row up to the limit read as accessibilityDenied")
+  @Test("failures in a row up to the limit read as unconfirmed, not as a revocation")
   func repeatedFailuresAreConservative() {
     let probe = ScriptedProbe([.failed("exit status 1")])
     let fresh = FreshEventTapReadiness(
       inProcess: cachedReady, probe: { probe.run() }, report: { _ in })
     #expect(FreshEventTapReadiness.defaultInconclusiveLimit == 2)
     #expect(fresh.read() == .ready)
-    #expect(fresh.read() == .accessibilityDenied)
-    // The handler's re-check sees the same: still unconfirmed, so 77, not 75.
-    #expect(fresh.read() == .accessibilityDenied)
+    #expect(fresh.read() == .unconfirmed)
+    // The handler's re-check sees the same: still unconfirmed, so 78, not 75 or 77.
+    #expect(fresh.read() == .unconfirmed)
     // A conclusive reading resets the count.
     probe.set([.reading(.ready), .failed("exit status 1")])
     #expect(fresh.read() == .ready)
@@ -125,6 +125,37 @@ struct FreshEventTapReadinessTests {
     #expect(watch.check() == .ready)
     #expect(watch.check() == .accessibilityDenied)
     #expect(events.all == ["removeTap", "stopSuppression", "exit 77", "stop 77"])
+  }
+
+  @Test(
+    "a stop the probe could not confirm has its own reason and status (PR #415 review)",
+    arguments: [
+      (EventTapReadiness.unconfirmed, Int32(78)),
+      (EventTapReadiness.ready, Int32(75)),
+      (EventTapReadiness.accessibilityDenied, Int32(77)),
+    ])
+  func unconfirmedStop(second: EventTapReadiness, status: Int32) {
+    let events = Lines()
+    let reports = Lines()
+    let handler = EventTapRevocationHandler(
+      removeTap: { events.append("removeTap") }, stopSuppression: {},
+      recheck: { second }, report: { reports.append($0) },
+      stop: { events.append("stop \($0)") }, exit: { _ in }, after: { _, work in work() })
+    handler.handle(.unconfirmed)
+    #expect(events.all == ["removeTap", "stop \(status)"])
+    #expect(EventTapRevocationHandler.unconfirmedStatus == 78)
+    #expect(reports.all.first?.contains("could not confirm input permissions") == true)
+    #expect(reports.all.first?.contains("not granted") == false)
+    if second == .unconfirmed {
+      #expect(reports.all.last?.contains("could not confirm input permissions") == true)
+      #expect(reports.all.last?.contains("revoked") == false)
+    }
+  }
+
+  @Test("unconfirmed is never a TCC answer and blocks remote mode")
+  func unconfirmedReading() {
+    #expect(!EventTapReadiness.unconfirmed.canEnterRemote)
+    #expect(EventTapReadiness.unconfirmed.failure != nil)
   }
 
   @Test("a fresh re-check that recovered stops with 75")
@@ -166,6 +197,31 @@ struct EventTapPermissionProbeTests {
     #expect(
       EventTapPermissionProbe(executable: URL(fileURLWithPath: "/nonexistent/MacKVM")).run()
         == .failed("could not start"))
+  }
+
+  /// A private executable script that exits 3, which a test may replace or delete.
+  private func script(in directory: URL, named name: String) throws -> URL {
+    let file = directory.appendingPathComponent(name)
+    try Data("#!/bin/sh\nexit 3\n".utf8).write(to: file)
+    try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: file.path)
+    return file
+  }
+
+  @Test("an executable replaced or deleted after launch is named in the failure (PR #415)")
+  func executableChangedOrMissing() throws {
+    let directory = FileManager.default.temporaryDirectory
+      .appendingPathComponent("probe-\(UUID().uuidString)", isDirectory: true)
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let executable = try script(in: directory, named: "MacKVM")
+    let probe = EventTapPermissionProbe(executable: executable, arguments: [])
+    #expect(probe.run() == .failed("exit status 3"))
+    // Replaced, as a rebuild does: a new file renamed over the same path.
+    let rebuilt = try script(in: directory, named: "MacKVM.new")
+    #expect(rename(rebuilt.path, executable.path) == 0)
+    #expect(probe.run() == .failed("executable changed or missing; exit status 3"))
+    try FileManager.default.removeItem(at: executable)
+    #expect(probe.run() == .failed("executable changed or missing; could not start"))
   }
 
   @Test("a hung probe is killed at the deadline; the caller is not held")

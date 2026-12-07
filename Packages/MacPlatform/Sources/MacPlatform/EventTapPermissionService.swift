@@ -9,6 +9,9 @@ package enum EventTapReadiness: String, CaseIterable, Hashable, Sendable {
   case listenAccessDenied
   /// Accessibility trust, needed to suppress and inject, is not granted.
   case accessibilityDenied
+  /// The permissions could not be confirmed: the fresh permission probe kept failing
+  /// (M2-001-FOLLOWUP-002). Never a TCC answer; `preflight()` never returns it.
+  case unconfirmed
 
   /// Remote mode is allowed only when every permission is granted (M2-001).
   package var canEnterRemote: Bool { self == .ready }
@@ -25,6 +28,10 @@ package enum EventTapReadiness: String, CaseIterable, Hashable, Sendable {
     case .accessibilityDenied:
       CoreError(
         code: .permission(.accessibilityDenied), severity: .error,
+        retryDisposition: .userActionRequired, cleanupDisposition: .notRequired)
+    case .unconfirmed:
+      CoreError(
+        code: .permission(.capabilityUnavailable), severity: .error,
         retryDisposition: .userActionRequired, cleanupDisposition: .notRequired)
     }
   }

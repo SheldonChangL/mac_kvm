@@ -26,8 +26,9 @@ package enum EventTapProbeResult: Equatable, Sendable {
 /// - Otherwise the probe's reading wins.
 /// - A failed probe is inconclusive. One failure keeps the in-process reading, so one bad
 ///   spawn never stops a healthy server; `inconclusiveLimit` failures in a row read as
-///   `accessibilityDenied`, because post-event access can no longer be confirmed and an
-///   unconfirmed tap may be holding the owner's input back.
+///   `unconfirmed`: post-event access can no longer be confirmed and an unconfirmed tap may
+///   be holding the owner's input back, so the server still stops, but not as a revocation
+///   (PR #415 review).
 ///
 /// State lives behind one `NSLock`, hence `@unchecked Sendable`.
 package final class FreshEventTapReadiness: @unchecked Sendable {
@@ -66,7 +67,7 @@ package final class FreshEventTapReadiness: @unchecked Sendable {
         return failures
       }
       report("the permission probe failed (\(reason)); \(count) in a row")
-      return count >= inconclusiveLimit ? .accessibilityDenied : local
+      return count >= inconclusiveLimit ? .unconfirmed : local
     }
   }
 }
@@ -87,6 +88,8 @@ package struct EventTapPermissionProbe: Sendable {
   private let executable: URL
   private let arguments: [String]
   private let timeout: DispatchTimeInterval
+  /// The executable as it was when the probe was made; a rebuild or a delete changes it.
+  private let identity: ExecutableIdentity?
 
   package init(
     executable: URL, arguments: [String] = [subcommand],
@@ -95,6 +98,7 @@ package struct EventTapPermissionProbe: Sendable {
     self.executable = executable
     self.arguments = arguments
     self.timeout = timeout
+    self.identity = ExecutableIdentity(of: executable)
   }
 
   /// A probe of the running executable, or `nil` if its path cannot be read.
@@ -121,6 +125,16 @@ package struct EventTapPermissionProbe: Sendable {
   /// Runs the probe once. Never throws and never waits past the deadline, which is
   /// `timeout` unless `deadline` is given.
   package func run(deadline: DispatchTimeInterval? = nil) -> EventTapProbeResult {
+    let result = spawn(deadline: deadline)
+    // A failure from an executable that was rebuilt, replaced or deleted since launch says
+    // so (PR #415 review): the fix is to start sharing again, not to look at permissions.
+    if case .failed(let reason) = result, ExecutableIdentity(of: executable) != identity {
+      return .failed("executable changed or missing; \(reason)")
+    }
+    return result
+  }
+
+  private func spawn(deadline: DispatchTimeInterval?) -> EventTapProbeResult {
     let process = Process()
     process.executableURL = executable
     process.arguments = arguments
@@ -136,7 +150,9 @@ package struct EventTapPermissionProbe: Sendable {
       return .failed("could not start")
     }
     guard exited.wait(timeout: .now() + (deadline ?? timeout)) == .success else {
-      kill(process.processIdentifier, SIGKILL)
+      // Only while Foundation has not reaped it, so the pid cannot belong to another
+      // process yet (PR #415 review).
+      if process.isRunning { kill(process.processIdentifier, SIGKILL) }
       return .failed("timed out")
     }
     guard process.terminationReason == .exit, process.terminationStatus == 0 else {
@@ -147,5 +163,24 @@ package struct EventTapPermissionProbe: Sendable {
       return .failed("unreadable output")
     }
     return .reading(reading)
+  }
+}
+
+/// Device, inode, size and modification time of a file; `nil` when it cannot be read.
+struct ExecutableIdentity: Equatable, Sendable {
+  let device: Int64
+  let inode: UInt64
+  let size: Int64
+  let modifiedSeconds: Int
+  let modifiedNanoseconds: Int
+
+  init?(of url: URL) {
+    var info = stat()
+    guard stat(url.path, &info) == 0 else { return nil }
+    device = Int64(info.st_dev)
+    inode = UInt64(info.st_ino)
+    size = Int64(info.st_size)
+    modifiedSeconds = info.st_mtimespec.tv_sec
+    modifiedNanoseconds = info.st_mtimespec.tv_nsec
   }
 }

@@ -31,7 +31,8 @@ package final class FirstStatusLatch: @unchecked Sendable {
 /// 2. Re-reads the permissions `recheckDelay` later, so one bad read (tccd around sleep or
 ///    wake) is told apart from a revocation.
 /// 3. Arms a hard `exit` at `exitDeadline`, then calls `stop`: 77 when the second read is
-///    not ready either, `transientStatus` when it recovered. The deadline is armed first
+///    not ready either, `transientStatus` when it recovered, `unconfirmedStatus` when the
+///    fresh probe still could not confirm the permissions (it is not a revocation). The deadline is armed first
 ///    because `stop` may block, and the network shutdown has no deadline of its own.
 ///
 /// The tap is never installed again in this run: a recovered reading still stops the
@@ -40,6 +41,9 @@ package struct EventTapRevocationHandler: Sendable {
   package static let revokedStatus: Int32 = 77
   /// EX_TEMPFAIL: one permission read failed and the next one recovered.
   package static let transientStatus: Int32 = 75
+  /// The permissions could not be confirmed because the fresh probe kept failing
+  /// (M2-001-FOLLOWUP-002). Not a revocation; the Launcher says so.
+  package static let unconfirmedStatus: Int32 = 78
   package static let recheckDelay = DispatchTimeInterval.milliseconds(100)
   package static let exitDeadline = DispatchTimeInterval.milliseconds(1500)
 
@@ -76,7 +80,13 @@ package struct EventTapRevocationHandler: Sendable {
   package func handle(_ reading: EventTapReadiness) {
     removeTap()
     stopSuppression()
-    report("an input permission is not granted (\(reading.rawValue)); the event tap is removed")
+    if reading == .unconfirmed {
+      report(
+        "could not confirm input permissions (the permission probe failed);"
+          + " the event tap is removed")
+    } else {
+      report("an input permission is not granted (\(reading.rawValue)); the event tap is removed")
+    }
     let (recheck, report, stop, exit, after) = (recheck, report, stop, exit, after)
     after(Self.recheckDelay) {
       let second = recheck()
@@ -84,6 +94,11 @@ package struct EventTapRevocationHandler: Sendable {
       if second == .ready {
         status = Self.transientStatus
         report("stopping: an input permission read failed once; input is local, start again")
+      } else if second == .unconfirmed {
+        status = Self.unconfirmedStatus
+        report(
+          "stopping: could not confirm input permissions (the permission probe failed);"
+            + " input is local")
       } else {
         status = Self.revokedStatus
         report("stopping: an input permission was revoked (\(second.rawValue)); input is local")
