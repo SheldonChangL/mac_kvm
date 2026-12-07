@@ -19,8 +19,12 @@ permissions set by the install commands.
 
 ## Selecting an interface
 
-The first dialog shows the reported connection state and the catalog's interface names,
-kinds, and states. Automatic uses normal route selection. With a named interface, the
+The first dialog shows the reported connection state and the usable physical interfaces:
+Wi-Fi and wired Ethernet that are `up` or `noAddress`, plus the saved interface. Each row
+shows the device name, a kind label, the state and a route hint ("default route" or "link
+only (no router)"). **Show all interfaces…** reopens the list with every interface. See
+[M4-NETIF-014](../../tooling/M4-NETIF-014-interface-picker-labels.md). Automatic uses
+normal route selection. With a named interface, the
 next dialog offers strict mode or automatic fallback. A stored choice that is currently
 unavailable stays selected. The settings dialog warns about a kind change when both
 the saved and current kinds are known. The Linux catalog recognizes `wifi`,

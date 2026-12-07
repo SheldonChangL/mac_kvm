@@ -1,0 +1,23 @@
+test_automatic_selection_never_sets_strict (test_mackvm_client_settings.ClientSettingsTests) ... ok
+test_bad_catalog_rows_are_discarded_and_valid_boundary_is_selectable (test_mackvm_client_settings.ClientSettingsTests) ... ok
+test_busy_unrecognized_and_inactive_status_is_unknown (test_mackvm_client_settings.ClientSettingsTests) ... ok
+test_cancelling_either_selection_does_not_save (test_mackvm_client_settings.ClientSettingsTests) ... ok
+test_choosing_fallback_and_declining_restart_preserves_saved_setting (test_mackvm_client_settings.ClientSettingsTests) ... ok
+test_command_failures_do_not_trigger_unintended_writes_or_restarts (test_mackvm_client_settings.ClientSettingsTests) ... ok
+test_dialog_errors_and_timeout_do_not_save (test_mackvm_client_settings.ClientSettingsTests) ... ok
+test_kind_change_and_missing_interface_do_not_force_automatic (test_mackvm_client_settings.ClientSettingsTests) ... ok
+test_refused_and_unreadable_settings_are_not_used_or_overwritten (test_mackvm_client_settings.ClientSettingsTests) ... ok
+test_refuses_to_overwrite_settings_changed_while_open (test_mackvm_client_settings.ClientSettingsTests) ... ok
+test_status_from_an_older_process_is_unknown (test_mackvm_client_settings.ClientSettingsTests) ... ok
+test_strict_selection_and_confirmed_restart (test_mackvm_client_settings.ClientSettingsTests) ... ok
+test_unlisted_or_invalid_selection_never_reaches_the_client (test_mackvm_client_settings.ClientSettingsTests) ... ok
+test_default_list_shows_usable_physical_interfaces_with_labels (test_mackvm_client_settings.InterfaceFilterTests) ... ok
+test_details_failure_other_than_usage_is_not_masked (test_mackvm_client_settings.InterfaceFilterTests) ... ok
+test_hostile_route_and_extra_fields_are_discarded (test_mackvm_client_settings.InterfaceFilterTests) ... ok
+test_no_show_all_row_when_nothing_is_hidden (test_mackvm_client_settings.InterfaceFilterTests) ... ok
+test_older_client_without_details_falls_back_to_three_columns (test_mackvm_client_settings.InterfaceFilterTests) ... ok
+test_saved_interface_outside_the_filter_stays_visible_and_selected (test_mackvm_client_settings.InterfaceFilterTests) ... ok
+test_show_all_lists_every_interface_and_then_saves_the_choice (test_mackvm_client_settings.InterfaceFilterTests) ... ok
+test_show_all_marker_is_never_saved (test_mackvm_client_settings.InterfaceFilterTests) ... ok
+Ran 21 tests in 75.979s
+OK

@@ -39,6 +39,13 @@ if command == "mackvm-client":
     if args == ["interfaces"]:
         sys.stdout.buffer.write(bytes.fromhex(data["catalog"]))
         sys.exit(data["catalog_exit"])
+    if args == ["interfaces", "--details"]:
+        # A client older than M4-NETIF-014 rejects the flag as a usage error.
+        if data["details"] is None:
+            print("usage: mackvm-client ...", file=sys.stderr)
+            sys.exit(64)
+        sys.stdout.buffer.write(bytes.fromhex(data["details"]))
+        sys.exit(data["details_exit"])
     if args == ["settings", "show"]:
         reads = sum(call == [command, *args] for call in prior)
         print(data["next_settings"] if reads and data["next_settings"] is not None else data["settings"])
@@ -71,7 +78,11 @@ elif command == "stat":
 elif command == "zenity":
     if "--list" in args:
         mode = "interface" if "--column=Interface" in args else "strict"
-        sys.stdout.buffer.write(bytes.fromhex(data[mode + "_reply"]))
+        reply = data[mode + "_reply"]
+        if mode == "interface" and data["interface_replies"] is not None:
+            shown = sum(call[0] == "zenity" and "--column=Interface" in call for call in prior)
+            reply = data["interface_replies"][shown]
+        sys.stdout.buffer.write(bytes.fromhex(reply))
         sys.exit(data[mode + "_exit"])
     if "--question" in args:
         sys.exit(data["confirm_exit"])
@@ -81,7 +92,9 @@ sys.exit(99)
 """
 
 
-class ClientSettingsTests(unittest.TestCase):
+class DialogHarness(unittest.TestCase):
+    """Runs the settings script against stub commands; holds no tests."""
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -112,6 +125,7 @@ class ClientSettingsTests(unittest.TestCase):
             settings_exit=0, status=STATUS, status_exit=0, active="active", start=START,
             unit_exit=0, bus_exit=0, save_exit=0, restart_exit=0, interface_reply=b"en0\n".hex(),
             interface_exit=0, strict_reply=b"strict\n".hex(), strict_exit=0, confirm_exit=0,
+            details=None, details_exit=0, interface_replies=None,
         )
         fixture.update(overrides)
         (self.fixture / "responses.json").write_text(json.dumps(fixture))
@@ -136,6 +150,18 @@ class ClientSettingsTests(unittest.TestCase):
     def picker(self):
         return next(call for call in self.dialogs("--list") if "--column=Interface" in call)
 
+    def pickers(self):
+        return [call for call in self.dialogs("--list") if "--column=Interface" in call]
+
+    @staticmethod
+    def rows(picker):
+        """The (Selected, Interface, Kind, State, Route, Value) rows after the `--` marker."""
+        cells = picker[picker.index("--") + 1:]
+        return [tuple(cells[i:i + 6]) for i in range(0, len(cells), 6)]
+
+
+
+class ClientSettingsTests(DialogHarness):
     def test_strict_selection_and_confirmed_restart(self):
         self.assertEqual(self.run_dialog().returncode, 0)
         self.assertEqual(self.writes(), [["--strict", "--", "en0"]])
@@ -144,7 +170,8 @@ class ClientSettingsTests(unittest.TestCase):
         self.assertNotIn("--no-markup", self.picker())
         self.assertIn("en0", self.picker())
         self.assertIn("noAddress", self.picker())
-        self.assertIn("unknown", self.picker())
+        self.assertNotIn("vnet0", self.picker())
+        self.assertIn(":all", self.picker())
         self.assertIn(STATUS, " ".join(self.picker()))
         strict_picker = self.dialogs("--list")[1]
         self.assertEqual(strict_picker[strict_picker.index("Strict mode (wait)") - 1], "TRUE")
@@ -260,3 +287,112 @@ class ClientSettingsTests(unittest.TestCase):
         self.assertNotEqual(self.run_dialog(restart_exit=1).returncode, 0)
         self.assertEqual(self.writes(), [["--strict", "--", "en0"]])
         self.assertIn("saved", " ".join(self.dialogs("--error")[-1]))
+
+
+# M4-NETIF-014: the default list shows usable physical interfaces with labels; "Show all"
+# lists everything.
+DETAILS = "\n".join([
+    "docker0\tvirtual\tnoAddress\tnone",
+    "enp3s0\twiredEthernet\tup\tnone",
+    "enp4s0\twiredEthernet\tdown\tnone",
+    "lo\tloopback\tup\tnone",
+    "tun0\tother\tup\tdefault",
+    "wlp2s0\twifi\tup\tdefault",
+    "wlp9s0\twifi\tnoAddress\tunknown",
+])
+WIRED_SAVED = "interface=enp3s0\nkind=wiredEthernet\nstrict=false\nfile=ok"
+
+
+class InterfaceFilterTests(DialogHarness):
+    def test_default_list_shows_usable_physical_interfaces_with_labels(self):
+        result = self.run_dialog(details=DETAILS.encode().hex(), settings=WIRED_SAVED,
+                                 interface_reply=b"enp3s0\n".hex(), strict_reply=b"fallback\n".hex())
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(len(self.pickers()), 1)
+        picker = self.picker()
+        for column in ("--column=Interface", "--column=Kind", "--column=State", "--column=Route"):
+            self.assertIn(column, picker)
+        self.assertEqual(self.rows(picker), [
+            ("FALSE", "Automatic", "—", "—", "—", "auto"),
+            ("TRUE", "enp3s0", "Wired Ethernet", "up", "link only (no router)", "enp3s0"),
+            ("FALSE", "wlp2s0", "Wi-Fi", "up", "default route", "wlp2s0"),
+            ("FALSE", "wlp9s0", "Wi-Fi", "noAddress", "—", "wlp9s0"),
+            ("FALSE", "Show all interfaces…", "", "", "4 more", ":all"),
+        ])
+        for hidden in ("docker0", "enp4s0", "lo", "tun0"):
+            self.assertNotIn(hidden, picker)
+        self.assertEqual(self.writes(), [["--", "enp3s0"]])
+
+    def test_show_all_lists_every_interface_and_then_saves_the_choice(self):
+        result = self.run_dialog(details=DETAILS.encode().hex(), settings=WIRED_SAVED,
+                                 interface_replies=[b":all\n".hex(), b"tun0\n".hex()],
+                                 strict_reply=b"fallback\n".hex())
+        self.assertEqual(result.returncode, 0)
+        first, second = self.pickers()
+        self.assertNotIn("tun0", first)
+        names = [row[1] for row in self.rows(second)]
+        self.assertEqual(names, ["Automatic", "docker0", "enp3s0", "enp4s0", "lo", "tun0", "wlp2s0",
+                                 "wlp9s0"])
+        self.assertNotIn(":all", second)
+        self.assertIn(("FALSE", "tun0", "Other", "up", "default route", "tun0"), self.rows(second))
+        self.assertIn(("FALSE", "docker0", "Virtual", "noAddress", "link only (no router)", "docker0"),
+                      self.rows(second))
+        self.assertIn(("FALSE", "enp4s0", "Wired Ethernet", "down", "—", "enp4s0"), self.rows(second))
+        self.assertIn(("TRUE", "enp3s0", "Wired Ethernet", "up", "link only (no router)", "enp3s0"),
+                      self.rows(second))
+        self.assertEqual(self.writes(), [["--", "tun0"]])
+
+    def test_saved_interface_outside_the_filter_stays_visible_and_selected(self):
+        saved = "interface=docker0\nkind=virtual\nstrict=true\nfile=ok"
+        self.assertEqual(self.run_dialog(details=DETAILS.encode().hex(), settings=saved,
+                                         interface_reply=b"docker0\n".hex()).returncode, 0)
+        rows = self.rows(self.picker())
+        self.assertIn(("TRUE", "docker0", "Virtual", "noAddress", "link only (no router)", "docker0"),
+                      rows)
+        self.assertEqual(rows[-1], ("FALSE", "Show all interfaces…", "", "", "3 more", ":all"))
+        self.assertEqual(self.writes(), [["--strict", "--", "docker0"]])
+
+    def test_no_show_all_row_when_nothing_is_hidden(self):
+        details = "enp3s0\twiredEthernet\tup\tnone\nwlp2s0\twifi\tup\tdefault"
+        self.assertEqual(self.run_dialog(details=details.encode().hex(), settings=AUTOMATIC,
+                                         interface_reply=b"auto\n".hex()).returncode, 0)
+        self.assertNotIn(":all", self.picker())
+        self.assertEqual(len(self.rows(self.picker())), 3)
+
+    def test_older_client_without_details_falls_back_to_three_columns(self):
+        self.assertEqual(self.run_dialog(details=None).returncode, 0)
+        commands = [call[1:] for call in self.calls if call[0] == "mackvm-client"]
+        self.assertIn(["interfaces", "--details"], commands)
+        self.assertIn(["interfaces"], commands)
+        rows = self.rows(self.picker())
+        self.assertIn(("TRUE", "en0", "Wi-Fi", "up", "—", "en0"), rows)
+        self.assertIn(("FALSE", "en1", "Wired Ethernet", "noAddress", "—", "en1"), rows)
+        self.assertEqual(rows[-1], ("FALSE", "Show all interfaces…", "", "", "1 more", ":all"))
+
+    def test_details_failure_other_than_usage_is_not_masked(self):
+        result = self.run_dialog(details="".encode().hex(), details_exit=1)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertTrue(self.dialogs("--error"))
+        self.assertEqual(self.dialogs("--list"), [])
+        self.assertNotIn(["mackvm-client", "interfaces"], self.calls)
+
+    def test_hostile_route_and_extra_fields_are_discarded(self):
+        rows = b"\n".join([
+            b"en0\twifi\tup\tdefault",
+            b"en1\twiredEthernet\tup\t<b>default</b>",
+            b"en2\twiredEthernet\tup\t",
+            b"en3\twiredEthernet\tup\tnone\textra",
+            b"en4\twiredEthernet\tup\t$(id)",
+        ])
+        self.assertEqual(self.run_dialog(details=rows.hex()).returncode, 0)
+        picker = self.picker()
+        self.assertEqual([row[1] for row in self.rows(picker)], ["Automatic", "en0"])
+        for text in ("en1", "en2", "en3", "en4", "<b>", "$(id)", "extra"):
+            self.assertNotIn(text, " ".join(picker))
+
+    def test_show_all_marker_is_never_saved(self):
+        # The second list has no ":all" row, so choosing it there is not a listed choice.
+        result = self.run_dialog(details=DETAILS.encode().hex(),
+                                 interface_replies=[b":all\n".hex(), b":all\n".hex()])
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(self.writes(), [])

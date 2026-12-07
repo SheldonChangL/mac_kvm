@@ -240,6 +240,17 @@ enum ClientInterfaceText {
       .joined(separator: "\n")
   }
 
+  /// `interfaces --details` (M4-NETIF-014): `list` plus a fourth column, `default` when the
+  /// interface has a default route, `none` when it has not, `unknown` when the routing tables
+  /// could not be read. No address or gateway appears.
+  static func details(_ interfaces: [LinuxNetworkInterface], routes: Set<String>?) -> String {
+    interfaces.map { interface in
+      let route = routes.map { $0.contains(interface.name) ? "default" : "none" } ?? "unknown"
+      return "\(interface.name)\t\(interface.kind.rawValue)\t\(interface.state.rawValue)\t\(route)"
+    }
+    .joined(separator: "\n")
+  }
+
   /// The state of the settings file for `settings show`'s `file=` field.
   enum FileState: String {
     case ok

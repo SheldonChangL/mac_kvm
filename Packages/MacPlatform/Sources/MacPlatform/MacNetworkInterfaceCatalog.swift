@@ -3,14 +3,17 @@
 // supervisor (M4-NETIF-004) scopes to. The platform calls (`getifaddrs`, `NWPathMonitor`)
 // sit behind `MacNetworkInterfaceProbe`, so tests use a fake probe.
 //
-// Output carries name, kind and state only. The probe reads only the address prefix, to
-// classify link-local; it never stores or outputs an address. A record keeps the address
-// family and the flags, nothing else. Nothing here logs, and no error
-// carries a name, an index, an address or an errno.
+// Output carries name, kind and state, plus (M4-NETIF-014) the hardware port name, whether a
+// router is configured and the media status, so the Launcher can label and filter its picker.
+// The probe reads only the address prefix, to classify link-local; it never stores or outputs
+// an address. A record keeps the address family and the flags, nothing else. Router presence
+// is read as "the key exists", never its value. Nothing here logs, and no error carries a
+// name, an index, an address or an errno.
 
 import Darwin
 import Foundation
 import Network
+import SystemConfiguration
 
 /// One `getifaddrs` entry without its address. A name appears once per address family.
 package struct MacInterfaceAddressRecord: Equatable, Sendable {
@@ -84,6 +87,30 @@ package enum MacNetworkInterfaceCatalogError: Error, Equatable, Sendable {
   case listingUnavailable
 }
 
+/// What SystemConfiguration and the media ioctl say about one interface (M4-NETIF-014).
+/// Every field is optional: `nil` means the system did not say.
+package struct MacInterfaceSystemDetails: Equatable, Sendable {
+  /// The hardware kind from `SCNetworkInterfaceGetInterfaceType`.
+  package var hardwareKind: MacNetworkInterfaceKind?
+  /// The hardware port name from `SCNetworkInterfaceGetLocalizedDisplayName`, such as
+  /// "Wi-Fi" or "USB 10/100/1000 LAN". Not the user-editable service name.
+  package var displayName: String?
+  /// `IFM_ACTIVE` from `SIOCGIFMEDIA`: a cable or an association is present.
+  package var linkActive: Bool?
+  /// A service on the interface has a router configured (IPv4 or IPv6).
+  package var defaultRoute: Bool?
+
+  package init(
+    hardwareKind: MacNetworkInterfaceKind? = nil, displayName: String? = nil,
+    linkActive: Bool? = nil, defaultRoute: Bool? = nil
+  ) {
+    self.hardwareKind = hardwareKind
+    self.displayName = displayName
+    self.linkActive = linkActive
+    self.defaultRoute = defaultRoute
+  }
+}
+
 /// The platform calls behind the catalog.
 package protocol MacNetworkInterfaceProbe: Sendable {
   associatedtype Handle: Sendable
@@ -93,18 +120,54 @@ package protocol MacNetworkInterfaceProbe: Sendable {
 
   /// The interfaces the path monitor offers now. A name may repeat.
   func pathInterfaces() async -> [MacPathInterface<Handle>]
+
+  /// Details for the listed `names` (sorted, valid). A name may be missing from the result.
+  func systemDetails(names: [String]) -> [String: MacInterfaceSystemDetails]
 }
 
-/// One catalog line: name, kind and state, never an address.
+extension MacNetworkInterfaceProbe {
+  /// A probe without SystemConfiguration reports no details.
+  package func systemDetails(names: [String]) -> [String: MacInterfaceSystemDetails] { [:] }
+}
+
+/// One catalog line: name, kind and state, and the optional labels of M4-NETIF-014. Never an
+/// address. A `nil` field is left out of the JSON, so schema version 1 readers are unaffected.
 package struct MacNetworkInterfaceEntry: Equatable, Sendable, Encodable {
   package let name: String
   package let kind: MacNetworkInterfaceKind
   package let state: MacNetworkInterfaceState
+  package let displayName: String?
+  package let defaultRoute: Bool?
+  package let linkActive: Bool?
 
-  package init(name: String, kind: MacNetworkInterfaceKind, state: MacNetworkInterfaceState) {
+  package init(
+    name: String, kind: MacNetworkInterfaceKind, state: MacNetworkInterfaceState,
+    displayName: String? = nil, defaultRoute: Bool? = nil, linkActive: Bool? = nil
+  ) {
     self.name = name
     self.kind = kind
     self.state = state
+    self.displayName = displayName
+    self.defaultRoute = defaultRoute
+    self.linkActive = linkActive
+  }
+
+  /// A label that is safe to show: 1–64 characters, no leading or trailing space, and no
+  /// control, format (bidirectional overrides, zero-width), separator-line, private-use or
+  /// unassigned scalars. The Launcher applies the same rule to what it reads.
+  package static func isValidDisplayName(_ text: String) -> Bool {
+    guard (1...64).contains(text.count), text.utf8.count <= 256,
+      text.first?.isWhitespace == false, text.last?.isWhitespace == false
+    else { return false }
+    return text.unicodeScalars.allSatisfy { scalar in
+      switch scalar.properties.generalCategory {
+      case .control, .format, .lineSeparator, .paragraphSeparator, .surrogate, .privateUse,
+        .unassigned:
+        false
+      default:
+        scalar == " " || !scalar.properties.isWhitespace
+      }
+    }
   }
 }
 
@@ -139,14 +202,25 @@ package struct MacNetworkInterfaceCatalog<Probe: MacNetworkInterfaceProbe>: Send
     }
 
     let running = UInt32(IFF_UP | IFF_RUNNING)
-    return flags.map { name, flags in
+    let names = flags.keys.sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
+    let details = probe.systemDetails(names: names)
+    return names.map { name in
+      let flags = flags[name] ?? 0
+      let detail = details[name] ?? MacInterfaceSystemDetails()
+      // The path monitor offers only interfaces with a usable path; a direct cable without a
+      // router is not offered (#399), so the hardware kind fills in.
       let kind =
-        kinds[name] ?? (flags & UInt32(IFF_LOOPBACK) != 0 ? .loopback : .unknown)
+        kinds[name]
+        ?? (flags & UInt32(IFF_LOOPBACK) != 0 ? .loopback : detail.hardwareKind ?? .unknown)
       let state: MacNetworkInterfaceState =
         flags & running != running ? .down : hasAddress.contains(name) ? .up : .noAddress
-      return MacNetworkInterfaceEntry(name: name, kind: kind, state: state)
+      return MacNetworkInterfaceEntry(
+        name: name, kind: kind, state: state,
+        displayName: detail.displayName.flatMap {
+          MacNetworkInterfaceEntry.isValidDisplayName($0) ? $0 : nil
+        },
+        defaultRoute: detail.defaultRoute, linkActive: detail.linkActive)
     }
-    .sorted { $0.name.utf8.lexicographicallyPrecedes($1.name.utf8) }
   }
 
   /// The interface the path monitor offers under `name` now, or `nil` when the name is
@@ -188,7 +262,8 @@ package enum MacNetworkInterfaceCatalogOutput {
   }
 
   /// `{"interfaces":[{"kind":…,"name":…,"state":…}],"schemaVersion":1}` with sorted keys,
-  /// on one line, entries in catalog order.
+  /// on one line, entries in catalog order. `displayName`, `defaultRoute` and `linkActive`
+  /// (M4-NETIF-014) appear only when known; they are additive, so the version stays 1.
   package static func json(_ entries: [MacNetworkInterfaceEntry]) -> String {
     let encoder = JSONEncoder()
     encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
@@ -221,6 +296,83 @@ package struct MacSystemNetworkInterfaceProbe: MacNetworkInterfaceProbe {
   ]
 
   package init() {}
+
+  package func systemDetails(names: [String]) -> [String: MacInterfaceSystemDetails] {
+    var ports: [String: (kind: MacNetworkInterfaceKind, displayName: String?)] = [:]
+    for interface in SCNetworkInterfaceCopyAll() as? [SCNetworkInterface] ?? [] {
+      guard let name = SCNetworkInterfaceGetBSDName(interface) as String?,
+        let type = SCNetworkInterfaceGetInterfaceType(interface) as String?
+      else { continue }
+      ports[name] = (
+        Self.hardwareKind(interfaceType: type),
+        SCNetworkInterfaceGetLocalizedDisplayName(interface) as String?
+      )
+    }
+    let routers = Self.liveRouterInterfaces()
+    var result: [String: MacInterfaceSystemDetails] = [:]
+    for name in names {
+      result[name] = MacInterfaceSystemDetails(
+        hardwareKind: ports[name]?.kind, displayName: ports[name]?.displayName,
+        linkActive: Self.liveLinkActive(name), defaultRoute: routers.map { $0.contains(name) })
+    }
+    return result
+  }
+
+  /// The catalog kind for a `SCNetworkInterfaceGetInterfaceType` value.
+  static func hardwareKind(interfaceType: String) -> MacNetworkInterfaceKind {
+    switch interfaceType {
+    case String(kSCNetworkInterfaceTypeIEEE80211): .wifi
+    case String(kSCNetworkInterfaceTypeEthernet): .wiredEthernet
+    case String(kSCNetworkInterfaceTypeWWAN): .cellular
+    default: .other
+    }
+  }
+
+  /// The interfaces whose `State:/Network/Service/*/IPv4` or `IPv6` entry has a `Router`
+  /// key, or `nil` when the dynamic store cannot be read.
+  static func liveRouterInterfaces() -> Set<String>? {
+    guard let store = SCDynamicStoreCreate(nil, "MacKVM.interfaces" as CFString, nil, nil),
+      let keys = SCDynamicStoreCopyKeyList(
+        store, "State:/Network/Service/[^/]+/IPv[46]" as CFString) as? [String]
+    else { return nil }
+    let services = keys.compactMap {
+      SCDynamicStoreCopyValue(store, $0 as CFString) as? [String: Any]
+    }
+    return routerInterfaces(services: services)
+  }
+
+  /// The `InterfaceName` of every service that has a `Router` key. The router value is never
+  /// read.
+  static func routerInterfaces(services: [[String: Any]]) -> Set<String> {
+    Set(
+      services.compactMap { service in
+        service["Router"] != nil ? service["InterfaceName"] as? String : nil
+      })
+  }
+
+  /// `IFM_ACTIVE` from `SIOCGIFMEDIA`, or `nil` when the interface reports no media status.
+  static func liveLinkActive(_ name: String) -> Bool? {
+    var request = ifmediareq()
+    let bytes = Array(name.utf8)
+    guard bytes.count < MemoryLayout.size(ofValue: request.ifm_name) else { return nil }
+    withUnsafeMutableBytes(of: &request.ifm_name) { buffer in
+      buffer.initializeMemory(as: UInt8.self, repeating: 0)
+      buffer.copyBytes(from: bytes)
+    }
+    let descriptor = socket(AF_INET, SOCK_DGRAM, 0)
+    guard descriptor >= 0 else { return nil }
+    defer { close(descriptor) }
+    // _IOWR('i', 56, struct ifmediareq); the macro is not imported into Swift.
+    let inOut = UInt(0xC000_0000)  // IOC_INOUT
+    let length = UInt(MemoryLayout<ifmediareq>.size & 0x1FFF) << 16  // IOCPARM_MASK
+    let group = UInt(UInt8(ascii: "i")) << 8
+    let mediaRequest = inOut | length | group | 56
+    guard ioctl(descriptor, mediaRequest, &request) == 0 else { return nil }
+    let available: Int32 = 0x1  // IFM_AVALID
+    let active: Int32 = 0x2  // IFM_ACTIVE
+    guard request.ifm_status & available != 0 else { return nil }
+    return request.ifm_status & active != 0
+  }
 
   package func addressRecords() throws(MacNetworkInterfaceCatalogError)
     -> [MacInterfaceAddressRecord]

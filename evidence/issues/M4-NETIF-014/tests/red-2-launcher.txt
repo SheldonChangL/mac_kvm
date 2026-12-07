@@ -1,0 +1,11 @@
+test_catalog_reader_filter_and_labels (test_launcher_interface_catalog.LauncherInterfaceCatalogTests) ... FAIL
+======================================================================
+FAIL: test_catalog_reader_filter_and_labels (test_launcher_interface_catalog.LauncherInterfaceCatalogTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "Tools/MacKVMLauncher/tests/test_launcher_interface_catalog.py", line 24, in test_catalog_reader_filter_and_labels
+    self.assertEqual(build.returncode, 0, build.stdout + build.stderr)
+AssertionError: 1 != 0 : <unknown>:0: error: error opening input file 'Tools/MacKVMLauncher/Sources/InterfaceCatalog.swift' (No such file or directory)
+----------------------------------------------------------------------
+Ran 1 test in 0.742s
+FAILED (failures=1)

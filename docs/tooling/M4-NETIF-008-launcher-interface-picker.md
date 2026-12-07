@@ -1,7 +1,9 @@
 # Mac Launcher network interface setting
 
 The launcher reads schema version 1 from `MacKVM interfaces --json` after a successful exit.
-The picker shows Automatic and the catalog's interfaces with their reported kind and state.
+The picker shows Automatic and, by default, the usable physical interfaces with a friendly
+label and a route hint; a toggle shows every interface
+([M4-NETIF-014](M4-NETIF-014-interface-picker-labels.md)).
 A saved choice stays selected if it drops out of the catalog. A catalog error is shown
 without changing the saved choice. Names must follow the same 1–15 byte rule used by
 `MacKVM serve`.

@@ -112,7 +112,7 @@ enum ClientConfiguration {
            mackvm-client fingerprint show <host>[:port]
            mackvm-client fingerprint trust <host>[:port] <sha256>
            mackvm-client fingerprint forget <host>[:port]
-           mackvm-client interfaces
+           mackvm-client interfaces [--details]
            mackvm-client settings show
            mackvm-client settings set-interface [--strict] [--] <name|auto>
            mackvm-client status
@@ -241,7 +241,11 @@ enum ClientConfiguration {
     var remaining = arguments[...]
     switch remaining.popFirst() {
     case "interfaces":
-      return remaining.isEmpty ? .command(.interfaces) : .usage
+      switch Array(remaining) {
+      case []: return .command(.interfaces)
+      case ["--details"]: return .command(.interfaceDetails)
+      default: return .usage
+      }
     case "status":
       return remaining.isEmpty ? .command(.status) : .usage
     case "settings":
@@ -304,6 +308,8 @@ enum ClientConfiguration {
 enum ClientInterfaceCommand: Equatable, Sendable {
   /// List the interfaces: name, kind and state.
   case interfaces
+  /// List the interfaces with a fourth, route column (M4-NETIF-014).
+  case interfaceDetails
   /// Print the stored interface, kind and strict flag.
   case settingsShow
   /// Store the preference, with the kind the catalog reports for the name now.
@@ -323,6 +329,9 @@ struct ClientInterfaceEnvironment: Sendable {
   var readSettings: @Sendable () -> LinuxClientSettingsReadResult
   var writeSettings: @Sendable (LinuxClientSettingsRecord) -> Bool
   var catalog: @Sendable () -> [LinuxNetworkInterface]?
+  /// The names with a default route, or `nil` when the routing tables are unreadable
+  /// (M4-NETIF-014).
+  var defaultRoutes: @Sendable () -> Set<String>?
   /// `$XDG_RUNTIME_DIR/mackvm-client/status` (M4-NETIF-007): `connect` writes it, `status`
   /// reads it. `nil` writes nothing and reads as absent.
   var statusFile: LinuxClientStatusFile?
@@ -331,11 +340,13 @@ struct ClientInterfaceEnvironment: Sendable {
     readSettings: @escaping @Sendable () -> LinuxClientSettingsReadResult,
     writeSettings: @escaping @Sendable (LinuxClientSettingsRecord) -> Bool,
     catalog: @escaping @Sendable () -> [LinuxNetworkInterface]?,
+    defaultRoutes: @escaping @Sendable () -> Set<String>? = { nil },
     statusFile: LinuxClientStatusFile? = nil
   ) {
     self.readSettings = readSettings
     self.writeSettings = writeSettings
     self.catalog = catalog
+    self.defaultRoutes = defaultRoutes
     self.statusFile = statusFile
   }
 
@@ -346,7 +357,8 @@ struct ClientInterfaceEnvironment: Sendable {
   ) {
     self.init(
       readSettings: { store.read() }, writeSettings: { store.write($0) },
-      catalog: { catalog.interfaces() }, statusFile: statusFile)
+      catalog: { catalog.interfaces() }, defaultRoutes: { LinuxDefaultRoutes.live() },
+      statusFile: statusFile)
   }
 
   /// The catalog lists only names KVMCore's rule accepts (`auto` included in the rejects).
@@ -468,6 +480,14 @@ enum ClientCommandLine {
         return .failure
       }
       if !list.isEmpty { process.output.message(ClientInterfaceText.list(list)) }
+      return .success
+    case .interfaceDetails:
+      guard let list = interfaces.catalog() else {
+        process.output.error(ClientInterfaceText.catalogUnavailable)
+        return .failure
+      }
+      let routes = interfaces.defaultRoutes()
+      if !list.isEmpty { process.output.message(ClientInterfaceText.details(list, routes: routes)) }
       return .success
     case .settingsShow:
       // `file=` tells the GUI that a refused or unreadable file is not the same as automatic,

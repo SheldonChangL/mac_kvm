@@ -1,0 +1,10 @@
+# M4-NETIF-014 RED, Linux arm64 (swift:6.2.3-jammy, native): origin/main implementation + new tests
+# command: swift build --build-tests (ClientConfiguration.swift/ClientReport.swift from origin/main, LinuxDefaultRoutes.swift removed)
+aarch64
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxDefaultRoutesTests.swift:60:13: error: cannot find 'LinuxDefaultRoutes' in scope
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxDefaultRoutesTests.swift:78:13: error: cannot find 'LinuxDefaultRoutes' in scope
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxDefaultRoutesTests.swift:89:13: error: cannot find 'LinuxDefaultRoutes' in scope
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxDefaultRoutesTests.swift:90:13: error: cannot find 'LinuxDefaultRoutes' in scope
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxDefaultRoutesTests.swift:91:13: error: cannot find 'LinuxDefaultRoutes' in scope
+Packages/LinuxPlatform/Tests/LinuxPlatformTests/LinuxDefaultRoutesTests.swift:96:13: error: cannot find 'LinuxDefaultRoutes' in scope
+build exit: 1

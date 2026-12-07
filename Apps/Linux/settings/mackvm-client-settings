@@ -25,6 +25,31 @@ known_kind() {
   return 1
 }
 
+# Fixed labels for the catalog's validated values (M4-NETIF-014); nothing from the catalog
+# is shown except the validated interface name.
+kind_label() {
+  case $1 in
+    wifi) printf 'Wi-Fi' ;;
+    wiredEthernet) printf 'Wired Ethernet' ;;
+    loopback) printf 'Loopback' ;;
+    virtual) printf 'Virtual' ;;
+    *) printf 'Other' ;;
+  esac
+}
+
+route_label() {
+  case $1/$2 in
+    up/default|noAddress/default) printf 'default route' ;;
+    up/none|noAddress/none) printf 'link only (no router)' ;;
+    *) printf '—' ;;
+  esac
+}
+
+# Shown by default: Wi-Fi or wired Ethernet that is up, with or without an address.
+preferred() {
+  [[ ($1 == wifi || $1 == wiredEthernet) && ($2 == up || $2 == noAddress) ]]
+}
+
 settings_snapshot() {
   local output
   output=$("$client" settings show 2>/dev/null) || fail "Could not read the client settings."
@@ -107,12 +132,25 @@ elif [[ $saved_strict == true ]]; then
   fail "The saved settings enable strict mode without an interface."
 fi
 
-catalog=$("$client" interfaces 2>/dev/null) || fail "The interface list is unavailable."
+# `interfaces --details` adds a route column (M4-NETIF-014). A client without it exits 64
+# (usage); only then is the three-column form used. Any other failure is not masked.
+fields=4
+if catalog=$("$client" interfaces --details 2>/dev/null); then
+  :
+else
+  catalog_exit=$?
+  [[ $catalog_exit == 64 ]] || fail "The interface list is unavailable."
+  fields=3
+  catalog=$("$client" interfaces 2>/dev/null) || fail "The interface list is unavailable."
+fi
 header=$(current_status) || header="Status unknown"
 header+=$'\n\nChoose the network interface used by the MacKVM client.'
 automatic=FALSE
 [[ -n $saved_name ]] || automatic=TRUE
-rows=("$automatic" "Automatic" "—" "—" auto)
+automatic_row=("$automatic" "Automatic" "—" "—" "—" auto)
+rows=()
+hidden_rows=()
+all_rows=()
 choices=(auto)
 found_saved=false
 
@@ -128,8 +166,17 @@ while IFS= read -r line; do
   name=${line%%"$tab"*}
   rest=${line#*"$tab"}
   kind=${rest%%"$tab"*}
-  state=${rest#*"$tab"}
-  [[ $line == "$name$tab$kind$tab$state" ]] || continue
+  rest=${rest#*"$tab"}
+  if [[ $fields == 4 ]]; then
+    state=${rest%%"$tab"*}
+    route=${rest#*"$tab"}
+    [[ $line == "$name$tab$kind$tab$state$tab$route" ]] || continue
+    case $route in default|none|unknown) ;; *) continue ;; esac
+  else
+    state=$rest
+    route=unknown
+    [[ $line == "$name$tab$kind$tab$state" ]] || continue
+  fi
   valid_name "$name" || continue
   known_kind "$kind" || continue
   case $state in up|noAddress|down|unknown) ;; *) continue ;; esac
@@ -143,20 +190,50 @@ while IFS= read -r line; do
     fi
   fi
   choices+=("$name")
-  rows+=("$selected" "$name" "$kind" "$state" "$name")
+  row=("$selected" "$name" "$(kind_label "$kind")" "$state" "$(route_label "$state" "$route")" "$name")
+  all_rows+=("${row[@]}")
+  # The saved interface is always in the default list, so the current choice is never hidden.
+  if preferred "$kind" "$state" || [[ $name == "$saved_name" ]]; then
+    rows+=("${row[@]}")
+  else
+    hidden_rows+=("${row[@]}")
+  fi
 done <<< "$catalog"
 
+unavailable_row=()
 if [[ -n $saved_name && $found_saved == false ]]; then
   choices+=("$saved_name")
-  rows+=(TRUE "$saved_name" "—" "Unavailable" "$saved_name")
+  unavailable_row=(TRUE "$saved_name" "—" "Unavailable" "—" "$saved_name")
   header+=$'\n\nThe saved interface is currently unavailable.'
 fi
 
+# ":all" cannot be an interface name (names start with a letter or digit) and is never saved.
+hidden_count=$((${#hidden_rows[@]} / 6))
+show_all_row=()
+((hidden_count == 0)) || show_all_row=(FALSE "Show all interfaces…" "" "" "$hidden_count more" ":all")
+
 # Zenity 3.42 supports --no-markup for message dialogs, not for --list.
-# The list header contains allowlisted text and the rows contain validated ASCII values.
-if selection=$(option_list --text="$header" --column=Selected --column=Interface \
-  --column=Kind --column=State --column=Value --hide-column=5 --print-column=5 -- "${rows[@]}"); then
-  :
+# The list header contains allowlisted text and the rows contain validated ASCII values or
+# fixed labels.
+pick_interface() {
+  option_list --text="$header" --column=Selected --column=Interface --column=Kind \
+    --column=State --column=Route --column=Value --hide-column=6 --print-column=6 -- "$@"
+}
+
+# ${a[@]+"${a[@]}"} expands an empty array to nothing under set -u on every bash version.
+if selection=$(pick_interface "${automatic_row[@]}" ${rows[@]+"${rows[@]}"} \
+  ${unavailable_row[@]+"${unavailable_row[@]}"} ${show_all_row[@]+"${show_all_row[@]}"}); then
+  if [[ $selection == ":all" && $hidden_count -gt 0 ]]; then
+    # Every interface, in catalog order. all_rows is not empty: something was hidden.
+    if selection=$(pick_interface "${automatic_row[@]}" "${all_rows[@]}" \
+      ${unavailable_row[@]+"${unavailable_row[@]}"}); then
+      :
+    else
+      exit_code=$?
+      if [[ $exit_code == 1 ]]; then exit 0; fi
+      fail "Could not open the selection dialog."
+    fi
+  fi
 else
   exit_code=$?
   if [[ $exit_code == 1 ]]; then exit 0; fi

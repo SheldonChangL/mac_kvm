@@ -1767,6 +1767,9 @@
     lines.append(["settings", "set-interface", ""])
     lines.append(["interfaces", "extra"])
     lines.append(["interfaces", "--json"])
+    lines.append(["interfaces", "--details", "extra"])
+    lines.append(["interfaces", "--details", "--details"])
+    lines.append(["interfaces", "--details=yes"])
     lines.append(["status", "extra"])
     lines.append(["status", "--json"])
     return lines
@@ -1895,6 +1898,45 @@
       let names = try #require(catalog.interfaces()).map(\.name)
       #expect(names == accepted.sorted { Array($0.utf8).lexicographicallyPrecedes(Array($1.utf8)) })
       #expect(Set(looked.all) == Set(accepted))
+    }
+
+    @Test("interfaces --details adds a route column: default, none or unknown (M4-NETIF-014)")
+    func interfacesDetailsOutput() async {
+      #expect(
+        ClientConfiguration.parseInterfaceCommand(["interfaces", "--details"])
+          == .command(.interfaceDetails))
+      #expect(ClientConfiguration.usage.contains("mackvm-client interfaces [--details]"))
+      let lan = LinuxNetworkInterface(name: "enp3s0", kind: .wiredEthernet, state: .noAddress)
+      let known = ClientInterfaceEnvironment(
+        readSettings: { .absent }, writeSettings: { _ in false },
+        catalog: { [eth0, lan, wlan0] }, defaultRoutes: { ["eth0", "wlan0"] })
+      var harness = ProcessHarness()
+      #expect(await harness.run(["interfaces", "--details"], interfaces: known) == .success)
+      let expected = [
+        "eth0\twiredEthernet\tup\tdefault", "enp3s0\twiredEthernet\tnoAddress\tnone",
+        "wlan0\twifi\tdown\tdefault",
+      ]
+      #expect(harness.output.lines.all == [.message(expected.joined(separator: "\n"))])
+      // Without --details the three-column contract is unchanged.
+      harness = ProcessHarness()
+      #expect(await harness.run(["interfaces"], interfaces: known) == .success)
+      #expect(
+        harness.output.lines.all == [
+          .message("eth0\twiredEthernet\tup\nenp3s0\twiredEthernet\tnoAddress\nwlan0\twifi\tdown")
+        ])
+      // Unreadable route tables are unknown, never "none".
+      harness = ProcessHarness()
+      let unknown = ClientInterfaceEnvironment(
+        readSettings: { .absent }, writeSettings: { _ in false }, catalog: { [eth0] },
+        defaultRoutes: { nil })
+      #expect(await harness.run(["interfaces", "--details"], interfaces: unknown) == .success)
+      #expect(harness.output.lines.all == [.message("eth0\twiredEthernet\tup\tunknown")])
+      harness = ProcessHarness()
+      let failing = ClientInterfaceEnvironment(
+        readSettings: { .absent }, writeSettings: { _ in false }, catalog: { nil },
+        defaultRoutes: { [] })
+      #expect(await harness.run(["interfaces", "--details"], interfaces: failing) == .failure)
+      #expect(harness.output.text.contains("the interface list is unavailable"))
     }
 
     @Test("the live catalog through the app lists lo and eth0")
