@@ -1,0 +1,6 @@
+# GREEN (PR #415 review round): swift test --filter EventTapPermissionRevocation (system test through FreshEventTapReadiness and a /bin/sh probe)
+◇ Test run started.
+✔ Test "the probe keeps failing (PR #415 review): the tap is removed, the stop is 78, not 77" passed after 1.924 seconds.
+✔ Test "no listener, no session, permission revoked: the tap is removed without the callback" passed after 1.925 seconds.
+✔ Suite "M2-001-FOLLOWUP-001 permission revoked while the tap runs" passed after 1.925 seconds.
+✔ Test run with 2 tests in 1 suite passed after 1.925 seconds.

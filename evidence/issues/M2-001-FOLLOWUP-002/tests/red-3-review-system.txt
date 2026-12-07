@@ -1,0 +1,8 @@
+# RED (PR #415 review round): swift test --filter EventTapPermissionRevocation (system test wired through FreshEventTapReadiness with a /bin/sh probe; reader/handler unchanged)
+◇ Test run started.
+✘ Test "the probe keeps failing (PR #415 review): the tap is removed, the stop is 78, not 77" recorded an issue at EventTapPermissionRevocationTests.swift:126:5: Expectation failed: (exits.stopStatuses → [77]) == ([status] → [78])
+✘ Test "the probe keeps failing (PR #415 review): the tap is removed, the stop is 78, not 77" recorded an issue at EventTapPermissionRevocationTests.swift:127:5: Expectation failed: (exits.exitStatuses → [77]) == ([status] → [78])
+✘ Test "the probe keeps failing (PR #415 review): the tap is removed, the stop is 78, not 77" failed after 1.925 seconds with 2 issues.
+✔ Test "no listener, no session, permission revoked: the tap is removed without the callback" passed after 1.928 seconds.
+✘ Suite "M2-001-FOLLOWUP-001 permission revoked while the tap runs" failed after 1.928 seconds with 2 issues.
+✘ Test run with 2 tests in 1 suite failed after 1.928 seconds with 2 issues.
