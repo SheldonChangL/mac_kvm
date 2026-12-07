@@ -1,0 +1,34 @@
+# M2-001-FOLLOWUP-001: incident timeline on the owner's Mac, 2026-12-07 (local time, UTC+8)
+# Source: /usr/bin/log show (tccd, WindowServer, runningboardd, MacKVM), read-only, read
+# after the incident. Lines are paraphrased; process ids are the ones the log used that
+# day. No names, addresses, keys or typed text. "Launcher" = MacKVM.app's launcher
+# (bundle tw.jet-opto.mackvm.launcher); "server" = its child `MacKVM serve` process.
+
+12:05:58  Launcher (pid 97661) starts server 97713: --interface=en8 --allow-interface-fallback.
+          The listener never starts (#399). Keys and clicks still work: the owner typed a
+          chat message at 12:06:48.
+12:07:30  The agent misreads the missing listener as a permission problem and tells the
+          owner to remove and re-add MacKVM under Accessibility and Input Monitoring.
+12:07:55  Server 97713 exits; Launcher 97661 quits at 12:07:56.
+12:08:01  System Settings resets Input Monitoring (kTCCServiceListenEvent) for the
+          Launcher (TCCDEvent type=Delete).
+12:08:33  Input Monitoring added for the server binary path (TCCDEvent type=Modify).
+12:08:38  New Launcher (pid 98185) starts. Server 98186 runs for 2 s, then
+12:08:41  server 98195 starts. tccd: ListenEvent, Accessibility and PostEvent all
+          authValue=2 (allowed), attributed to the Launcher. The HID tap is installed.
+12:09:16  System Settings modifies Accessibility for the Launcher
+          (TCCDEvent type=Modify, service=kTCCServiceAccessibility).
+12:09:16  Same millisecond: WindowServer asks tccd for kTCCServicePostEvent for the
+          Launcher -> authValue=0 (denied).
+          Inferred start of the lockout (keys and clicks held back, pointer motion moves):
+          no other TCCDEvent for MacKVM is logged between 12:09:16 and 12:15:32.
+          The server's own output was not kept, so what its tap callback saw is unknown;
+          the server kept running and kept its tap.
+12:15:32  Server 98195 exits (its Launcher quits at 12:15:43). Input is back by the owner's
+          next message.
+12:16:07  The owner reports the lockout. The agent's pkill at 12:16:11 found no server
+          left to stop; input was already back.
+
+Conclusion: the lockout fits the window in which server 98195 kept an active HID tap whose
+post-event access WindowServer had just found denied. The missing listener (#399) only
+led to the advice to change permissions; it did not hold input itself.

@@ -1,0 +1,4 @@
+# GREEN round 2: swift test --filter EventTapPermissionRevocation (root package; watch -> EventTapRevocationHandler as serve wires it, stuck stop, deadline exit 77)
+✔ Test "no listener, no session, permission revoked: the tap is removed without the callback" passed after 1.817 seconds.
+✔ Suite "M2-001-FOLLOWUP-001 permission revoked while the tap runs" passed after 1.817 seconds.
+✔ Test run with 1 test in 1 suite passed after 1.818 seconds.

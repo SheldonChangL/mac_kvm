@@ -1,0 +1,18 @@
+# RED round 2 (PR #413 review), branch head 624d26d sources + new tests: swift test --package-path Packages/MacPlatform --filter 'EventTapRevocation|FirstStatusLatch|EventTapPermissionWatch'
+# The revocation handler and the status latch do not exist: compile failure.
+Packages/MacPlatform/Tests/MacPlatformTests/EventTapRevocationHandlerTests.swift:104:13: error: cannot find 'EventTapRevocationHandler' in scope
+Packages/MacPlatform/Tests/MacPlatformTests/EventTapRevocationHandlerTests.swift:105:13: error: cannot find 'EventTapRevocationHandler' in scope
+Packages/MacPlatform/Tests/MacPlatformTests/EventTapRevocationHandlerTests.swift:106:13: error: cannot find 'EventTapRevocationHandler' in scope
+Packages/MacPlatform/Tests/MacPlatformTests/EventTapRevocationHandlerTests.swift:114:17: error: cannot find 'FirstStatusLatch' in scope
+Packages/MacPlatform/Tests/MacPlatformTests/EventTapRevocationHandlerTests.swift:124:17: error: cannot find 'FirstStatusLatch' in scope
+Packages/MacPlatform/Tests/MacPlatformTests/EventTapRevocationHandlerTests.swift:35:21: error: cannot find type 'EventTapRevocationHandler' in scope
+Packages/MacPlatform/Tests/MacPlatformTests/EventTapRevocationHandlerTests.swift:56:30: error: cannot infer contextual base in reference to member 'accessibilityDenied'
+Packages/MacPlatform/Tests/MacPlatformTests/EventTapRevocationHandlerTests.swift:60:31: error: cannot find 'EventTapRevocationHandler' in scope
+Packages/MacPlatform/Tests/MacPlatformTests/EventTapRevocationHandlerTests.swift:65:47: error: cannot find 'EventTapRevocationHandler' in scope
+Packages/MacPlatform/Tests/MacPlatformTests/EventTapRevocationHandlerTests.swift:78:30: error: cannot infer contextual base in reference to member 'listenAccessDenied'
+Packages/MacPlatform/Tests/MacPlatformTests/EventTapRevocationHandlerTests.swift:80:31: error: cannot find 'EventTapRevocationHandler' in scope
+Packages/MacPlatform/Tests/MacPlatformTests/EventTapRevocationHandlerTests.swift:88:30: error: cannot infer contextual base in reference to member 'accessibilityDenied'
+Packages/MacPlatform/Tests/MacPlatformTests/EventTapRevocationHandlerTests.swift:93:34: error: cannot find 'EventTapRevocationHandler' in scope
+Packages/MacPlatform/Tests/MacPlatformTests/EventTapRevocationHandlerTests.swift:94:33: error: cannot find 'EventTapRevocationHandler' in scope
+Packages/MacPlatform/Tests/MacPlatformTests/EventTapRevocationHandlerTests.swift:96:13: error: cannot find 'EventTapRevocationHandler' in scope
+Packages/MacPlatform/Tests/MacPlatformTests/EventTapRevocationHandlerTests.swift:97:13: error: cannot find 'EventTapRevocationHandler' in scope

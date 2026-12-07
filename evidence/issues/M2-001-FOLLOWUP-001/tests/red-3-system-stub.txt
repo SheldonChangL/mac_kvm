@@ -1,0 +1,8 @@
+# RED with the API stubbed: swift test --filter EventTapPermissionRevocation (root package, MacKVMSystemTests)
+✘ Test "no listener, no session, permission revoked: the tap is removed without the callback" recorded an issue at EventTapPermissionRevocationTests.swift:61:5: Expectation failed: !((tap → MacKVMSystemTests.(unknown context at $10621bb28).FakeTap).isInstalled → true → true)
+✘ Test "no listener, no session, permission revoked: the tap is removed without the callback" recorded an issue at EventTapPermissionRevocationTests.swift:62:5: Expectation failed: (tap.removeCount → 0) == 1
+✘ Test "no listener, no session, permission revoked: the tap is removed without the callback" recorded an issue at EventTapPermissionRevocationTests.swift:63:5: Expectation failed: !((lifecycle → KVMCore.EventTapLifecycle).isRunning → true → true)
+✘ Test "no listener, no session, permission revoked: the tap is removed without the callback" recorded an issue at EventTapPermissionRevocationTests.swift:65:5: Expectation failed: an error was expected but none was thrown
+✘ Test "no listener, no session, permission revoked: the tap is removed without the callback" failed after 5.109 seconds with 4 issues.
+✘ Suite "M2-001-FOLLOWUP-001 permission revoked while the tap runs" failed after 5.110 seconds with 4 issues.
+✘ Test run with 1 test in 1 suite failed after 5.110 seconds with 4 issues.

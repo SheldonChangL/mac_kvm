@@ -35,12 +35,16 @@ struct EventTapPermissionEnvironment: Sendable {
   var preflightListenAccess: @Sendable () -> Bool
   var requestListenAccess: @Sendable () -> Bool
   var isAccessibilityTrusted: @Sendable () -> Bool
+  /// Post-event access, which the Accessibility switch grants. WindowServer re-checks it
+  /// for an active tap when Accessibility changes (M2-001-FOLLOWUP-001).
+  var preflightPostEventAccess: @Sendable () -> Bool = { true }
 
   /// Production default using the documented public APIs.
   static let live = EventTapPermissionEnvironment(
     preflightListenAccess: { CGPreflightListenEventAccess() },
     requestListenAccess: { CGRequestListenEventAccess() },
-    isAccessibilityTrusted: { AXIsProcessTrusted() }
+    isAccessibilityTrusted: { AXIsProcessTrusted() },
+    preflightPostEventAccess: { CGPreflightPostEventAccess() }
   )
 }
 
@@ -60,12 +64,13 @@ package struct EventTapPermissionService: Sendable {
     self.environment = environment
   }
 
-  /// Reads both permissions without prompting. Listen access is checked
-  /// first because without it no tap can observe input at all.
+  /// Reads the permissions without prompting. Listen access is checked
+  /// first because without it no tap can observe input at all. Accessibility
+  /// counts as granted only with post-event access as well: an active tap
+  /// without it holds keys and clicks back system-wide (M2-001-FOLLOWUP-001).
   package func preflight() -> EventTapReadiness {
     guard environment.preflightListenAccess() else { return .listenAccessDenied }
-    guard environment.isAccessibilityTrusted() else { return .accessibilityDenied }
-    return .ready
+    return accessibility()
   }
 
   /// Requests listen access only when it is missing, then re-reads state.
@@ -76,7 +81,13 @@ package struct EventTapPermissionService: Sendable {
     if !environment.preflightListenAccess() {
       guard environment.requestListenAccess() else { return .listenAccessDenied }
     }
-    guard environment.isAccessibilityTrusted() else { return .accessibilityDenied }
+    return accessibility()
+  }
+
+  private func accessibility() -> EventTapReadiness {
+    guard environment.isAccessibilityTrusted(), environment.preflightPostEventAccess() else {
+      return .accessibilityDenied
+    }
     return .ready
   }
 

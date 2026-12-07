@@ -1,0 +1,7 @@
+# RED round 2: swift test --package-path Packages/MacPlatform --filter 'EventTapRevocation|FirstStatusLatch|EventTapPermissionWatch' (handler added, watch unchanged)
+✔ Suite "M2-001-FOLLOWUP-001 FirstStatusLatch" passed after 0.001 seconds.
+✔ Suite "M2-001-FOLLOWUP-001 EventTapRevocationHandler" passed after 0.001 seconds.
+✘ Test "after a revocation the watch stops reading before onRevoked runs (PR #413 review)" recorded an issue at EventTapPermissionWatchTests.swift:122:5: Expectation failed: (reads.count → 11) == (after → 1)
+✘ Test "after a revocation the watch stops reading before onRevoked runs (PR #413 review)" failed after 0.117 seconds with 1 issue.
+✘ Suite "M2-001-FOLLOWUP-001 EventTapPermissionWatch" failed after 0.206 seconds with 1 issue.
+✘ Test run with 12 tests in 3 suites failed after 0.207 seconds with 1 issue.

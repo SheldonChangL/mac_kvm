@@ -1,0 +1,37 @@
+# M2-001-FOLLOWUP-001: assumptions not tested on hardware, and the owner checks for them
+
+Assumption A1 (untested). The server is a child of the Launcher, and TCC attributes it to
+the Launcher. When Accessibility or Input Monitoring changes for the Launcher, the child's
+reads reflect the change at once, with no cache and no need to restart:
+  - AXIsProcessTrusted()
+  - CGPreflightPostEventAccess()
+  - CGPreflightListenEventAccess()
+The watch depends on this. If a read stays "granted" after the switch is turned off, the
+watch never fires, and the lockout of 2026-12-07 can happen again.
+
+Assumption A2 (untested). Removing the tap in-process (disable it, take its source off the
+run loop, invalidate its port) gives held-back keys and clicks back at once. If it does
+not, the hard exit 1.5 s later still ends the process, and the incident showed that
+exiting gives input back.
+
+Assumption A3 (untested). In a working setup, CGPreflightPostEventAccess() is true: the
+terminal (Terminal with Accessibility) and the Launcher with both switches on. If it is
+false, `serve` now refuses at launch with exit 77 and never installs a tap.
+
+Owner checks. Run them on the owner's Mac with a client connected and input local. Keep
+a second way in (ssh from another machine) ready to kill the server if input is lost.
+  H1 (A3) Start sharing from the Launcher, then from Terminal (.build/debug/MacKVM serve
+     ...). Both start. Neither prints "an input permission is not granted".
+  H2 (A1, A2) While sharing from the Launcher, turn the Launcher's Accessibility switch
+     off. Expected within about 0.6 s: keys and clicks work again, and the log shows
+     "an input permission is not granted (accessibilityDenied); the event tap is
+     removed", then "stopping: an input permission was revoked". The server exits with
+     77 within 1.6 s, and the Launcher shows 「權限缺少或在分享中被撤銷」.
+  H3 (A1) Repeat H2 with Input Monitoring instead (expect listenAccessDenied).
+  H4 Repeat H2 while input is remote (pointer on the Linux screen). Expected: input comes
+     back to the Mac, and the Linux side sees its connection end.
+  H5 Sleep and wake the Mac while sharing. Expected: sharing continues, or, after one bad
+     permission read, the server stops with 75 and input is local. It never exits 77
+     while both switches are on.
+Record the result of each check and the exit status shown in the Launcher. Do not record
+names, addresses or typed text.

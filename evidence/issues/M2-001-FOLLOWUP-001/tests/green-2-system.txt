@@ -1,0 +1,4 @@
+# GREEN: swift test --filter EventTapPermissionRevocation (root package, MacKVMSystemTests)
+✔ Test "no listener, no session, permission revoked: the tap is removed without the callback" passed after 0.118 seconds.
+✔ Suite "M2-001-FOLLOWUP-001 permission revoked while the tap runs" passed after 0.118 seconds.
+✔ Test run with 1 test in 1 suite passed after 0.118 seconds.

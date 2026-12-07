@@ -1,0 +1,5 @@
+# GREEN: swift test --package-path Packages/MacPlatform (full package, no filter)
+✔ Test "post-event access denied is an Accessibility denial (M2-001-FOLLOWUP-001)" passed after 0.057 seconds.
+✔ Suite "M2-002 EventTapPermissionService" passed after 0.067 seconds.
+✔ Suite "M2-001-FOLLOWUP-001 EventTapPermissionWatch" passed after 0.234 seconds.
+✔ Test run with 428 tests in 13 suites passed after 0.236 seconds.

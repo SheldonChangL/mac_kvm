@@ -93,10 +93,13 @@ struct MacKVMApplication {
       let lifecycle = EventTapLifecycle(
         control: MacEventTapControl(tap: tap), restartBudget: 10)
     else { exit(1) }
+    // Signals, listener failures and a revocation can race: the first status wins.
+    let stopLatch = FirstStatusLatch()
     // The tap goes first, so nothing new is captured while the session
     // drains; local input never depends on the network.
     let stopWithStatus: @Sendable (InputLifecycleTrigger, Int32) -> Void = { trigger, status in
       lifecycle.terminate()
+      guard stopLatch.claim(status) else { return }
       if Thread.isMainThread {
         runtime.effects.showCursor()
       } else {
@@ -127,6 +130,27 @@ struct MacKVMApplication {
       flushReports()
       exit(77)
     }
+    // A permission revoked while the tap is installed makes macOS hold keys and clicks
+    // back system-wide, and the tap callback (the emergency chord too) stops running
+    // (M2-001-FOLLOWUP-001). The handler removes the tap from the watch's queue first,
+    // re-checks once, and stops with a hard exit deadline.
+    let revocation = EventTapRevocationHandler(
+      removeTap: { lifecycle.terminate() },
+      stopSuppression: { suppressor.tapFailed() },
+      recheck: { permissions.preflight() },
+      report: { report($0) },
+      stop: { stopWithStatus(.termination, $0) },
+      exit: { status in
+        flushReports(timeout: .milliseconds(200))
+        exit(stopLatch.status ?? status)
+      },
+      after: { delay, work in
+        DispatchQueue.global(qos: .userInteractive).asyncAfter(deadline: .now() + delay) {
+          work()
+        }
+      })
+    let permissionWatch = EventTapPermissionWatch(service: permissions) { revocation.handle($0) }
+    permissionWatch.start()
     let signals = installSignalHandlers(stop)
     let sleepObserver = NSWorkspace.shared.notificationCenter.addObserver(
       forName: NSWorkspace.willSleepNotification, object: nil, queue: .main
@@ -147,7 +171,9 @@ struct MacKVMApplication {
         exit(69)
       }
     }
-    withExtendedLifetime((signals, sleepObserver, tap, input, runtime, lifecycle)) {
+    withExtendedLifetime(
+      (signals, sleepObserver, tap, input, runtime, lifecycle, permissionWatch)
+    ) {
       CFRunLoopRun()
     }
     exit(0)
