@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
   "issueId": "M4-036-FOLLOWUP-001",
-  "status": "failed",
-  "startedAt": "2026-11-19T03:45:54Z",
-  "endedAt": "2026-11-19T03:50:19Z",
-  "commit": "4378b81f403451da852d667de8363c73fd95e6f8",
+  "status": "passed",
+  "startedAt": "2026-12-04T09:24:58Z",
+  "endedAt": "2026-12-04T09:28:08Z",
+  "commit": "bb06d9f5cfc3df489ae6c6933750eb5f75d629fd",
   "toolchain": {
     "pythonVersion": "3.9.6",
     "platform": "Darwin",
     "machine": "arm64"
   },
   "environment": {
-    "localOS": "macOS 26.6.2",
+    "localOS": "macOS 26.7.3",
     "peerProduct": "mackvm-client (first-party, DEBUG)",
-    "peerVersion": "4378b81f4034",
+    "peerVersion": "bb06d9f5cfc3",
     "peerRole": "client",
     "peerOS": "Ubuntu 22.04 arm64 container (swift:6.2.3-jammy), Xvfb 1600x900",
     "networkScope": "Mac loopback listener via the Docker Desktop host gateway",
@@ -206,34 +206,34 @@
     },
     {
       "id": "owner-hardware-half",
-      "status": "failed",
-      "exitCode": 69,
+      "status": "passed",
+      "exitCode": 0,
       "evidence": [
-        "not run: needs the owner at both machines and a reviewer sign-off in evidence/issues/M4-036-FOLLOWUP-001/manual.md (pending)"
+        "owner run P1-P4, C1-C11 and X1-X10 pass; reviewer sign-off in evidence/issues/M4-036-FOLLOWUP-001/manual.md"
       ]
     }
   ],
   "artifacts": [
     {
       "path": "evidence/e2e/M4-036-FOLLOWUP-001/server.log",
-      "sha256": "96b90235a00b118af5c069321560f6257fc25c5fa8849c220932b5466e3b3e67",
-      "byteLength": 2079,
+      "sha256": "4c26f8d6274eba8ef2dfc7332003c87b43f328f839649ed2dfe6cc1cec67282a",
+      "byteLength": 2187,
       "kind": "sanitized-log",
-      "reviewStatus": "pending-review"
+      "reviewStatus": "reviewed"
     },
     {
       "path": "evidence/e2e/M4-036-FOLLOWUP-001/client.log",
-      "sha256": "b3f64f74ff641581134354202417de88ae2b7c61d82682c439f690ec5a45c5e2",
-      "byteLength": 2335,
+      "sha256": "72f801c2eac6c15df84b1cdb74fd5d0302a2a1ae8b4884b8c20d83757d6ef296",
+      "byteLength": 2303,
       "kind": "sanitized-log",
-      "reviewStatus": "pending-review"
+      "reviewStatus": "reviewed"
     },
     {
       "path": "evidence/e2e/M4-036-FOLLOWUP-001/x-events.txt",
       "sha256": "4059896790dfa8aeb516207270bad8b76dea9d072960696f872186674366f814",
       "byteLength": 878,
       "kind": "sanitized-log",
-      "reviewStatus": "pending-review"
+      "reviewStatus": "reviewed"
     }
   ],
   "privacy": {
