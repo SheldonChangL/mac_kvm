@@ -1,0 +1,61 @@
+{
+  "issue": "M1-055-FOLLOWUP-003",
+  "commands": [
+    {
+      "command": "swift test --filter 'losingAttemptKeepsWinnerReadGate|dualStackNameLargePayload' (RED: seam and tests, old ownership: the initializer writes state.inbound; native linux/arm64 swift:6.2.3-jammy container)",
+      "exitCode": 1,
+      "commit": "working tree on 8e3c96b",
+      "result": "late-loser test failed: received.count 425984 of 4194304, intact false, send after the bounded read failed; dual-stack localhost test passed",
+      "report": "tests/red.log"
+    },
+    {
+      "command": "5x swift test --filter losingAttemptKeepsWinnerReadGate with the fix reverted in the container copy (scratch unfix.py)",
+      "exitCode": 1,
+      "commit": "8e2d24d with the two ownership lines reverted",
+      "result": "5 of 5 runs failed; received.count 376832 to 507904 of 4194304",
+      "report": "tests/red-repeat.log"
+    },
+    {
+      "command": "swift test --filter 'losingAttemptKeepsWinnerReadGate|dualStackNameLargePayload' (GREEN)",
+      "exitCode": 0,
+      "commit": "working tree equal to 8e2d24d",
+      "result": "2 tests in 1 suite passed",
+      "report": "tests/green.log"
+    },
+    {
+      "command": "swift build --build-tests -Xswiftc -warnings-as-errors && swift test --skip-build --filter LinuxTLSTransport",
+      "exitCode": 0,
+      "commit": "working tree equal to 8e2d24d",
+      "result": "43 tests in 3 suites passed",
+      "report": null
+    },
+    {
+      "command": "25x swift test --filter 'losingAttemptKeepsWinnerReadGate|dualStackNameLargePayload|slowConsumerLargePayload|stalledConsumerIsBounded|dualStackEverySocketBound'",
+      "exitCode": 0,
+      "commit": "working tree equal to 8e2d24d",
+      "result": "25 of 25 runs: 5 tests in 2 suites passed",
+      "report": "tests/repeat.log"
+    },
+    {
+      "command": "mutant: the connect callback does not record the winner's handler; swift test --filter 'losingAttemptKeepsWinnerReadGate|dualStackNameLargePayload|slowConsumerLargePayload'",
+      "exitCode": 1,
+      "commit": "8e2d24d with the mutant applied in the container copy (scratch mutant.py)",
+      "result": "killed: slowConsumerLargePayload received.count 425984 of 1048576",
+      "report": "tests/mutant.log"
+    },
+    {
+      "command": "make verify-linux ISSUE=M1-055-FOLLOWUP-003 DOCKER=<wrapper that drops --platform linux/amd64 and uses an arm64 scratch volume>",
+      "exitCode": 0,
+      "commit": "8e2d24d6b92303944bce7e82cdd715ff8b385436",
+      "result": "native aarch64 swift:6.2.3-jammy: root 702, KVMContracts 118, BarrierCompatibility 374, X11 under Xvfb 250 tests passed; verify-linux OK",
+      "report": "tests/verify-linux-arm64-summary.txt"
+    },
+    {
+      "command": "make verify",
+      "exitCode": 0,
+      "commit": "8e2d24d",
+      "result": "26 of 26 gates passed",
+      "report": "tests/make-verify.log"
+    }
+  ]
+}

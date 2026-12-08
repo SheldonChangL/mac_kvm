@@ -1,0 +1,12 @@
+unfixed
+Build complete! (22.14s)
+✘ Test "M1-055-FOLLOWUP-003: a happy-eyeballs attempt that loses later cannot take over the read gate" recorded an issue at LinuxTLSTransportTests.swift:641:7: Expectation failed: (received.count → 507904) == (size → 4194304)
+✘ Test run with 1 test in 1 suite failed after N seconds with 3 issues.
+✘ Test "M1-055-FOLLOWUP-003: a happy-eyeballs attempt that loses later cannot take over the read gate" recorded an issue at LinuxTLSTransportTests.swift:641:7: Expectation failed: (received.count → 425984) == (size → 4194304)
+✘ Test run with 1 test in 1 suite failed after N seconds with 3 issues.
+✘ Test "M1-055-FOLLOWUP-003: a happy-eyeballs attempt that loses later cannot take over the read gate" recorded an issue at LinuxTLSTransportTests.swift:641:7: Expectation failed: (received.count → 425984) == (size → 4194304)
+✘ Test run with 1 test in 1 suite failed after N seconds with 3 issues.
+✘ Test "M1-055-FOLLOWUP-003: a happy-eyeballs attempt that loses later cannot take over the read gate" recorded an issue at LinuxTLSTransportTests.swift:641:7: Expectation failed: (received.count → 376832) == (size → 4194304)
+✘ Test run with 1 test in 1 suite failed after N seconds with 3 issues.
+✘ Test "M1-055-FOLLOWUP-003: a happy-eyeballs attempt that loses later cannot take over the read gate" recorded an issue at LinuxTLSTransportTests.swift:641:7: Expectation failed: (received.count → 507904) == (size → 4194304)
+✘ Test run with 1 test in 1 suite failed after N seconds with 3 issues.

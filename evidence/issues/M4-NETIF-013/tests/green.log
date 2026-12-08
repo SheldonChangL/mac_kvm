@@ -1,0 +1,70 @@
+Build complete! (28.96s)
+[0/1] Planning build
+Test Suite 'Selected tests' started at 2026-12-07 07:39:41.442
+Test Suite 'Selected tests' passed at 2026-12-07 07:39:41.443
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.3 (48a471ab313e858)
+↳ Target Platform: aarch64-unknown-linux-gnu
+◇ Suite "M4-NETIF-007 Linux client status file" started.
+◇ Suite "M4-NETIF-007 Linux client status command" started.
+◇ Test "no file, a refused file and an unreadable file each have their own text, exit 1" started.
+◇ Test "a write creates a 0700 directory and a 0600 file with the fixed schema, and reads back" started.
+✔ Test "a write creates a 0700 directory and a 0600 file with the fixed schema, and reads back" passed after 0.004 seconds.
+◇ Test "every state round-trips; the vocabulary is closed and carries no name or address" started.
+✔ Test "no file, a refused file and an unreadable file each have their own text, exit 1" passed after 0.005 seconds.
+◇ Test "L-2: a held status-file lock never blocks a status line; the next line writes it" started.
+✔ Test "L-2: a held status-file lock never blocks a status line; the next line writes it" passed after 0.004 seconds.
+◇ Test "M4-NETIF-013: a status read that overlaps the connected write leaves no stale file" started.
+✔ Test "M4-NETIF-013: a status read that overlaps the connected write leaves no stale file" passed after 0.005 seconds.
+✔ Suite "M4-NETIF-007 Linux client status command" passed after 0.015 seconds.
+✔ Test "every state round-trips; the vocabulary is closed and carries no name or address" passed after 0.044 seconds.
+◇ Test "no file and no directory read as absent; an unset XDG_RUNTIME_DIR writes nothing" started.
+✔ Test "no file and no directory read as absent; an unset XDG_RUNTIME_DIR writes nothing" passed after 0.001 seconds.
+◇ Test "a relative XDG_RUNTIME_DIR is refused: nothing written, the read is refused" started.
+✔ Test "a relative XDG_RUNTIME_DIR is refused: nothing written, the read is refused" passed after 0.001 seconds.
+◇ Test "an XDG_RUNTIME_DIR with a mode other than 0700 is refused" started.
+◇ Test case passing 1 argument mode → 493 to "an XDG_RUNTIME_DIR with a mode other than 0700 is refused" started.
+◇ Test case passing 1 argument mode → 488 to "an XDG_RUNTIME_DIR with a mode other than 0700 is refused" started.
+◇ Test case passing 1 argument mode → 457 to "an XDG_RUNTIME_DIR with a mode other than 0700 is refused" started.
+◇ Test case passing 1 argument mode → 511 to "an XDG_RUNTIME_DIR with a mode other than 0700 is refused" started.
+◇ Test case passing 1 argument mode → 1023 to "an XDG_RUNTIME_DIR with a mode other than 0700 is refused" started.
+◇ Test case passing 1 argument mode → 320 to "an XDG_RUNTIME_DIR with a mode other than 0700 is refused" started.
+✔ Test "an XDG_RUNTIME_DIR with a mode other than 0700 is refused" with 6 test cases passed after 0.001 seconds.
+◇ Test "an XDG_RUNTIME_DIR owned by another user is refused" started.
+✔ Test "an XDG_RUNTIME_DIR owned by another user is refused" passed after 0.001 seconds.
+◇ Test "an XDG_RUNTIME_DIR that is a link, or not a directory, is refused" started.
+✔ Test "an XDG_RUNTIME_DIR that is a link, or not a directory, is refused" passed after 0.001 seconds.
+◇ Test "an existing mackvm-client directory with another mode is refused and never loosened" started.
+✔ Test "an existing mackvm-client directory with another mode is refused and never loosened" passed after 0.001 seconds.
+◇ Test "a mackvm-client link or file is refused; the link's target is untouched" started.
+✔ Test "a mackvm-client link or file is refused; the link's target is untouched" passed after 0.001 seconds.
+◇ Test "a mackvm-client directory owned by another user is refused (root only)" started.
+✔ Test "a mackvm-client directory owned by another user is refused (root only)" passed after 0.001 seconds.
+◇ Test "a link at the file's name is replaced, never followed; its target is untouched" started.
+✔ Test "a link at the file's name is replaced, never followed; its target is untouched" passed after 0.002 seconds.
+◇ Test "a file with group or other bits, another owner, or too large is refused" started.
+✔ Test "a file with group or other bits, another owner, or too large is refused" passed after 0.006 seconds.
+◇ Test "a safe file that is not exactly the format is unreadable" started.
+◇ Test case passing 1 argument content → "" to "a safe file that is not exactly the format is unreadable" started.
+◇ Test case passing 1 argument content → "{" to "a safe file that is not exactly the format is unreadable" started.
+◇ Test case passing 1 argument content → "{}" to "a safe file that is not exactly the format is unreadable" started.
+◇ Test case passing 1 argument content → "{"schemaVersion":1,"connection":"connected"}" to "a safe file that is not exactly the format is unreadable" started.
+◇ Test case passing 1 argument content → "{"schemaVersion":2,"connection":"connected","interface":"automatic"}" to "a safe file that is not exactly the format is unreadable" started.
+◇ Test case passing 1 argument content → "{"schemaVersion":1,"connection":"online","interface":"automatic"}" to "a safe file that is not exactly the format is unreadable" started.
+◇ Test case passing 1 argument content → "{"schemaVersion":1,"connection":"connected","interface":"eth0"}" to "a safe file that is not exactly the format is unreadable" started.
+◇ Test case passing 1 argument content → "{"schemaVersion":1,"connection":"connected","interface":"automatic","name":"eth0"}" to "a safe file that is not exactly the format is unreadable" started.
+◇ Test case passing 1 argument content → "{"schemaVersion":1,"connection":"connected","interface":"automatic"}" to "a safe file that is not exactly the format is unreadable" started.
+◇ Test case passing 1 argument content → "{"connection":"connected","interface":"automatic","schemaVersion":1}
+" to "a safe file that is not exactly the format is unreadable" started.
+✔ Test "a safe file that is not exactly the format is unreadable" with 10 test cases passed after 0.008 seconds.
+◇ Test "a stale temporary file left by a crashed writer is removed by the next write" started.
+✔ Test "a stale temporary file left by a crashed writer is removed by the next write" passed after 0.002 seconds.
+◇ Test "concurrent writers leave one complete file and no temporary file" started.
+✔ Test "concurrent writers leave one complete file and no temporary file" passed after 0.001 seconds.
+◇ Test "M4-NETIF-013: a write that overlaps a read is never skipped" started.
+✔ Test "M4-NETIF-013: a write that overlaps a read is never skipped" passed after 0.002 seconds.
+◇ Test "L-2: a lock held elsewhere never blocks: the write is skipped, the read takes no lock" started.
+✔ Test "L-2: a lock held elsewhere never blocks: the write is skipped, the read takes no lock" passed after 0.002 seconds.
+✔ Suite "M4-NETIF-007 Linux client status file" passed after 0.079 seconds.
+✔ Test run with 20 tests in 2 suites passed after 0.079 seconds.

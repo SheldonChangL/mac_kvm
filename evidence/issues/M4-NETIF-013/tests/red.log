@@ -1,0 +1,23 @@
+[0/1] Planning build
+Test Suite 'Selected tests' started at 2026-12-07 07:37:54.117
+Test Suite 'Selected tests' passed at 2026-12-07 07:37:54.131
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.3 (48a471ab313e858)
+↳ Target Platform: aarch64-unknown-linux-gnu
+◇ Suite "M4-NETIF-007 Linux client status file" started.
+◇ Suite "M4-NETIF-007 Linux client status command" started.
+◇ Test "M4-NETIF-013: a status read that overlaps the connected write leaves no stale file" started.
+◇ Test "M4-NETIF-013: a write that overlaps a read is never skipped" started.
+✘ Test "M4-NETIF-013: a write that overlaps a read is never skipped" recorded an issue at LinuxClientStatusFileTests.swift:338:5: Expectation failed: (reader.read() → .loaded(LinuxPlatform.LinuxClientStatusRecord(connection: LinuxPlatform.LinuxClientConnectionState.connecting, interface: LinuxPlatform.LinuxClientInterfaceState.automatic))) == (.loaded(connected) → .loaded(LinuxPlatform.LinuxClientStatusRecord(connection: LinuxPlatform.LinuxClientConnectionState.connected, interface: LinuxPlatform.LinuxClientInterfaceState.automatic)))
+✘ Test "M4-NETIF-013: a write that overlaps a read is never skipped" recorded an issue at LinuxClientStatusFileTests.swift:339:5: Expectation failed: landed.withLock { $0 }
+✘ Test "M4-NETIF-013: a write that overlaps a read is never skipped" recorded an issue at LinuxClientStatusFileTests.swift:340:5: Expectation failed: (runtime.statusFile().read() → .loaded(LinuxPlatform.LinuxClientStatusRecord(connection: LinuxPlatform.LinuxClientConnectionState.connecting, interface: LinuxPlatform.LinuxClientInterfaceState.automatic))) == (.loaded(connected) → .loaded(LinuxPlatform.LinuxClientStatusRecord(connection: LinuxPlatform.LinuxClientConnectionState.connected, interface: LinuxPlatform.LinuxClientInterfaceState.automatic)))
+✘ Test "M4-NETIF-013: a write that overlaps a read is never skipped" failed after 0.005 seconds with 3 issues.
+✘ Suite "M4-NETIF-007 Linux client status file" failed after 0.006 seconds with 3 issues.
+✘ Test "M4-NETIF-013: a status read that overlaps the connected write leaves no stale file" recorded an issue at LinuxClientRuntimeTests.swift:2839:7: Expectation failed: (directory.record → LinuxClientStatusRecord(connection: LinuxPlatform.LinuxClientConnectionState.connecting, interface: LinuxPlatform.LinuxClientInterfaceState.automatic)) == (connected → LinuxClientStatusRecord(connection: LinuxPlatform.LinuxClientConnectionState.connected, interface: LinuxPlatform.LinuxClientInterfaceState.automatic))
+↳ // No further status line comes; the file must already hold the last state.
+✘ Test "M4-NETIF-013: a status read that overlaps the connected write leaves no stale file" recorded an issue at LinuxClientRuntimeTests.swift:2841:7: Expectation failed: (harness.output.lines.all → [MacKVMIntegrationTests.(unknown context at $aaaad47d8f90).OutputEntry.message("connection: connecting to the server\ninterface: automatic selection")]) == ([.message(ClientInterfaceText.status(connected))] → [MacKVMIntegrationTests.(unknown context at $aaaad47d8f90).OutputEntry.message("connection: connected\ninterface: automatic selection")])
+± inserted [MacKVMIntegrationTests.(unknown context at $aaaad47d8f90).OutputEntry.message("connection: connecting to the server\ninterface: automatic selection")], removed [MacKVMIntegrationTests.(unknown context at $aaaad47d8f90).OutputEntry.message("connection: connected\ninterface: automatic selection")]
+✘ Test "M4-NETIF-013: a status read that overlaps the connected write leaves no stale file" failed after 0.008 seconds with 2 issues.
+✘ Suite "M4-NETIF-007 Linux client status command" failed after 0.008 seconds with 2 issues.
+✘ Test run with 2 tests in 2 suites failed after 0.008 seconds with 5 issues.
