@@ -11,11 +11,15 @@ import Glibc
 // - `mackvm-client` below it is created 0700 with `mkdirat` (a directory this code created is
 //   set to 0700 with `fchmod`, whatever the umask), checked with `fstatat(AT_SYMLINK_NOFOLLOW)`:
 //   a directory owned by the effective user with mode exactly 0700. An existing directory's
-//   mode is never changed. It is opened `O_DIRECTORY|O_NOFOLLOW`, checked with `fstat`, and
-//   locked with a non-blocking `flock` (exclusive to write, shared to read). The client never
-//   waits for the lock (security review L-2 of PR #398): a write that finds it held is skipped
-//   and the caller writes again at its next status line; a read retries for at most about
-//   200 ms and then reports `busy`.
+//   mode is never changed. It is opened `O_DIRECTORY|O_NOFOLLOW` and checked with `fstat`. A
+//   writer locks it with a non-blocking exclusive `flock`, so writers exclude one another and
+//   stale temporary files can be removed. The client never waits for the lock (security
+//   review L-2 of PR #398): a write that finds it held is skipped and the caller writes again
+//   at its next status line.
+// - A read takes no lock (M4-NETIF-013): `renameat` replaces `status` atomically, so a read
+//   opens either the old or the new complete file. A shared lock here made the writer skip a
+//   record that overlapped a read (`mackvm-client status` from the settings dialog), and the
+//   file could keep `connecting` for a whole session.
 // - Write: a 0600 temporary file created with `O_CREAT|O_EXCL|O_NOFOLLOW`, written, `fsync`ed
 //   and `renameat`ed over `status`, then the directory is `fsync`ed. A link at `status` is
 //   replaced, never followed. Stale temporary files are removed under the lock.
@@ -77,8 +81,6 @@ package enum LinuxClientStatusReadResult: Equatable, Sendable {
   case loaded(LinuxClientStatusRecord)
   /// The file passed the checks but is not exactly the format.
   case unreadable
-  /// Another process held the directory's lock for the whole bounded wait.
-  case busy
   /// A relative or unsafe `XDG_RUNTIME_DIR`, an unsafe directory, or an unsafe file.
   case refused
 }
@@ -97,16 +99,21 @@ package struct LinuxClientStatusFile: Sendable {
   private let runtimePath: String?
   private let runtimeRelative: Bool
   private let effectiveUserID: @Sendable () -> uid_t
+  private let whileReading: @Sendable () -> Void
 
-  /// `effectiveUserID` replaces `geteuid()` in tests.
+  /// `effectiveUserID` replaces `geteuid()` in tests. `whileReading` runs in `read()` once the
+  /// directory is open and checked, just before the file is opened: tests use it to force a
+  /// write to overlap a read (M4-NETIF-013).
   package init(
     variables: [String: String],
-    effectiveUserID: @escaping @Sendable () -> uid_t = { geteuid() }
+    effectiveUserID: @escaping @Sendable () -> uid_t = { geteuid() },
+    whileReading: @escaping @Sendable () -> Void = {}
   ) {
     let value = variables["XDG_RUNTIME_DIR"] ?? ""
     runtimePath = value.hasPrefix("/") ? value : nil
     runtimeRelative = !value.isEmpty && !value.hasPrefix("/")
     self.effectiveUserID = effectiveUserID
+    self.whileReading = whileReading
   }
 
   /// The status file's path, or `nil` without an absolute `XDG_RUNTIME_DIR`.
@@ -120,7 +127,7 @@ package struct LinuxClientStatusFile: Sendable {
   /// written outside a checked directory.
   package func write(_ record: LinuxClientStatusRecord) -> Bool {
     let bytes = Self.serialize(record)
-    switch withDirectory(create: true, exclusive: true, { replace(with: bytes, in: $0) }) {
+    switch withDirectory(create: true, locked: true, { replace(with: bytes, in: $0) }) {
     case .opened(let written): return written
     case .missing, .unsafe, .busy: return false
     }
@@ -171,16 +178,18 @@ package struct LinuxClientStatusFile: Sendable {
 
   // MARK: Read
 
+  /// Takes no lock, so it never delays or skips a write (M4-NETIF-013).
   package func read() -> LinuxClientStatusReadResult {
-    switch withDirectory(create: false, exclusive: false, readFile) {
+    switch withDirectory(create: false, locked: false, readFile) {
     case .missing: .absent
-    case .unsafe: .refused
-    case .busy: .busy
+    // `.busy` is not reached: an unlocked open never finds the lock held.
+    case .unsafe, .busy: .refused
     case .opened(let result): result
     }
   }
 
   private func readFile(in directory: Int32) -> LinuxClientStatusReadResult {
+    whileReading()
     let descriptor = openat(
       directory, Self.fileName, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC)
     guard descriptor >= 0 else { return errno == ENOENT ? .absent : .refused }
@@ -227,10 +236,10 @@ package struct LinuxClientStatusFile: Sendable {
     case opened(T)
   }
 
-  /// Opens and checks the runtime directory and `mackvm-client`, locks the latter, and runs
-  /// `body` with its descriptor.
+  /// Opens and checks the runtime directory and `mackvm-client`, takes the latter's exclusive
+  /// lock when `locked` (writes only), and runs `body` with its descriptor.
   private func withDirectory<T>(
-    create: Bool, exclusive: Bool, _ body: (Int32) -> T
+    create: Bool, locked: Bool, _ body: (Int32) -> T
   ) -> DirectoryOutcome<T> {
     guard let runtimePath else { return runtimeRelative ? .unsafe : .missing }
     var seen = stat()
@@ -271,7 +280,8 @@ package struct LinuxClientStatusFile: Sendable {
       }
     }
     guard isPrivateDirectory(current) else { return .unsafe }
-    switch lock(directory, exclusive: exclusive) {
+    guard locked else { return .opened(body(directory)) }
+    switch lockExclusive(directory) {
     case .locked:
       // Unlock explicitly before the close: a child forked meanwhile shares the open file
       // description until it execs, and would otherwise keep the lock held after the close.
@@ -297,20 +307,14 @@ package struct LinuxClientStatusFile: Sendable {
     case failed
   }
 
-  /// Never blocks: a writer tries once, a reader up to 20 times 10 ms apart.
-  private func lock(_ descriptor: Int32, exclusive: Bool) -> LockOutcome {
-    var tries = exclusive ? 1 : 20
+  /// Never blocks: one try (L-2).
+  private func lockExclusive(_ descriptor: Int32) -> LockOutcome {
     while true {
-      if flock(descriptor, (exclusive ? LOCK_EX : LOCK_SH) | LOCK_NB) == 0 { return .locked }
+      if flock(descriptor, LOCK_EX | LOCK_NB) == 0 { return .locked }
       switch errno {
-      case EINTR:
-        continue
-      case EWOULDBLOCK:
-        tries -= 1
-        guard tries > 0 else { return .busy }
-        usleep(10_000)
-      default:
-        return .failed
+      case EINTR: continue
+      case EWOULDBLOCK: return .busy
+      default: return .failed
       }
     }
   }
