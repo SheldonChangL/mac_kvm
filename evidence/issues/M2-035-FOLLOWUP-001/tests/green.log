@@ -1,0 +1,29 @@
+Building for debugging...
+[0/2] Write swift-version--58304C5D6DBC2206.txt
+Build complete! (0.10s)
+Test Suite 'Selected tests' started at 2026-12-08 16:35:38.471.
+Test Suite 'MacPlatformPackageTests.xctest' started at 2026-12-08 16:35:38.473.
+Test Suite 'MacPlatformPackageTests.xctest' passed at 2026-12-08 16:35:38.473.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-12-08 16:35:38.473.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+◇ Test run started.
+↳ Testing Library Version: 1501
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite "M2-035-FOLLOWUP-001 secure input gate" started.
+◇ Test "on at the first reading blocks and reports" started.
+◇ Test "off from the start: capture allowed, nothing reported" started.
+◇ Test "a clock reading that goes backwards never releases early" started.
+◇ Test "RED: a flap every tick stays blocked with one report, then releases once" started.
+◇ Test "RED: off is released only after the delay, then reported once" started.
+◇ Test "RED: on blocks at once and reports once" started.
+◇ Test "a new on reading during the wait restarts it" started.
+✔ Test "on at the first reading blocks and reports" passed after 0.001 seconds.
+✔ Test "a clock reading that goes backwards never releases early" passed after 0.001 seconds.
+✔ Test "RED: off is released only after the delay, then reported once" passed after 0.001 seconds.
+✔ Test "a new on reading during the wait restarts it" passed after 0.001 seconds.
+✔ Test "RED: on blocks at once and reports once" passed after 0.001 seconds.
+✔ Test "off from the start: capture allowed, nothing reported" passed after 0.001 seconds.
+✔ Test "RED: a flap every tick stays blocked with one report, then releases once" passed after 0.001 seconds.
+✔ Suite "M2-035-FOLLOWUP-001 secure input gate" passed after 0.001 seconds.
+✔ Test run with 7 tests in 1 suite passed after 0.001 seconds.
