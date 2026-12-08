@@ -1,0 +1,47 @@
+{
+  "issue": "M4-NETIF-013",
+  "commands": [
+    {
+      "command": "docker exec <dev container> swift test --skip-build --scratch-path /scratch --filter 'statusReadOverlapsConnectedWrite|writeDuringReadLands' (RED: new tests and the whileReading seam, production locking at base)",
+      "exitCode": 1,
+      "commit": "working tree on 8e3c96b",
+      "result": "Test run with 2 tests in 2 suites failed after 0.008 seconds with 5 issues; the file and the status output stay at connecting",
+      "report": "tests/red.log"
+    },
+    {
+      "command": "docker exec <dev container> swift test --skip-build --scratch-path /scratch --filter 'M4-NETIF-007|statusReadOverlapsConnectedWrite|writeDuringReadLands|LinuxClientStatusFile|statusFailures|statusLineNeverBlocks'",
+      "exitCode": 0,
+      "commit": "working tree on 8e3c96b, final revision",
+      "result": "Test run with 20 tests in 2 suites passed",
+      "report": "tests/green.log"
+    },
+    {
+      "command": "30 runs: swift test --skip-build --scratch-path /scratch --filter 'statusReadOverlapsConnectedWrite|writeDuringReadLands|heldLockNeverBlocks|statusFailures'",
+      "exitCode": 0,
+      "commit": "working tree on 8e3c96b, final revision",
+      "result": "runs=30 passed=30 failed=0",
+      "report": "tests/repeat.log"
+    },
+    {
+      "command": "make verify-linux ISSUE=M4-NETIF-013 DOCKER=<wrapper that drops --platform linux/amd64 and uses an arm64 scratch volume>",
+      "exitCode": 0,
+      "commit": "working tree on 8e3c96b, final revision",
+      "result": "verify-linux OK: root package 702 tests in 70 suites, KVMContracts 118, BarrierCompatibility 374, X11 under Xvfb 249 cases (minimum 15)",
+      "report": "tests/verify-linux-native.log"
+    },
+    {
+      "command": "python3 -m unittest discover -s Tools/LinuxClientSettings/tests -p 'test_*.py'",
+      "exitCode": 0,
+      "commit": "working tree on 8e3c96b, final revision",
+      "result": "Ran 21 tests, OK",
+      "report": "tests/dialog-tests.log"
+    },
+    {
+      "command": "make verify",
+      "exitCode": 0,
+      "commit": "working tree on 8e3c96b, final revision (the commit of this change)",
+      "result": "26 of 26 gates passed",
+      "report": "tests/make-verify.log"
+    }
+  ]
+}

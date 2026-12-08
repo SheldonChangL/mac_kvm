@@ -1,0 +1,35 @@
+== toolchain
+Swift version 6.2.3 (swift-6.2.3-RELEASE)
+Target: aarch64-unknown-linux-gnu
+aarch64
+source commit: 8e3c96be07f395892737c861692d95876c61660f
+== system packages
+== dependency graph against the lock
+dependency graph matches the lock: 7 packages
+== build
+Build complete! (5.77s)
+== root package tests
+↳ Target Platform: aarch64-unknown-linux-gnu
+◇ Test "the lock targets X11 on x86_64 Ubuntu 22.04" started.
+✔ Test "the lock targets X11 on x86_64 Ubuntu 22.04" passed after 0.060 seconds.
+✔ Test run with 702 tests in 70 suites passed after 6.186 seconds.
+== KVMContracts package tests
+[28/37] /scratch/contracts/aarch64-unknown-linux-gnu/debug/KVMContractsPackageDiscoveredTests.derived/all-discovered-tests.swift
+[35/41] /scratch/contracts/aarch64-unknown-linux-gnu/debug/KVMContractsPackageTests.derived/runner.swift
+Build complete! (11.17s)
+↳ Target Platform: aarch64-unknown-linux-gnu
+✔ Test run with 118 tests in 2 suites passed after 0.010 seconds.
+== BarrierCompatibility package tests
+[67/76] /scratch/barrier/aarch64-unknown-linux-gnu/debug/BarrierCompatibilityPackageDiscoveredTests.derived/all-discovered-tests.swift
+[74/80] /scratch/barrier/aarch64-unknown-linux-gnu/debug/BarrierCompatibilityPackageTests.derived/runner.swift
+Build complete! (26.27s)
+↳ Target Platform: aarch64-unknown-linux-gnu
+✔ Test run with 374 tests in 15 suites passed after 7.961 seconds.
+== X11 tests under Xvfb
+↳ Target Platform: aarch64-unknown-linux-gnu
+◇ Test "the lock targets X11 on x86_64 Ubuntu 22.04" started.
+✔ Test "the lock targets X11 on x86_64 Ubuntu 22.04" passed after 0.005 seconds.
+✔ Test run with 249 tests in 27 suites passed after 6.383 seconds.
+LinuxPlatformTests cases under Xvfb: 249 (minimum 15)
+verify-linux OK
+exit=0
