@@ -396,26 +396,8 @@ package final class LinuxTLSTransport: Transport, @unchecked Sendable {
       .channelInitializer { [weak self] channel in
         channel.eventLoop.makeCompletedFuture {
           guard let self else { throw ChannelError.ioOnClosedChannel }
-          // Runs for every socket the bootstrap creates (one per address the
-          // name resolves to, IPv4 and IPv6), before it registers or connects.
-          // A throw closes that socket and fails its connection attempt.
-          if let interfaceIndex {
-            try self.bind(channel, toInterface: interfaceIndex, strict: strictInterface)
-          }
-          let handler = try NIOSSLClientHandler(
-            context: context,
-            serverHostname: nil,
-            customVerificationCallback: { [weak self] certificates, promise in
-              guard let self else {
-                promise.succeed(.failed)
-                return
-              }
-              promise.succeed(self.verifyPeer(certificates) ? .certificateVerified : .failed)
-            })
-          try channel.pipeline.syncOperations.addHandler(handler)
-          let inbound = InboundHandler(transport: self)
-          self.lock.withLock { self.state.inbound = inbound }
-          try channel.pipeline.syncOperations.addHandler(inbound)
+          try self.initialize(
+            channel, context: context, interfaceIndex: interfaceIndex, strict: strictInterface)
         }
       }
 
@@ -433,10 +415,15 @@ package final class LinuxTLSTransport: Transport, @unchecked Sendable {
         // the channel is always stored before `.connected` can be reached and
         // before `send` can look for it.
         // The TCP connection exists from here on (M4-NETIF-006 phase split).
+        // Only the winning channel's handler becomes the read gate that
+        // `resumeReading` targets (M1-055-FOLLOWUP-003); this callback runs on
+        // the channel's event loop, so its pipeline can be read synchronously.
+        let inbound = try? channel.pipeline.syncOperations.handler(type: InboundHandler.self)
         let owned: Bool = self.lock.withLock {
           switch self.state.phase {
           case .connecting, .connected:
             self.state.channel = channel
+            self.state.inbound = inbound
             self.state.tcpEstablished = true
             return true
           case .idle, .terminated:
@@ -448,6 +435,50 @@ package final class LinuxTLSTransport: Transport, @unchecked Sendable {
         self?.failConnect(.error(error))
       }
     }
+  }
+
+  /// The channel initializer. Runs for every socket the bootstrap creates (one
+  /// per address the name resolves to, IPv4 and IPv6, under NIO's happy
+  /// eyeballs), before it registers or connects, on the channel's event loop.
+  /// A throw closes that socket and fails its connection attempt.
+  private func initialize(
+    _ channel: any Channel,
+    context: NIOSSLContext,
+    interfaceIndex: Int32?,
+    strict: Bool
+  ) throws {
+    if let interfaceIndex {
+      try bind(channel, toInterface: interfaceIndex, strict: strict)
+    }
+    let handler = try NIOSSLClientHandler(
+      context: context,
+      serverHostname: nil,
+      customVerificationCallback: { [weak self] certificates, promise in
+        guard let self else {
+          promise.succeed(.failed)
+          return
+        }
+        promise.succeed(self.verifyPeer(certificates) ? .certificateVerified : .failed)
+      })
+    try channel.pipeline.syncOperations.addHandler(handler)
+    // Not recorded as the read gate here: a happy-eyeballs attempt that loses
+    // runs this too, possibly after the winner did (M1-055-FOLLOWUP-003). The
+    // connect callback takes the gate from the winning channel's pipeline.
+    try channel.pipeline.syncOperations.addHandler(InboundHandler(transport: self))
+  }
+
+  /// Runs the channel initializer on `channel`, as the bootstrap does for each
+  /// socket it creates, with this request's interface settings. Tests only:
+  /// stands in for a happy-eyeballs attempt that loses after another socket
+  /// was set up (M1-055-FOLLOWUP-003), which a loopback peer cannot order
+  /// deterministically. Call it on the channel's event loop.
+  package func runChannelInitializerForTesting(on channel: any Channel) throws {
+    let context = try NIOSSLContext(configuration: Self.clientConfiguration())
+    try initialize(
+      channel,
+      context: context,
+      interfaceIndex: request.interfaceIndex.flatMap(Self.socketIndex),
+      strict: request.strictInterface)
   }
 
   /// Binds one fresh, unconnected socket to the chosen interface with

@@ -123,6 +123,14 @@ certificate that names no host, and the pin is a stronger check than a name.
   amount of data in order without the session ending (a 600 KB clipboard
   previously overflowed the old 16-chunk `bufferingOldest` stream and ended
   with `resourceExhausted`, issue #372).
+- Read-gate ownership (M1-055-FOLLOWUP-003, issue #393): NIO's happy eyeballs
+  runs the channel initializer for every address it tries, so every attempt
+  gets its own inbound handler. Only the winning channel's handler is the one
+  the transport re-issues held reads through: the connect callback takes it
+  from the winner's pipeline when it stores the channel. The initializer no
+  longer records it, so an attempt that loses after the winner was set up
+  (possible with a multi-address host name, not with an IP literal) cannot
+  leave resumption pointing at a removed handler and stall the session.
 - The gate holds only the next `read` request. A read event already under way
   (NIO's `maxMessagesPerRead`, 4 by default, of up to 64 KiB each) still
   lands, and NIOSSL can issue its own reads past the gate, so the queue can

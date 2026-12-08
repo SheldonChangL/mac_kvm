@@ -366,6 +366,39 @@
     return collected
   }
 
+  /// Reads up to `count` bytes from the transport, giving up after `limit`: a stalled stream returns
+  /// what arrived so far instead of holding the test until its time limit. Giving up cancels the
+  /// consumer, which ends the transport's lifecycle.
+  func readBounded(
+    _ count: Int,
+    from transport: LinuxTLSTransport,
+    within limit: Duration
+  ) async -> Data {
+    await withTaskGroup(of: Data?.self) { group in
+      group.addTask {
+        // Cancelling the consumer ends the loop with the bytes read so far.
+        var collected = Data()
+        do {
+          for try await chunk in transport.incomingBytes {
+            collected.append(chunk)
+            if collected.count >= count { break }
+          }
+        } catch {}
+        return collected
+      }
+      group.addTask {
+        try? await Task.sleep(for: limit)
+        return nil
+      }
+      var received = Data()
+      while let result = await group.next() {
+        group.cancelAll()
+        if let data = result { received = data }
+      }
+      return received
+    }
+  }
+
   // MARK: - Suite
 
   @Suite("LinuxTLSTransport", .serialized, .timeLimit(.minutes(1)))
@@ -565,6 +598,83 @@
       }
       #expect(received == Data(patternBytes(size)))
       #expect(transport.peakBufferedByteCount < LinuxTLSTransport.maximumBufferedBytes)
+      await transport.disconnect()
+      await server.stop()
+    }
+
+    @Test(
+      "M1-055-FOLLOWUP-003: a happy-eyeballs attempt that loses later cannot take over the read gate"
+    )
+    func losingAttemptKeepsWinnerReadGate() async throws {
+      // NIO runs the channel initializer for every address it tries. A losing attempt set up
+      // after the winner must not become the handler that resumes paused reads; if it did, the
+      // first resume after backpressure would reach a removed handler and the stream would stall.
+      // A loopback peer connects too fast to order the attempts, so the losing attempt is a real
+      // socket on the transport's own event loop that runs the transport's initializer after the
+      // winner connected, then is refused and closed, as a happy-eyeballs loser is.
+      let loopGroup = MultiThreadedEventLoopGroup(numberOfThreads: 1)
+      let identity = try Openssl.selfSigned()
+      let size = 4 << 20
+      let server = try await TestServer.start(
+        group: group, identity: identity, script: .pattern(size))
+      let closedServer = try await TestServer.start(group: group, identity: nil)
+      let refusedPort = closedServer.port
+      await closedServer.stop()
+      let transport = makeTransport(
+        port: server.port, group: loopGroup, evaluator: pinning(identity.leafPin))
+
+      try await transport.connect()
+      // The winner's reads are paused before the losing attempt appears.
+      await waitUntil { transport.bufferedByteCount >= LinuxTLSTransport.inboundHighWaterBytes }
+      #expect(transport.bufferedByteCount >= LinuxTLSTransport.inboundHighWaterBytes)
+
+      let loser = ClientBootstrap(group: loopGroup)
+        .channelInitializer { channel in
+          channel.eventLoop.makeCompletedFuture {
+            try transport.runChannelInitializerForTesting(on: channel)
+          }
+        }
+        .connect(host: "127.0.0.1", port: Int(refusedPort))
+      await #expect(throws: (any Error).self) { _ = try await loser.get() }
+
+      let received = await readBounded(size, from: transport, within: .seconds(15))
+      #expect(received.count == size)
+      // A plain Bool, so a failure does not print a multi-megabyte collection.
+      let intact = received.elementsEqual(patternBytes(size))
+      #expect(intact)
+      // The winner's connection is still the session.
+      try await transport.send(Data([9]))
+      await waitUntil { server.record.bytes == Data([9]) }
+      #expect(server.record.bytes == Data([9]))
+      await transport.disconnect()
+      await server.stop()
+      try await loopGroup.shutdownGracefully()
+    }
+
+    @Test(
+      "M1-055-FOLLOWUP-003: a dual-stack name with one address listening carries a paused payload")
+    func dualStackNameLargePayload() async throws {
+      // The issue's acceptance setup: `localhost` resolves to ::1 and 127.0.0.1 and only
+      // 127.0.0.1 listens, so the IPv6 attempt loses and the IPv4 one wins; the payload is
+      // large enough to pause and resume reads several times.
+      try #require(resolvedFamilies("localhost") == [AF_INET, AF_INET6])
+      let identity = try Openssl.selfSigned()
+      let size = 4 << 20
+      let server = try await TestServer.start(
+        group: group, identity: identity, script: .pattern(size))
+      let transport = LinuxTLSTransport(
+        request: LinuxTLSConnectionRequest(
+          host: "localhost", port: server.port, connectTimeout: .seconds(5)),
+        group: group,
+        trustEvaluator: pinning(identity.leafPin))
+
+      try await transport.connect()
+      await waitUntil { transport.bufferedByteCount >= LinuxTLSTransport.inboundHighWaterBytes }
+      let received = await readBounded(size, from: transport, within: .seconds(15))
+      #expect(received.count == size)
+      // A plain Bool, so a failure does not print a multi-megabyte collection.
+      let intact = received.elementsEqual(patternBytes(size))
+      #expect(intact)
       await transport.disconnect()
       await server.stop()
     }
