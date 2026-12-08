@@ -210,24 +210,26 @@ struct MacKVMApplication {
     exit(0)
   }
 
-  /// Reports when secure keyboard entry starts or stops blocking input capture.
+  /// Reports when secure keyboard entry starts or stops blocking input capture. Blocking is
+  /// immediate; capture returns only after secure input has been off for 500 ms, so an app
+  /// that flaps it costs one pair of lines, not one per tick (M2-035-FOLLOWUP-001, #419).
   final class SecureInputWatch: @unchecked Sendable {
     private let lock = NSLock()
-    private var secure: Bool?
+    private var gate = SecureInputGate(releaseDelay: .milliseconds(500))
 
     func allowsCapture() -> Bool {
-      let now = MacSecureInput.isEnabled
-      let previous = lock.withLock {
-        defer { secure = now }
-        return secure
+      let secure = MacSecureInput.isEnabled
+      let time = uptime()
+      let (allows, transition) = lock.withLock { gate.observe(secure: secure, at: time) }
+      switch transition {
+      case .blocked:
+        report("secure keyboard entry is on in an app on this Mac; input stays here")
+      case .released:
+        report("secure keyboard entry is off again")
+      case nil:
+        break
       }
-      if previous != now, now || previous != nil {
-        report(
-          now
-            ? "secure keyboard entry is on in an app on this Mac; input stays here"
-            : "secure keyboard entry is off again")
-      }
-      return !now
+      return allows
     }
   }
 

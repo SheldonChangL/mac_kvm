@@ -1,0 +1,26 @@
+{
+  "issue": "M2-035-FOLLOWUP-001",
+  "commands": [
+    {
+      "command": "swift test --package-path Packages/MacPlatform --filter SecureInputGate (RED, tests only)",
+      "exitCode": 1,
+      "commit": "working tree on 8e3c96b",
+      "result": "compile failure: SecureInputGate not in scope",
+      "report": "tests/red.log"
+    },
+    {
+      "command": "swift test --package-path Packages/MacPlatform -Xswiftc -warnings-as-errors --filter SecureInputGate",
+      "exitCode": 0,
+      "commit": "working tree on 8e3c96b, final revision",
+      "result": "7 tests in 1 suite passed",
+      "report": "tests/green.log"
+    },
+    {
+      "command": "make verify",
+      "exitCode": 0,
+      "commit": "working tree on 8e3c96b, final revision (the commit of this change)",
+      "result": "26 of 26 gates passed",
+      "report": "tests/make-verify.log"
+    }
+  ]
+}

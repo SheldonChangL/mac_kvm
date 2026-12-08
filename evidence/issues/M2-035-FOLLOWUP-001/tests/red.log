@@ -1,0 +1,8 @@
+    |                                    `- error: reference to member 'released' cannot be resolved without a contextual type
+    |                                 `- error: cannot infer contextual base in reference to member 'released'
+    |                              `- error: cannot infer contextual base in reference to member 'blocked'
+    |                           `- error: cannot infer contextual base in reference to member 'blocked'
+    |                          `- error: reference to member 'blocked' cannot be resolved without a contextual type
+    |                   `- error: cannot find type 'SecureInputGate' in scope
+    |                `- error: cannot find 'SecureInputGate' in scope
+Packages/MacPlatform/Tests/MacPlatformTests/SecureInputGateTests.swift:104:16: error: cannot find 'SecureInputGate' in scope
