@@ -21,7 +21,7 @@ cp "$here/Icon/AppIcon.icns" "$app/Contents/Resources/AppIcon.icns"
 echo "== build launcher"
 swiftc -O -parse-as-library -target arm64-apple-macos14.0 \
   -o "$app/Contents/MacOS/MacKVMLauncher" "$here/Sources/main.swift" \
-  "$here/Sources/InterfaceCatalog.swift"
+  "$here/Sources/InterfaceCatalog.swift" "$here/Sources/LinkStatus.swift"
 
 cat >"$app/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
