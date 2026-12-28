@@ -144,14 +144,32 @@ enum LauncherInterfaceStatus: String {
     }
   }
 
+  /// What the user reads. The raw values stay the server's exact lines.
   var displayText: String {
-    self == .clientConnectedDuringFallback ? Self.liveOnOtherInterface.rawValue : rawValue
+    switch self {
+    case .unknown: "介面狀態未知（status unknown）"
+    case .listening: "正在指定的介面等待連線"
+    case .strictNotListening, .unconfirmedNotListening: "指定的介面無法使用，目前不接受連線"
+    case .waitingBeforeFallback: "指定的介面無法使用，即將退回所有介面"
+    case .fallbackListening: "指定的介面無法使用，暫時接受所有介面的連線"
+    case .clientConnectedDuringFallback, .liveOnOtherInterface: "目前的連線不是從指定的介面進來"
+    case .restored: "指定的介面已恢復"
+    }
+  }
+
+  /// The server accepts connections on every interface, although one is chosen.
+  var acceptsAnyInterface: Bool {
+    switch self {
+    case .fallbackListening, .clientConnectedDuringFallback: true
+    default: false
+    }
   }
 }
 
 struct ServerOutput {
   private var fragment = Data()
   private(set) var interfaceStatus = LauncherInterfaceStatus.unknown
+  private(set) var session = ClientSession(startedAt: Date())
 
   mutating func append(_ data: Data) -> [String] {
     fragment.append(data)
@@ -161,6 +179,7 @@ struct ServerOutput {
     for line in lines {
       let message = Self.message(from: line)
       if let status = LauncherInterfaceStatus(rawValue: message) { interfaceStatus = status }
+      session.observe(message, at: Date())
     }
     return lines
   }
@@ -204,6 +223,11 @@ final class ServerController: ObservableObject {
   @Published private(set) var interfaceError: String?
   @Published private(set) var interfaceStatus = LauncherInterfaceStatus.unknown
   @Published private var activeSettings: LauncherSettings?
+  /// The link to the client; refreshed by server lines and by `watchLink`.
+  @Published private(set) var link = LinkSummary(level: .idle, title: "未分享")
+  private var route: String?
+  private var stuckInterfaces: Set<String> = []
+  private var linkWatch: Task<Void, Never>?
   private var catalogRequest: UUID?
   private var serverOutput = ServerOutput()
   private var process: Process?
@@ -219,6 +243,7 @@ final class ServerController: ObservableObject {
     case .success(let entries):
       interfaces = entries
       interfaceError = nil
+      updateLink()
     case .failure:
       interfaces = nil
       interfaceError = "無法讀取網路介面。請確認 Server 程式後重新整理。"
@@ -235,10 +260,55 @@ final class ServerController: ObservableObject {
   var usesNamedInterface: Bool { activeSettings?.interfaceName.isEmpty == false }
   var interfaceWarning: Bool { usesNamedInterface && interfaceStatus.warning }
   var canReturnToChosen: Bool { usesNamedInterface && interfaceStatus == .liveOnOtherInterface }
-  var shareStatus: String {
-    if isStopping { return "正在停止分享…" }
-    if running { return "分享中" }
-    return serverFailure == nil ? "未分享" : "分享失敗"
+  var shareStatus: String { link.title }
+
+  private func updateLink() {
+    var next: LinkSummary
+    if isStopping {
+      next = LinkSummary(level: .idle, title: "正在停止分享…")
+    } else if let activeSettings {
+      next = LinkSummary.make(
+        session: serverOutput.session, now: Date(), route: route, stuck: stuckInterfaces,
+        chosen: interfaceStatus.acceptsAnyInterface ? "" : activeSettings.interfaceName,
+        loopbackOnly: activeSettings.loopbackOnly,
+        label: { name in
+          let entry = self.interfaces?.first { $0.name == name }
+          return entry.map { "\($0.displayName ?? $0.kind.label)（\(name)）" } ?? name
+        })
+    } else {
+      next = serverFailure == nil
+        ? LinkSummary(level: .idle, title: "未分享")
+        : LinkSummary(level: .failed, title: "分享失敗")
+    }
+    if next != link { link = next }
+  }
+
+  /// Samples the interfaces while the server runs. Nothing here is logged.
+  private func watchLink(port: Int) {
+    linkWatch?.cancel()
+    route = nil
+    stuckInterfaces = []
+    linkWatch = Task { [weak self] in
+      var watch = ReceiveWatch()
+      while !Task.isCancelled {
+        let (readings, route) = await Task.detached {
+          let readings = InterfaceReading.current()
+          return (readings, LinkRoute.current(port: port, readings: readings))
+        }.value
+        guard !Task.isCancelled, let self else { return }
+        self.stuckInterfaces = watch.observe(readings, at: Date())
+        self.route = route
+        self.updateLink()
+        try? await Task.sleep(for: .seconds(5))
+      }
+    }
+  }
+
+  /// Drops the interface restriction and restarts the server. The user asks for this: the
+  /// server then accepts connections on every network.
+  func acceptAnyInterface() {
+    settings.selectInterface(nil)
+    restartToApply()
   }
 
   var hasPendingServerChanges: Bool {
@@ -255,12 +325,6 @@ final class ServerController: ObservableObject {
     guard name.isEmpty || selected != nil else { return }
     settings.selectInterface(selected)
     save()
-  }
-
-  /// The newest server line, without its timestamp, for the status strip.
-  var lastStatus: String {
-    guard let line = log.last(where: { !$0.contains("DIAG") }) else { return "按「開始分享」啟動 server" }
-    return ServerOutput.message(from: line)
   }
 
   init() {
@@ -368,16 +432,20 @@ final class ServerController: ObservableObject {
       try p.run()
     } catch {
       serverFailure = "啟動失敗：\(error.localizedDescription)"
+      updateLink()
       return
     }
     process = p
     activeSettings = requestedSettings
     append("— 啟動：MacKVM serve\n")
+    updateLink()
+    watchLink(port: requestedSettings.port)
+    Task { await refreshInterfaces() }
     let reader = pipe.fileHandleForReading
     // One reader delivers complete lines in order, including the last state before exit.
     Task.detached { [weak self] in
       do {
-        while let data = try reader.read(upToCount: 4096), !data.isEmpty {
+        while let data = try ServerPipe.nextChunk(from: reader) {
           await self?.appendServerOutput(data)
         }
       } catch {
@@ -396,6 +464,8 @@ final class ServerController: ObservableObject {
     activeSettings = nil
     isStopping = false
     interfaceStatus = .unknown
+    linkWatch?.cancel()
+    defer { updateLink() }
     let failure = LauncherServerExit.failure(status: finished.terminationStatus,
       reason: finished.terminationReason)
     serverFailure = failure
@@ -437,6 +507,7 @@ final class ServerController: ObservableObject {
     guard !isStopping, let p = process, p.isRunning else { return }
     restartSettings = settings
     isStopping = true
+    updateLink()
     p.interrupt()  // SIGINT, same as Ctrl-C: the server releases keys and restores the cursor.
     DispatchQueue.main.asyncAfter(deadline: .now() + 3) { if p.isRunning { p.terminate() } }
   }
@@ -457,7 +528,7 @@ final class ServerController: ObservableObject {
         try p.run()
         p.waitUntilExit()
         out = String(data: pipe.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
-        out += "— ssh 結束（代碼 \(p.terminationStatus)）；client 約 5 秒後自動重連\n"
+        out += "— ssh 結束（代碼 \(p.terminationStatus)）；連上後狀態會變成「Linux 已連上」\n"
       } catch { out = "— ssh 失敗：\(error.localizedDescription)\n" }
       let text = out
       await MainActor.run { self.append(text) }
@@ -471,6 +542,9 @@ final class ServerController: ObservableObject {
   private func appendServerOutput(_ data: Data) {
     appendLines(serverOutput.append(data))
     if interfaceStatus != serverOutput.interfaceStatus { interfaceStatus = serverOutput.interfaceStatus }
+    // The route was sampled for the previous connection; the next sample names the new one.
+    if !serverOutput.session.isConnected { route = nil }
+    updateLink()
   }
 
   private func appendLines(_ lines: [String]) {
@@ -484,7 +558,7 @@ final class ServerController: ObservableObject {
 //
 // Design: the window is a plan view of the desk. The hero draws this Mac and the
 // Linux screen as two slabs; the seam between them is the link the pointer
-// crosses, and it lights cobalt while the server runs. Clicking another side of
+// crosses, and it lights cobalt while the client is connected. Clicking another side of
 // the Mac slab moves the client there. Everything below the hero stays quiet.
 
 enum Palette {
@@ -503,6 +577,17 @@ enum Palette {
   static let hairline = dyn(0xD3DAE1, 0x2C343D)
   static let cobalt = dyn(0x2D5BE3, 0x6E93FF)
   static let live = dyn(0x12A06E, 0x3CCB93)
+  static let warn = dyn(0xB45309, 0xF5A524)
+
+  static func level(_ level: LinkSummary.Level) -> Color {
+    switch level {
+    case .idle: graphite.opacity(0.5)
+    case .waiting: graphite
+    case .connected: live
+    case .attention: warn
+    case .failed: .red
+    }
+  }
 }
 
 struct ContentView: View {
@@ -526,11 +611,14 @@ struct ContentView: View {
       if showLog {
         LogPane().padding(.horizontal, 28).padding(.top, 14)
       } else {
-        HStack(alignment: .top, spacing: 14) {
-          ConnectionSheet()
-          ClientSheet()
+        // Scrolls, so a long status never pushes the window's content out of view.
+        ScrollView {
+          HStack(alignment: .top, spacing: 14) {
+            ConnectionSheet()
+            ClientSheet()
+          }
+          .padding(.horizontal, 28).padding(.top, 14)
         }
-        .padding(.horizontal, 28).padding(.top, 14)
       }
       Spacer(minLength: 0)
       Footer().padding(.horizontal, 28).padding(.vertical, 14)
@@ -549,6 +637,8 @@ struct DeskPlan: View {
   var body: some View {
     let edge = c.settings.edge
     let horizontal = edge == "left" || edge == "right"
+    let connected = c.link.level == .connected
+    let seamColor = connected ? Palette.cobalt : c.link.level == .attention ? Palette.warn : Palette.hairline
     GeometryReader { geo in
       let mac = CGSize(width: 220, height: 138)
       let linux = CGSize(width: 200, height: 124)
@@ -581,9 +671,9 @@ struct DeskPlan: View {
       ZStack {
         // Seam: the edge the pointer crosses.
         Capsule()
-          .fill(c.running ? Palette.cobalt : Palette.hairline)
+          .fill(seamColor)
           .frame(width: horizontal ? 4 : 120, height: horizontal ? 90 : 4)
-          .shadow(color: c.running ? Palette.cobalt.opacity(pulse ? 0.55 : 0.15) : .clear, radius: 10)
+          .shadow(color: connected ? Palette.cobalt.opacity(pulse ? 0.55 : 0.15) : .clear, radius: 10)
           .position(seam)
           .animation(.easeInOut(duration: 1.6).repeatForever(autoreverses: true), value: pulse)
 
@@ -614,7 +704,9 @@ struct DeskPlan: View {
         .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Palette.hairline))
     )
     .overlay(alignment: .topLeading) {
-      Text("滑鼠從亮起的那條邊移出去，就會到 Linux。點 Mac 其他邊可以換位置。")
+      Text(connected || !c.running
+        ? "滑鼠從兩個螢幕相接的那條邊移出去，就會到 Linux。停止分享後可以換位置。"
+        : "Linux 連上之前，滑鼠過不去。")
         .font(.callout).foregroundStyle(Palette.graphite)
         .padding(14)
     }
@@ -707,24 +799,35 @@ struct ControlStrip: View {
       .keyboardShortcut(.return, modifiers: .command)
       .disabled(c.isStopping || c.savedConfigUnreadable)
 
-      VStack(alignment: .leading, spacing: 2) {
+      VStack(alignment: .leading, spacing: 4) {
         HStack(spacing: 6) {
-          Circle().fill(c.serverFailure != nil ? Color.red : c.running ? Palette.live : Palette.graphite.opacity(0.5))
-            .frame(width: 7, height: 7)
-          Text(c.shareStatus).font(.subheadline.weight(.medium))
+          Circle().fill(Palette.level(c.link.level)).frame(width: 8, height: 8)
+          Text(c.link.title).font(.subheadline.weight(.medium))
         }
+        .accessibilityElement(children: .combine)
         if let failure = c.serverFailure {
           Text(failure).font(.caption).foregroundStyle(.red)
-        } else if c.usesNamedInterface {
-          if c.interfaceWarning {
-            Label(c.interfaceStatus.displayText, systemImage: "exclamationmark.triangle")
-              .font(.caption)
-              .foregroundStyle(.orange)
-              .padding(6)
-              .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 6))
-          } else {
-            Text(c.interfaceStatus.displayText).font(.caption).foregroundStyle(Palette.graphite)
+        }
+        ForEach(c.link.details, id: \.self) { detail in
+          Text(detail).font(.caption)
+            .foregroundStyle(c.link.level == .attention ? Palette.warn : Palette.graphite)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        if c.interfaceWarning {
+          Label(c.interfaceStatus.displayText, systemImage: "exclamationmark.triangle")
+            .font(.caption).foregroundStyle(Palette.warn)
+        }
+        if c.link.offersAutomatic || c.link.offersClientRestart {
+          HStack(spacing: 8) {
+            if c.link.offersAutomatic {
+              Button("改成接受所有網路並重新啟動") { c.acceptAnyInterface() }
+                .help("同一個網路上的其他裝置也能嘗試連線")
+            }
+            if c.link.offersClientRestart {
+              Button("重啟 Linux client") { c.restartClient() }
+            }
           }
+          .controlSize(.small)
         }
         if c.canReturnToChosen {
           Button("中斷並回到指定介面") { c.returnToChosenInterface() }
@@ -733,9 +836,6 @@ struct ControlStrip: View {
         if c.hasPendingServerChanges {
           Button("重新啟動以套用設定") { c.restartToApply() }
             .disabled(c.isStopping)
-        }
-        if c.serverFailure == nil {
-          Text(c.lastStatus).font(.caption).foregroundStyle(Palette.graphite).lineLimit(1)
         }
       }
       Spacer()
@@ -786,7 +886,7 @@ struct ConnectionSheet: View {
   @State private var showAllInterfaces = false
   var body: some View {
     SheetBox(title: "這台 Mac") {
-      Field(label: "Linux 的螢幕名稱", hint: "要跟 Linux 端 barrierc 的 --name 一樣") {
+      Field(label: "Linux 的螢幕名稱", hint: "要跟 Linux client 的 --name 一樣") {
         TextField("", text: $c.settings.clientName).textFieldStyle(.roundedBorder)
       }
       .disabled(c.running)
@@ -866,7 +966,7 @@ struct ClientSheet: View {
       Field(label: "SSH 主機") {
         TextField("", text: $c.settings.clientSSHHost).textFieldStyle(.roundedBorder)
       }
-      Field(label: "重啟指令", hint: "Linux 上的 run-client.sh 會在 5 秒後自動重連") {
+      Field(label: "重啟指令", hint: "例如 systemctl --user restart mackvm-client") {
         TextField("", text: $c.settings.clientRestartCommand).textFieldStyle(.roundedBorder)
       }
       Button {
@@ -994,7 +1094,11 @@ struct MenuBarContent: View {
   var body: some View {
     Text(c.shareStatus)
     if let failure = c.serverFailure { Text(failure) }
+    ForEach(c.link.details, id: \.self) { Text($0) }
     if c.usesNamedInterface { Text(c.interfaceStatus.displayText) }
+    if c.link.offersAutomatic {
+      Button("改成接受所有網路並重新啟動") { c.acceptAnyInterface() }
+    }
     if c.canReturnToChosen {
       Button("中斷並回到指定介面") { c.returnToChosenInterface() }.disabled(c.isStopping)
     }
@@ -1064,14 +1168,23 @@ struct MacKVMLauncherApp: App {
     MenuBarExtra {
       MenuBarContent().environmentObject(controller)
     } label: {
-      Image(systemName: menuBarSymbol)
-        .accessibilityLabel(controller.shareStatus)
+      HStack {
+        Image(systemName: menuBarSymbol)
+        if let text = controller.link.menuBarText { Text(text) }
+      }
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel(controller.shareStatus)
     }
   }
 
   private var menuBarSymbol: String {
     if controller.serverFailure != nil { return "exclamationmark.triangle" }
     if controller.interfaceWarning { return "exclamationmark.network" }
-    return controller.running ? "rectangle.connected.to.line.below" : "rectangle.on.rectangle"
+    switch controller.link.level {
+    case .connected: return "rectangle.connected.to.line.below"
+    case .attention: return "exclamationmark.triangle"
+    case .waiting: return "ellipsis.rectangle"
+    case .idle, .failed: return "rectangle.on.rectangle"
+    }
   }
 }
