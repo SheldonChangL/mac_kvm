@@ -43,6 +43,7 @@ struct LinkStatusChecks {
     summaries()
     stuckAdapters()
     routes()
+    pipes()
     if failures.isEmpty {
       print("OK \(count) checks")
     } else {
@@ -114,6 +115,25 @@ struct LinkStatusChecks {
       run(steps.map { ($0, reading(0, $0 == 120 ? 3 : 100 + UInt32($0))) }).isEmpty,
       "counters that go back start over")
     check(run([(0, reading(0, 0)), (500, reading(0, 90))]).isEmpty, "a gap such as sleep starts over")
+  }
+
+  static func pipes() {
+    let pipe = Pipe()
+    let line = Data("[t] client ready (1x1)\n".utf8)
+    pipe.fileHandleForWriting.write(line)
+    // The writer stays open, as a running server does. A reader that waits for a full
+    // buffer never returns, so the wait is bounded.
+    let done = DispatchSemaphore(value: 0)
+    nonisolated(unsafe) var chunk: Data?
+    Thread.detachNewThread {
+      chunk = try? ServerPipe.nextChunk(from: pipe.fileHandleForReading)
+      done.signal()
+    }
+    let arrived = done.wait(timeout: .now() + 5) == .success
+    check(arrived && chunk == line, "a short line arrives while the server keeps running")
+    guard arrived else { return }
+    try? pipe.fileHandleForWriting.close()
+    check((try? ServerPipe.nextChunk(from: pipe.fileHandleForReading)) == .some(nil), "then the end")
   }
 
   static func routes() {

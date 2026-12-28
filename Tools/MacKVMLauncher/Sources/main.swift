@@ -445,7 +445,7 @@ final class ServerController: ObservableObject {
     // One reader delivers complete lines in order, including the last state before exit.
     Task.detached { [weak self] in
       do {
-        while let data = try reader.read(upToCount: 4096), !data.isEmpty {
+        while let data = try ServerPipe.nextChunk(from: reader) {
           await self?.appendServerOutput(data)
         }
       } catch {

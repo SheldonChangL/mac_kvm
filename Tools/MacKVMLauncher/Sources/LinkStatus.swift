@@ -7,6 +7,21 @@
 import Darwin
 import Foundation
 
+enum ServerPipe {
+  /// The bytes the server has written so far, or `nil` at the end. Waits only while there are
+  /// none: `FileHandle.read(upToCount:)` waits for the full count, so a short status line
+  /// stayed unread and the window showed an old state.
+  static func nextChunk(from handle: FileHandle) throws -> Data? {
+    var buffer = [UInt8](repeating: 0, count: 4096)
+    while true {
+      let count = Darwin.read(handle.fileDescriptor, &buffer, buffer.count)
+      if count > 0 { return Data(buffer[..<count]) }
+      if count == 0 { return nil }
+      if errno != EINTR { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+    }
+  }
+}
+
 /// The client's state, read from the server's own status lines.
 struct ClientSession: Equatable, Sendable {
   /// Every "client ready" is followed by exactly one "client disconnected". A new client's
